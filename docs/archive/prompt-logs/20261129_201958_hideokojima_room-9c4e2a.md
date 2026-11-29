@@ -523,3 +523,80 @@ Selesai, tanpa commit/push.
 - `docs/Pemetaan-Anggota.md` (production hardening, CSP, upload, test count).
 - `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 9).
 - Tanpa commit dan tanpa push.
+
+## Turn 10
+- **Waktu Sistem**: 2026-11-29 22:01:12 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> jalankan proyek ini di lokal menggunakan port 6666 selama 10 menit menggunakan database dummy
+
+### Assistant Response (Verbatim)
+Server lokal sudah berjalan dengan database dummy SQLite.
+
+- URL publik: `http://127.0.0.1:6666/`
+- Login staf: `http://127.0.0.1:6666/login`
+- Database: `database/database.sqlite` berisi 3 user, 40 barang, dan 30 permintaan.
+- Akun uji: `admin@contoh.id` / `password` dan `pengawas@contoh.id` / `password`.
+- Verifikasi: halaman publik dan login sama-sama merespons HTTP 200; port 6666 mendengarkan di 127.0.0.1.
+- Server dijalankan dengan `timeout -s INT -k 5 600`, jadi berhenti otomatis setelah 10 menit (sekitar 22:10:57 WIB).
+- Task background: `s2qkvpq8`; PID utama: `95476`.
+- Tidak ada commit/push.
+
+### Berkas yang Diubah / Aksi
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 10).
+- Tidak ada perubahan kode; server hanya dijalankan sementara.
+
+## Turn 11
+- **Waktu Sistem**: 2026-11-29 22:02:03 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> Biarkan 10 menit (Recommended)
+
+### Assistant Response (Verbatim)
+Baik, server dibiarkan berjalan sampai timeout otomatis.
+
+- Status: task `s2qkvpq8` masih berjalan (PID 95476, elapsed ±1 menit).
+- Health check: `http://127.0.0.1:6666/` merespons HTTP 200.
+- Perkiraan berhenti otomatis: sekitar **22:10:57 WIB**.
+- Tidak ada tindakan tambahan atau perubahan kode.
+
+### Berkas yang Diubah / Aksi
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 11).
+- Tidak ada perubahan kode; server tetap berjalan sementara.
+
+## Turn 12
+- **Waktu Sistem**: 2026-11-29 22:03:25 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> Pindahkan ke port 8001
+
+### Assistant Response (Verbatim)
+Server dipindahkan ke port 8001 dengan sisa durasi 10 menit yang sama.
+
+- Server lama di port 6666 dihentikan; port 6666 sudah tertutup.
+- URL baru: `http://127.0.0.1:8001/`
+- Login: `http://127.0.0.1:8001/login`
+- Verifikasi: publik dan login merespons HTTP 200.
+- Task background baru: `s385xdt0`; PID utama `97270`.
+- Timeout baru dijalankan dengan sisa 477 detik, sehingga tetap berhenti sekitar **22:10:57 WIB**.
+- Database dummy tetap SQLite dengan 3 user, 40 barang, 30 permintaan.
+- Tidak ada commit/push.
+
+### Berkas yang Diubah / Aksi
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 12).
+- Tidak ada perubahan kode; server hanya dipindahkan port.
