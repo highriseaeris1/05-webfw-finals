@@ -4,11 +4,14 @@ use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\BerkasPermintaanController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PermintaanController;
+use App\Http\Controllers\Admin\PermintaanIdentitasController;
 use App\Http\Controllers\Admin\PermintaanStatusController;
 use App\Http\Controllers\Admin\UmurBarangController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
@@ -16,9 +19,7 @@ use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 /*
 |--------------------------------------------------------------------------
@@ -37,6 +38,12 @@ Route::post('/barang/{barang}/ajukan', [PengajuanController::class, 'store'])
 Route::get('/pengajuan/berhasil', [PengajuanController::class, 'berhasil'])
     ->name('pengajuan.berhasil');
 
+Route::get('/cek-status', [CekStatusController::class, 'index'])
+    ->middleware('throttle:10,1')
+    ->name('pengajuan.cek-status');
+
+Route::get('/barang/{barang}', [BerandaController::class, 'show'])->name('beranda.show');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
@@ -50,22 +57,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Rute Admin: Daftar Permintaan (W7)
-|--------------------------------------------------------------------------
-| TODO (Maintainer / Atika): Pindahkan rute ini ke grup middleware ['auth', 'role:admin']
-| dan sesuaikan tests/Feature/PermintaanIndexTest.php agar memakai actingAs Admin.
-*/
-Route::get('/admin/permintaan', [PermintaanController::class, 'index'])
-    ->name('admin.permintaan.index');
-
 // Area khusus Admin; peran lain mendapat 403 dan tamu diarahkan ke login.
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::get('/permintaan', [PermintaanController::class, 'index'])->name('permintaan.index');
+        Route::get('/permintaan/{permintaan}/identitas', [PermintaanIdentitasController::class, 'show'])->name('permintaan.identitas');
+        Route::get('/permintaan/{permintaan}/identitas/{jenis}', [PermintaanIdentitasController::class, 'berkas'])
+            ->whereIn('jenis', ['identitas', 'selfie'])
+            ->name('permintaan.identitas.berkas');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
