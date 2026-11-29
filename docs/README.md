@@ -1,6 +1,7 @@
 # Dokumentasi Proyek Lost and Found Fasilkom UNSIKA
 
-Status dokumen: **Final Release, 29 November 2026**.
+Status dokumen: **Final Release, 29 November 2026 — live di
+https://fasilkom-lostfound.my.id (deployment 30 November 2026; code freeze)**.
 
 Dokumentasi ini adalah acuan aktif untuk kondisi kode saat ini. Seluruh dokumen lama
 (`Workflow.md`, `Pemetaan-Anggota.md`, referensi PDF/XLSX, mockup, dan prompt log historis)
@@ -22,7 +23,7 @@ adalah snapshot historis; jangan memakai status di dalamnya sebagai status rilis
 | [09-operations.md](./09-operations.md) | Runbook operasional: seed/clear, backup, log, retensi, dan insiden |
 | [10-team-and-task-mapping.md](./10-team-and-task-mapping.md) | Pemetaan lima anggota, branch, W1–W12, UC, bukti commit, dan riwayat PR |
 | [11-known-gaps.md](./11-known-gaps.md) | Gap dan risiko yang belum ditutup, ditulis jujur tanpa klaim berlebihan |
-| [12-release-notes.md](./12-release-notes.md) | Ringkasan perubahan rilis, hasil verifikasi, dan langkah merge final |
+| [12-release-notes.md](./12-release-notes.md) | Ringkasan perubahan rilis, status deployment produksi, hasil verifikasi, dan integrasi PR #22/#23 |
 | [qa/](./qa/) | Bukti screenshot QA browser |
 
 ## Bukti verifikasi terakhir
@@ -39,10 +40,10 @@ adalah snapshot historis; jangan memakai status di dalamnya sebagai status rilis
 ## Batas klaim
 
 Proyek ini adalah **Final Release untuk demonstrasi akademik**, bukan layanan produksi
-yang sudah diaudit pihak ketiga. Integrasi rilis dilakukan lewat PR 1
-(`devs/hideokojima → dev`) dan PR 2 (`dev → main`) oleh maintainer. Lihat
-[11-known-gaps.md](./11-known-gaps.md) untuk residual risk dan
-[12-release-notes.md](./12-release-notes.md) untuk langkah rilis.
+yang sudah diaudit pihak ketiga. Integrasi rilis sudah selesai lewat PR #22
+(`devs/hideokojima → dev`) dan PR #23 (`dev → main`); instance produksi live di
+https://fasilkom-lostfound.my.id. Lihat [11-known-gaps.md](./11-known-gaps.md) untuk
+residual risk dan [12-release-notes.md](./12-release-notes.md) untuk status deployment.
 
 ## Arsip
 

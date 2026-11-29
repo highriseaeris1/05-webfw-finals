@@ -32,20 +32,16 @@ produksi sudah hilang.
 
 ## Gap rilis dan integrasi
 
-### 4. Promosi `main` belum dieksekusi
+### 4. Promosi `main` — selesai
 
-- Rilis final dipromosikan melalui PR 1 (`devs/hideokojima → dev`) lalu PR 2
-  (`dev → main`).
-- Posisi sebelum promosi: `main` di `95ace6f`, `origin/dev` di `7a6c561`.
-- Agent tidak menjalankan commit/merge/push; langkah ini dilakukan maintainer setelah
-  commit final dan verifikasi PR.
+- PR #22 (`devs/hideokojima → dev`) dan PR #23 (`dev → main`) sudah merged.
+- `main` di `e7a4bc4` (sebelum PR dokumentasi pasca-rilis ini); code freeze aktif.
+- Instance produksi live di https://fasilkom-lostfound.my.id.
 
-### 5. Commit/PR final belum dieksekusi
+### 5. Commit/PR final — selesai
 
-- Sebagian commit lama sudah ada di `devs/hideokojima`, tetapi perubahan working tree
-  sesi rilis (kode/Docker/CI/dokumentasi) harus di-commit lebih dulu.
-- Rekomendasi pesan commit dan urutan PR tersedia di `reqs.txt`.
-- Jangan mengklaim PR 1/PR 2 sudah digabung sebelum benar-benar dijalankan.
+- Commit rilis, push, PR #22, dan PR #23 sudah dieksekusi; CI hijau.
+- `reqs.txt` disimpan sebagai rekomendasi historis.
 
 ### 6. Nomor PR historis tidak lengkap
 
@@ -104,6 +100,9 @@ produksi sudah hilang.
 
 - `TRUSTED_PROXIES` harus diisi dengan IP/CIDR nyata. Jika kosong di balik proxy,
   throttle bisa global; jika `*`, header bisa dipalsukan.
+- Di instance produksi saat ini, Nginx menimpa `REMOTE_ADDR` dari `CF-Connecting-IP`;
+  `config/trustedproxy.php` ada tetapi middleware `TrustProxies` belum diregistrasi.
+  Jika pindah dari Cloudflare, sesuaikan konfigurasi ini.
 
 ## Gap operasional/deployment
 
@@ -121,10 +120,11 @@ produksi sudah hilang.
 - Container app berjalan sebagai root dan image memuat build tool; hardening lanjutan
   (non-root, image minimal, limit resource) belum dilakukan.
 
-### 17. Backup/restore belum otomatis
+### 17. Backup/restore: otomatis di instance produksi, belum di repo
 
-- Perintah backup ada di runbook, tetapi belum ada cron/scheduler dan uji restore
-  otomatis.
+- Instance produksi saat ini memakai cron backup harian terenkripsi (AES-256) dengan
+  retensi 7 hari; detail ada di log deployment privat.
+- Repo belum menyediakan cron/backup otomatis bawaan dan belum ada uji restore otomatis.
 - Backup database/volume KTP wajib dienkripsi.
 
 ### 18. Monitoring/alerting minimum
@@ -154,3 +154,7 @@ produksi sudah hilang.
 - Trusted proxy/host dibaca dari config sehingga tetap berlaku setelah `config:cache`.
 - Docker image PHP 8.4 + Apache, MySQL 8.4, CI, Dependabot, template Nginx TLS,
   template Docker produksi.
+- PR #22/#23 merged; instance produksi live di https://fasilkom-lostfound.my.id.
+- Cloudflare SSL strict, HSTS, Bot Fight Mode, managed WAF, dan blokir crawler AI.
+- Backup harian terenkripsi + auto-renew TLS di instance produksi.
+- Data demo/uji di instance produksi dibersihkan; akun Admin/Pengawas tetap.
