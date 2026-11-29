@@ -26,7 +26,24 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin')
+            ->assertHeader('Cross-Origin-Resource-Policy', 'same-origin')
+            ->assertHeader('X-Download-Options', 'noopen');
+    }
+
+    public function test_halaman_sensitif_tidak_di_cache_dan_tidak_diindeks(): void
+    {
+        $publik = $this->get(route('pengajuan.cek-status'))->assertOk();
+        $this->assertStringContainsString('no-store', (string) $publik->headers->get('cache-control'));
+        $this->assertStringContainsString('private', (string) $publik->headers->get('cache-control'));
+        $publik->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+
+        $admin = User::factory()->admin()->create();
+
+        $panel = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->assertStringContainsString('no-store', (string) $panel->headers->get('cache-control'));
+        $this->assertStringContainsString('private', (string) $panel->headers->get('cache-control'));
+        $panel->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
     public function test_halaman_panel_memakai_header_keamanan(): void
