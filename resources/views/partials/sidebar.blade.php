@@ -1,4 +1,4 @@
-{{-- TODO: Aktifkan menu Permintaan setelah route admin.permintaan.index masuk grup auth+role:admin; aktifkan Umur barang, Pemusnahan, dan Riwayat setelah modul W6 penuh tersedia. --}}
+{{-- TODO: Aktifkan menu Umur barang, Pemusnahan, dan Riwayat setelah modul W6 penuh tersedia. --}}
 @php
     $user = auth()->user();
     $isAdmin = $user->isAdmin();
@@ -6,7 +6,7 @@
     $menu = $isAdmin
         ? [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard'],
-            ['label' => 'Permintaan'],
+            ['label' => 'Permintaan', 'route' => 'admin.permintaan.index', 'active' => 'admin.permintaan.*'],
             ['label' => 'Barang', 'route' => 'admin.barang.index', 'active' => 'admin.barang.*'],
             ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'active' => 'admin.kategori.*'],
             ['label' => 'Umur barang'],

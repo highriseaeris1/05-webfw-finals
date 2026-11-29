@@ -13,6 +13,13 @@ class PermintaanIndexTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
     public function test_admin_dapat_membuka_halaman_daftar_permintaan(): void
     {
         Permintaan::factory()->create();

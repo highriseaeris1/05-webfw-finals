@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexPermintaanRequest;
 use App\Models\Permintaan;
+use App\Services\DashboardSummaryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PermintaanController extends Controller
 {
+    public function __construct(private readonly DashboardSummaryService $dashboardSummaryService) {}
+
     public function index(IndexPermintaanRequest $request): View
     {
         $filters = $request->validated();
@@ -39,6 +42,8 @@ class PermintaanController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.permintaan.index', compact('permintaan'));
+        $ringkasan = $this->dashboardSummaryService->ringkasanAdmin();
+
+        return view('admin.permintaan.index', compact('permintaan', 'ringkasan'));
     }
 }
