@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuditSensitiveAccess;
 use App\Http\Middleware\ContentSecurityPolicy;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -27,16 +28,13 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticateSession::class,
             ContentSecurityPolicy::class,
             SecurityHeaders::class,
+            AuditSensitiveAccess::class,
         ]);
 
-        // Percayai proxy hanya jika daftarnya diisi eksplisit lewat environment produksi.
-        $trustedProxies = env('TRUSTED_PROXIES');
+        // Aktifkan validasi Host; daftar host dibaca lewat config di AppServiceProvider.
+        $middleware->trustHosts();
 
-        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
-            $middleware->trustProxies(
-                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
-            );
-        }
+        // Trusted proxy dibaca lewat config/trustedproxy.php agar aman setelah config:cache.
 
         // Pengguna yang sudah login dan membuka halaman tamu diarahkan ke dashboard perannya.
         $middleware->redirectUsersTo(function (Request $request): string {

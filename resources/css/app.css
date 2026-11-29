@@ -87,6 +87,8 @@ html.dark table { background-color: #111827 !important; border-color: #334155 !i
 html.dark .card-photo,
 html.dark .photo { background-color: #172033 !important; color: #94a3b8 !important; }
 
+html.dark .consent { background-color: #172033 !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+
 html.dark .badge-success { background-color: #123524 !important; color: #86efac !important; }
 html.dark .badge-warning { background-color: #3b2f12 !important; color: #fcd34d !important; }
 html.dark .badge-info { background-color: #15243d !important; color: #93c5fd !important; }

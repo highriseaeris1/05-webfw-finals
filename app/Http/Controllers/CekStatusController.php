@@ -21,6 +21,11 @@ class CekStatusController extends Controller
                 ->where('kode_resi', $kodeResi)
                 ->first();
 
+            if ($permintaan !== null) {
+                // Halaman publik hanya menampilkan nama tersamar untuk mengurangi kebocoran PII.
+                $permintaan->setAttribute('nama_pemohon', Str::mask($permintaan->nama_pemohon, '*', 1));
+            }
+
             $tidakDitemukan = $permintaan === null;
         }
 

@@ -177,9 +177,10 @@ Cek Status Permintaan - Lost and Found Fasilkom
                         @endforelse
                     </ul>
 
-                    @if ($permintaan->alasan_admin)
-                        <div class="reason">
-                            <strong>Alasan Admin:</strong> {{ $permintaan->alasan_admin }}
+                    @if ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak)
+                        <div class="note">
+                            Alasan penolakan tidak ditampilkan di halaman publik.
+                            Silakan hubungi Tata Usaha dengan membawa kode resi.
                         </div>
                     @endif
 

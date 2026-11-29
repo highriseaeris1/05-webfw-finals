@@ -27,7 +27,7 @@ class SecurityHeaders
         // Halaman berisi data pribadi atau sesi tidak boleh di-cache atau diindeks mesin pencari.
         $sensitif = $request->user() !== null
             || $request->is('admin/*', 'pengawas/*', 'dashboard', 'kata-sandi')
-            || $request->routeIs('login', 'login.store', 'password.*', 'pengajuan.berhasil', 'pengajuan.cek-status');
+            || $request->routeIs('login', 'login.store', 'password.*', 'pengajuan.create', 'pengajuan.store', 'pengajuan.berhasil', 'pengajuan.cek-status');
 
         if ($sensitif) {
             $response->headers->set('Cache-Control', 'no-store, private, max-age=0');

@@ -27,6 +27,7 @@ class Permintaan extends Model
         'status',
         'alasan_admin',
         'tanggal_pengajuan',
+        'consent_at',
         'diproses_oleh',
         'tanggal_diproses',
     ];
@@ -41,6 +42,7 @@ class Permintaan extends Model
         return [
             'status' => StatusPermintaan::class,
             'tanggal_pengajuan' => 'datetime',
+            'consent_at' => 'datetime',
             'tanggal_diproses' => 'datetime',
         ];
     }

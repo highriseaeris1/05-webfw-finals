@@ -10,6 +10,7 @@ use App\Models\Permintaan;
 use App\Models\RiwayatPengambilan;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class StatusPermintaanService
@@ -112,7 +113,7 @@ class StatusPermintaanService
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Barang>
+     * @return Collection<int, Barang>
      */
     private function kunciBarang(Permintaan $permintaan)
     {

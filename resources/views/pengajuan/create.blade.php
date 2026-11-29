@@ -92,6 +92,25 @@ Ajukan Pengambilan - Lost and Found Fasilkom
             font-size: 13px;
             line-height: 1.5;
         }
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 4px 0 16px;
+            padding: 12px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
+            background: #f4f6fa;
+            color: #5b6778;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .consent input {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            accent-color: #1f3a5f;
+        }
 </style>
 @endpush
 
@@ -201,6 +220,25 @@ Ajukan Pengambilan - Lost and Found Fasilkom
                                 <p class="error-text">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        <div class="consent">
+                            <input
+                                id="persetujuan"
+                                name="persetujuan"
+                                type="checkbox"
+                                value="1"
+                                required
+                                @checked(old('persetujuan'))
+                            >
+                            <label for="persetujuan">
+                                Saya menyetujui KTP/KTM, selfie, dan NIK saya diproses hanya untuk
+                                verifikasi klaim pengambilan barang. Berkas disimpan di penyimpanan
+                                privat dan hanya dapat diakses Admin.
+                            </label>
+                        </div>
+                        @error('persetujuan')
+                            <p class="error-text">{{ $message }}</p>
+                        @enderror
 
                         <button class="button" type="submit">Ajukan pengambilan</button>
                     </form>
