@@ -1,4 +1,5 @@
 *.log
+.commandcode
 .DS_Store
 .env
 .env.backup
