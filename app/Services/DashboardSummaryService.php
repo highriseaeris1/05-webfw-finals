@@ -2,13 +2,15 @@
 
 namespace App\Services;
 
-use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
+use App\Enums\StatusUsulanPemusnahan;
 use App\Enums\UserRole;
 use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\Permintaan;
+use App\Models\RiwayatPengambilan;
 use App\Models\User;
+use App\Models\UsulanPemusnahan;
 
 class DashboardSummaryService
 {
@@ -58,7 +60,9 @@ class DashboardSummaryService
         $perStatus = $this->hitungPermintaanPerStatus();
 
         return [
-            'usulanPemusnahan' => Barang::query()->tersediaLebihDariTahun(3)->count(),
+            'usulanPemusnahan' => UsulanPemusnahan::query()
+                ->where('status', StatusUsulanPemusnahan::Diajukan->value)
+                ->count(),
             'diambilBulanIni' => Permintaan::query()
                 ->where('status', StatusPermintaan::Diambil->value)
                 ->whereBetween('tanggal_diproses', [$awalBulan, $akhirBulan])
@@ -66,10 +70,9 @@ class DashboardSummaryService
             'barangMasukBulanIni' => Barang::query()
                 ->whereBetween('tanggal_ditemukan', [$awalBulan->toDateString(), $akhirBulan->toDateString()])
                 ->count(),
-            // TODO (W6 - Dean): Ganti acuan tahun ke tanggal_dimusnahkan setelah alur pemusnahan dibuat.
-            'dimusnahkanTahunIni' => Barang::query()
-                ->where('status', StatusBarang::Dimusnahkan->value)
-                ->whereYear('created_at', $sekarang->year)
+            'dimusnahkanTahunIni' => UsulanPemusnahan::query()
+                ->where('status', StatusUsulanPemusnahan::Disetujui->value)
+                ->whereYear('tanggal_keputusan', $sekarang->year)
                 ->count(),
             'permintaanHariIni' => Permintaan::query()
                 ->whereDate('tanggal_pengajuan', $sekarang->toDateString())
@@ -83,11 +86,9 @@ class DashboardSummaryService
                 ->orderBy('id')
                 ->limit(5)
                 ->get(),
-            // TODO (W6 - Dean): Alihkan ke tabel riwayat_pengambilan agar menampilkan daftar per barang.
-            'riwayatDiambilTerbaru' => Permintaan::query()
-                ->with('pemroses')
-                ->where('status', StatusPermintaan::Diambil->value)
-                ->orderByDesc('tanggal_diproses')
+            'riwayatDiambilTerbaru' => RiwayatPengambilan::query()
+                ->with(['permintaan', 'barang', 'admin'])
+                ->orderByDesc('tanggal_diambil')
                 ->orderByDesc('id')
                 ->limit(5)
                 ->get(),

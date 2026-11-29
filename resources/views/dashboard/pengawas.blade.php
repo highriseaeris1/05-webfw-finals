@@ -55,7 +55,7 @@
                 <section class="flex flex-col gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-[#1B2430]">Kandidat pemusnahan (&gt; 3 tahun)</h2>
-                        <p class="mt-0.5 text-xs text-[#6B7685]">Barang berstatus tersedia yang melewati batas simpan 3 tahun; tombol persetujuan menyusul pada tahap W6.</p>
+                        <p class="mt-0.5 text-xs text-[#6B7685]">Barang berstatus tersedia yang melewati batas simpan 3 tahun. Admin dapat mengusulkan pemusnahan dari menu Umur barang.</p>
                     </div>
 
                     @if ($kandidatPemusnahan->isEmpty())
@@ -90,7 +90,7 @@
                 <section class="flex flex-col gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-[#1B2430]">Riwayat pengambilan (hanya lihat)</h2>
-                        <p class="mt-0.5 text-xs text-[#6B7685]">Lima permintaan terbaru yang telah diserahkan kepada pemohon.</p>
+                        <p class="mt-0.5 text-xs text-[#6B7685]">Lima penyerahan barang terbaru kepada pemohon.</p>
                     </div>
 
                     @if ($riwayatDiambilTerbaru->isEmpty())
@@ -105,17 +105,19 @@
                                     <tr>
                                         <th scope="col" class="px-4 py-2.5">Kode resi</th>
                                         <th scope="col" class="px-4 py-2.5">Pemohon</th>
+                                        <th scope="col" class="px-4 py-2.5">Barang</th>
                                         <th scope="col" class="px-4 py-2.5">Tanggal diambil</th>
-                                        <th scope="col" class="px-4 py-2.5">Diproses oleh</th>
+                                        <th scope="col" class="px-4 py-2.5">Diserahkan oleh</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#DDE3EC]">
                                     @foreach ($riwayatDiambilTerbaru as $riwayat)
                                         <tr>
-                                            <td class="px-4 py-3 font-medium text-[#1B2430]">{{ $riwayat->kode_resi }}</td>
-                                            <td class="px-4 py-3 text-[#1B2430]">{{ $riwayat->nama_pemohon }}</td>
-                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->tanggal_diproses?->format('d M Y H:i') ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->pemroses?->name ?? '—' }}</td>
+                                            <td class="px-4 py-3 font-medium text-[#1B2430]">{{ $riwayat->permintaan?->kode_resi ?? '—' }}</td>
+                                            <td class="px-4 py-3 text-[#1B2430]">{{ $riwayat->permintaan?->nama_pemohon ?? '—' }}</td>
+                                            <td class="px-4 py-3 text-[#1B2430]">{{ $riwayat->barang?->nama_barang ?? '—' }}</td>
+                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->tanggal_diambil?->format('d M Y H:i') ?? '—' }}</td>
+                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->admin?->name ?? '—' }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

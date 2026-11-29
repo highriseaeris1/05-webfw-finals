@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\StatusPermintaan;
+use App\Enums\StatusUsulanPemusnahan;
 use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\Permintaan;
+use App\Models\RiwayatPengambilan;
 use App\Models\User;
+use App\Models\UsulanPemusnahan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -74,7 +77,7 @@ class DashboardSummaryTest extends TestCase
         $kategori = Kategori::factory()->create(['nama_kategori' => 'Dokumen']);
 
         // Barang kandidat pemusnahan (> 3 tahun) dan barang masuk bulan ini.
-        Barang::factory()->tersedia()->berumurTahun(4)->create([
+        $barangTua = Barang::factory()->tersedia()->berumurTahun(4)->create([
             'kategori_id' => $kategori->id,
             'nama_barang' => 'Dompet Lama',
         ]);
@@ -83,19 +86,39 @@ class DashboardSummaryTest extends TestCase
             'nama_barang' => 'Kartu Akses Baru',
             'tanggal_ditemukan' => now()->startOfMonth()->toDateString(),
         ]);
-        Barang::factory()->dimusnahkan()->create([
+        $barangMusnah = Barang::factory()->dimusnahkan()->create([
             'kategori_id' => $kategori->id,
             'tanggal_ditemukan' => now()->subYears(4)->toDateString(),
             'created_at' => now(),
         ]);
 
-        Permintaan::factory()->create([
+        UsulanPemusnahan::factory()->create([
+            'barang_id' => $barangTua->id,
+            'diajukan_oleh' => $admin->id,
+            'status' => StatusUsulanPemusnahan::Diajukan,
+        ]);
+        UsulanPemusnahan::factory()->create([
+            'barang_id' => $barangMusnah->id,
+            'diajukan_oleh' => $admin->id,
+            'disetujui_oleh' => $pengawas->id,
+            'status' => StatusUsulanPemusnahan::Disetujui,
+            'tanggal_keputusan' => now(),
+        ]);
+
+        $permintaan = Permintaan::factory()->create([
             'kode_resi' => 'LF-20261127-0001',
             'nama_pemohon' => 'Nadia Putri',
             'status' => StatusPermintaan::Diambil->value,
             'tanggal_pengajuan' => now(),
             'diproses_oleh' => $admin->id,
             'tanggal_diproses' => now(),
+        ]);
+
+        RiwayatPengambilan::factory()->create([
+            'permintaan_id' => $permintaan->id,
+            'barang_id' => $barangTua->id,
+            'admin_id' => $admin->id,
+            'tanggal_diambil' => now(),
         ]);
 
         $response = $this->actingAs($pengawas)->get(route('pengawas.dashboard'));

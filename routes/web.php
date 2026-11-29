@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\BerkasPermintaanController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PermintaanController;
 use App\Http\Controllers\Admin\PermintaanIdentitasController;
 use App\Http\Controllers\Admin\PermintaanStatusController;
+use App\Http\Controllers\Admin\UmurBarangController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -13,6 +15,8 @@ use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
+use App\Http\Controllers\Pengawas\PemusnahanController;
+use App\Http\Controllers\RiwayatPengambilanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -90,6 +94,18 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/permintaan/{permintaan}/setujui', [PermintaanStatusController::class, 'setujui'])->name('permintaan.setujui');
         Route::patch('/permintaan/{permintaan}/tolak', [PermintaanStatusController::class, 'tolak'])->name('permintaan.tolak');
         Route::patch('/permintaan/{permintaan}/diambil', [PermintaanStatusController::class, 'tandaiDiambil'])->name('permintaan.diambil');
+
+        // Verifikasi identitas pemohon (UC-15); berkas disajikan dari disk privat.
+        Route::get('/permintaan/{permintaan}/berkas', [BerkasPermintaanController::class, 'show'])->name('permintaan.berkas.show');
+        Route::get('/permintaan/{permintaan}/berkas/identitas', [BerkasPermintaanController::class, 'identitas'])->name('permintaan.berkas.identitas');
+        Route::get('/permintaan/{permintaan}/berkas/selfie', [BerkasPermintaanController::class, 'selfie'])->name('permintaan.berkas.selfie');
+
+        // Pemantauan umur barang dan usulan pemusnahan (UC-17/UC-19).
+        Route::get('/umur-barang', [UmurBarangController::class, 'index'])->name('umur-barang.index');
+        Route::post('/umur-barang/{barang}/ajukan-pemusnahan', [UmurBarangController::class, 'ajukan'])->name('umur-barang.ajukan');
+
+        // Riwayat pengambilan (UC-18).
+        Route::get('/riwayat', [RiwayatPengambilanController::class, 'index'])->name('riwayat.index');
     });
 
 // Area khusus Pengawas; peran lain mendapat 403 dan tamu diarahkan ke login.
@@ -98,6 +114,15 @@ Route::middleware(['auth', 'role:pengawas'])
     ->name('pengawas.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'pengawas'])->name('dashboard');
+
+        // Persetujuan pemusnahan barang tua (UC-19).
+        Route::get('/pemusnahan', [PemusnahanController::class, 'index'])->name('pemusnahan.index');
+        Route::patch('/pemusnahan/{usulan}/setujui', [PemusnahanController::class, 'setujui'])->name('pemusnahan.setujui');
+        Route::patch('/pemusnahan/{usulan}/tolak', [PemusnahanController::class, 'tolak'])->name('pemusnahan.tolak');
+
+        // Riwayat pengambilan (UC-18).
+        Route::get('/riwayat', [RiwayatPengambilanController::class, 'index'])->name('riwayat.index');
+
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
         Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');

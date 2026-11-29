@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,18 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // Akun uji lama dipertahankan; firstOrCreate tidak menimpa data yang sudah ada.
-        User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password',
-            ],
-        );
-
-        $this->call(UserSeeder::class);
-        $this->call(PermintaanSeeder::class);
+        $this->call([
+            UserSeeder::class,
+            KategoriSeeder::class,
+            BarangSeeder::class,
+            PermintaanSeeder::class,
+        ]);
     }
 }

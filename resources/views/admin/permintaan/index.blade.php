@@ -110,6 +110,7 @@
             <p class="mt-1 text-[13px] text-[#6B7685]">Periksa pengajuan pengambilan, lalu setujui atau tolak.</p>
         </header>
 
+
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
                 ['label' => 'Barang tersedia', 'value' => $ringkasan['barangTersedia']],
@@ -122,6 +123,7 @@
                     <p class="mt-0.5 text-2xl font-semibold text-[#1B2430]">{{ $metric['value'] }}</p>
                 </div>
             @endforeach
+
         </div>
 
         @if ($errors->any())
@@ -214,7 +216,7 @@
 
                                 @if ($bisaAksi)
                                     <td class="actions">
-                                        <a class="reset small" href="{{ route('admin.permintaan.identitas', $item) }}">
+                                        <a class="reset small" href="{{ route('admin.permintaan.berkas.show', $item) }}">
                                             Periksa identitas
                                         </a>
 

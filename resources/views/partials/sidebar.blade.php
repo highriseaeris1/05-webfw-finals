@@ -1,4 +1,3 @@
-{{-- TODO: Aktifkan menu Umur barang, Pemusnahan, dan Riwayat setelah modul W6 penuh tersedia. --}}
 @php
     $user = auth()->user();
     $isAdmin = $user->isAdmin();
@@ -9,14 +8,14 @@
             ['label' => 'Permintaan', 'route' => 'admin.permintaan.index', 'active' => 'admin.permintaan.*'],
             ['label' => 'Barang', 'route' => 'admin.barang.index', 'active' => 'admin.barang.*'],
             ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'active' => 'admin.kategori.*'],
-            ['label' => 'Umur barang'],
-            ['label' => 'Riwayat'],
+            ['label' => 'Umur barang', 'route' => 'admin.umur-barang.index', 'active' => 'admin.umur-barang.*'],
+            ['label' => 'Riwayat', 'route' => 'admin.riwayat.index'],
             ['label' => 'Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*'],
         ]
         : [
             ['label' => 'Dashboard', 'route' => 'pengawas.dashboard'],
-            ['label' => 'Pemusnahan'],
-            ['label' => 'Riwayat'],
+            ['label' => 'Pemusnahan', 'route' => 'pengawas.pemusnahan.index', 'active' => 'pengawas.pemusnahan.*'],
+            ['label' => 'Riwayat', 'route' => 'pengawas.riwayat.index'],
             ['label' => 'Laporan', 'route' => 'pengawas.laporan.index', 'active' => 'pengawas.laporan.*'],
         ];
 @endphp
