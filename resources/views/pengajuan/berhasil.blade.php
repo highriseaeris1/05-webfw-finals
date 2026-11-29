@@ -98,5 +98,29 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const kode = @json(session('kode_resi'));
+
+            if (!kode) {
+                return;
+            }
+
+            try {
+                // Simpan kode resi agar bisa ditampilkan lagi di beranda pengunjung.
+                let riwayat = JSON.parse(localStorage.getItem('lf_riwayat') || '[]');
+
+                riwayat = Array.isArray(riwayat)
+                    ? riwayat.filter((item) => typeof item === 'string' && item.length > 0)
+                    : [];
+
+                riwayat = [kode, ...riwayat.filter((item) => item !== kode)].slice(0, 10);
+                localStorage.setItem('lf_riwayat', JSON.stringify(riwayat));
+            } catch (error) {
+                // localStorage bisa diblokir; abaikan agar halaman tetap tampil.
+            }
+        })();
+    </script>
 </body>
 </html>

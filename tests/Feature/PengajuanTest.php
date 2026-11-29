@@ -70,7 +70,8 @@ class PengajuanTest extends TestCase
 
         $this->get(route('pengajuan.berhasil'))
             ->assertOk()
-            ->assertSee($permintaan->kode_resi);
+            ->assertSee($permintaan->kode_resi)
+            ->assertSee('lf_riwayat', false);
     }
 
     public function test_pengajuan_ditolak_bila_barang_tidak_tersedia(): void

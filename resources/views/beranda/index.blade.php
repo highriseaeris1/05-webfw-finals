@@ -47,8 +47,17 @@
         .nav a:hover { text-decoration: underline; }
         .nav .staff { padding: 8px 12px; border: 1px solid #1f3a5f; border-radius: 8px; }
         .hero { padding: 42px 0 28px; }
+        .eyebrow { margin: 0 0 8px; color: #1f3a5f; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         .hero h1 { margin: 0; max-width: 760px; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -.02em; }
         .hero p { max-width: 680px; margin: 12px 0 0; color: #5b6778; font-size: 15px; line-height: 1.6; }
+        .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+        @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
+        .stat { padding: 14px; border: 1px solid #dde3ec; border-radius: 12px; background: #ffffff; }
+        .stat-label { color: #6b7685; font-size: 12px; }
+        .stat-value { margin-top: 4px; font-size: 24px; font-weight: 700; line-height: 1.1; }
+        .stat-link { display: inline-block; margin-top: 8px; color: #1f3a5f; font-size: 12px; font-weight: 600; text-decoration: none; }
+        .stat-link:hover { text-decoration: underline; }
         .search {
             display: flex;
             flex-wrap: wrap;
@@ -216,11 +225,31 @@
 
     <main class="container">
         <section class="hero">
+            <p class="eyebrow">Dashboard pengunjung</p>
             <h1>Cari barang yang tertinggal di Fasilkom</h1>
             <p>
                 Lihat barang temuan yang disimpan di lemari Tata Usaha. Temukan barangmu,
                 lalu ajukan pengambilan tanpa perlu membuat akun.
             </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <p class="stat-label">Barang tersedia</p>
+                    <p class="stat-value">{{ $totalBarangTersedia }}</p>
+                </div>
+                <div class="stat">
+                    <p class="stat-label">Sudah terambil</p>
+                    <p class="stat-value">{{ $totalBarangTerambil }}</p>
+                </div>
+                <div class="stat">
+                    <p class="stat-label">Kategori</p>
+                    <p class="stat-value">{{ $kategori->count() }}</p>
+                </div>
+                <div class="stat">
+                    <p class="stat-label">Lacak pengajuan</p>
+                    <a class="stat-link" href="{{ route('pengajuan.cek-status') }}">Buka cek status &rarr;</a>
+                </div>
+            </div>
 
             <form class="search" method="GET" action="{{ route('beranda') }}">
                 <input
@@ -332,10 +361,59 @@
                 </div>
             @endif
         </section>
+
+        <section class="taken" aria-labelledby="riwayat-title">
+            <h2 id="riwayat-title">Riwayat Permintaan Anda</h2>
+            <p>Kode resi yang pernah diajukan dari browser ini.</p>
+
+            <div id="riwayat-permintaan" class="taken-list"></div>
+            <div id="riwayat-kosong" class="empty">Belum ada riwayat di browser ini.</div>
+        </section>
     </main>
 
     <footer class="container">
         Lost and Found Fasilkom UNSIKA &middot; Barang temuan dikelola Tata Usaha.
     </footer>
+
+    <script>
+        (function () {
+            const container = document.getElementById('riwayat-permintaan');
+            const kosong = document.getElementById('riwayat-kosong');
+            const cekStatusUrl = @json(route('pengajuan.cek-status'));
+
+            let riwayat = [];
+            try {
+                riwayat = JSON.parse(localStorage.getItem('lf_riwayat') || '[]');
+            } catch (error) {
+                riwayat = [];
+            }
+
+            riwayat = Array.isArray(riwayat)
+                ? riwayat.filter((kode) => typeof kode === 'string' && kode.length > 0)
+                : [];
+
+            if (riwayat.length === 0) {
+                return;
+            }
+
+            kosong.hidden = true;
+
+            riwayat.forEach((kode) => {
+                const item = document.createElement('div');
+                item.className = 'taken-item';
+
+                const link = document.createElement('a');
+                link.href = cekStatusUrl + '?kode_resi=' + encodeURIComponent(kode);
+                link.textContent = kode;
+
+                const badge = document.createElement('span');
+                badge.className = 'badge badge-neutral';
+                badge.textContent = 'Cek status';
+
+                item.append(link, badge);
+                container.append(item);
+            });
+        })();
+    </script>
 </body>
 </html>

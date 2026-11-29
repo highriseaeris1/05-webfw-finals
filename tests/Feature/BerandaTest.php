@@ -20,6 +20,8 @@ class BerandaTest extends TestCase
         $response = $this->get(route('beranda'));
 
         $response->assertOk();
+        $response->assertSee('Dashboard pengunjung');
+        $response->assertSee('Riwayat Permintaan Anda');
         $response->assertSee('Proyektor Epson');
         $response->assertSee('Sudah terambil');
         $response->assertSee('Kunci Motor');
