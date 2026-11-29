@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ajukan Pengambilan - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Ajukan Pengambilan - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 32px;
@@ -90,10 +91,11 @@
             font-size: 13px;
             line-height: 1.5;
         }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+</style>
+@endpush
+
+@section('content')
+<div class="wrap">
         <div style="display: flex; flex-wrap: wrap; gap: 16px;">
             <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
             <a class="back" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
@@ -229,5 +231,4 @@
             </aside>
         </div>
     </div>
-</body>
-</html>
+@endsection

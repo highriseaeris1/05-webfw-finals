@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cek Status Permintaan - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Cek Status Permintaan - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 32px;
@@ -85,10 +86,11 @@
         .note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #eef2f7; color: #334155; font-size: 13px; line-height: 1.6; }
         .home { display: inline-block; margin-top: 18px; color: #1f3a5f; font-size: 13px; font-weight: 600; text-decoration: none; }
         .home:hover { text-decoration: underline; }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+</style>
+@endpush
+
+@section('content')
+<div class="wrap">
         <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
 
         <h1>Cek Status Permintaan</h1>
@@ -189,5 +191,4 @@
 
         <a class="home" href="{{ url('/') }}">Kembali ke beranda</a>
     </div>
-</body>
-</html>
+@endsection
