@@ -145,13 +145,13 @@
 
     <form class="filter" method="GET" action="{{ route('admin.permintaan.index') }}">
         <label>
-            Cari kode resi atau nama pemohon
+            Cari kode resi, nama pemohon, atau nama barang
             <input
                 type="text"
                 name="q"
                 value="{{ request('q') }}"
                 maxlength="100"
-                placeholder="Contoh: LF-20261109 atau Rina"
+                placeholder="Contoh: LF-20261109, Rina, atau proyektor"
             >
         </label>
 
@@ -190,6 +190,7 @@
                     <th>Kode resi</th>
                     <th>Nomor permintaan</th>
                     <th>Pemohon</th>
+                    <th>Barang</th>
                     <th>Tanggal pengajuan</th>
                     <th>Status</th>
                     <th>Diproses oleh</th>
@@ -204,6 +205,13 @@
                         <td>{{ $item->kode_resi }}</td>
                         <td>{{ $item->nomor_permintaan }}</td>
                         <td>{{ $item->nama_pemohon }}</td>
+                        <td>
+                            @forelse ($item->detailPermintaan as $detail)
+                                <div>{{ $detail->barang?->nama_barang ?? '-' }}</div>
+                            @empty
+                                -
+                            @endforelse
+                        </td>
                         <td>{{ $item->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</td>
                         <td>
                             <span class="badge badge-{{ $item->status->badgeVariant() }}">{{ $item->status->label() }}</span>
