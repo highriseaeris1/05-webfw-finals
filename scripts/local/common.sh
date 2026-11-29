@@ -36,12 +36,14 @@ backup_env() {
     local backup
     backup="$BACKUP_DIR/env-$(date +%Y%m%d-%H%M%S)"
     cp "$ENV_FILE" "$backup"
+    chmod 600 "$backup" 2>/dev/null || true
     info "ENV" "Backup .env: ${backup#"$ROOT_DIR"/}"
 }
 
 update_env() {
     # Nilai dikirim sebagai pasangan KEY VALUE agar password/path berspasi aman.
     php "$SCRIPT_DIR/update-env.php" "$ENV_FILE" "$@"
+    chmod 600 "$ENV_FILE" 2>/dev/null || true
 }
 
 artisan() {
