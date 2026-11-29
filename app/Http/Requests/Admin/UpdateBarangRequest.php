@@ -26,7 +26,7 @@ class UpdateBarangRequest extends FormRequest
             'nama_penemu' => ['required', 'string', 'max:100'],
             'tanggal_ditemukan' => ['required', 'date', 'before_or_equal:today'],
             'deskripsi' => ['required', 'string', 'max:2000'],
-            'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=300,min_height=300'],
+            'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000'],
         ];
     }
 
@@ -73,7 +73,7 @@ class UpdateBarangRequest extends FormRequest
             'foto.image' => 'Foto harus berupa gambar.',
             'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto maksimal 2 MB.',
-            'foto.dimensions' => 'Ukuran gambar minimal 300 x 300 piksel.',
+            'foto.dimensions' => 'Ukuran gambar harus 300–4000 piksel per sisi.',
         ];
     }
 

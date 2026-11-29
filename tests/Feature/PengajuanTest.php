@@ -133,13 +133,27 @@ class PengajuanTest extends TestCase
         $response->assertSessionHasErrors(['foto_identitas' => 'Foto KTP atau KTM harus berformat JPG, JPEG, atau PNG.']);
 
         $response = $this->post(route('pengajuan.store', $barang), array_merge($this->dataPengajuan(), [
-            'foto_identitas' => UploadedFile::fake()->image('ktp.jpg')->size(3000),
+            'foto_identitas' => UploadedFile::fake()->image('ktp.jpg', 800, 600)->size(3000),
         ]));
         $response->assertSessionHasErrors(['foto_identitas' => 'Foto KTP atau KTM maksimal 2048 KB.']);
 
         $this->assertDatabaseCount('permintaan', 0);
         $this->assertDatabaseCount('detail_permintaan', 0);
         $this->assertSame(StatusBarang::Tersedia, $barang->refresh()->status);
+    }
+
+    public function test_foto_identitas_yang_terlalu_kecil_ditolak(): void
+    {
+        $barang = Barang::factory()->create();
+
+        $response = $this->post(route('pengajuan.store', $barang), array_merge($this->dataPengajuan(), [
+            'foto_identitas' => UploadedFile::fake()->image('ktp.jpg', 200, 200),
+        ]));
+
+        $response->assertSessionHasErrors([
+            'foto_identitas' => 'Foto KTP atau KTM harus berukuran 300–4000 piksel per sisi.',
+        ]);
+        $this->assertDatabaseCount('permintaan', 0);
     }
 
     public function test_pengajuan_atomik_bila_detail_gagal_disimpan(): void
@@ -185,8 +199,8 @@ class PengajuanTest extends TestCase
             'nama_pemohon' => 'Rina Amelia',
             'email' => 'rina@example.com',
             'npm_nik' => '1234567890',
-            'foto_identitas' => UploadedFile::fake()->image('ktp.jpg'),
-            'foto_selfie' => UploadedFile::fake()->image('selfie.jpg'),
+            'foto_identitas' => UploadedFile::fake()->image('ktp.jpg', 800, 600),
+            'foto_selfie' => UploadedFile::fake()->image('selfie.jpg', 800, 600),
         ];
     }
 }
