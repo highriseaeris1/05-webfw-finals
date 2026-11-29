@@ -1,9 +1,13 @@
 <header class="border-b border-[#DDE3EC] bg-white">
     <div class="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-4">
         <a href="{{ route('beranda') }}" class="flex items-center gap-2.5 no-underline">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1F3A5F] text-[11px] font-semibold tracking-wide text-white">
-                LF
-            </span>
+            <img
+                src="{{ asset('icon.png') }}"
+                alt="Logo Lost and Found Fasilkom"
+                width="36"
+                height="36"
+                class="h-9 w-9 rounded-lg object-contain"
+            >
             <span>
                 <span class="block text-[15px] font-semibold leading-tight text-[#1B2430]">Lost and Found Fasilkom</span>
                 <span class="mt-0.5 block text-[11px] leading-tight text-[#6B7685]">Sistem Informasi Barang Temuan</span>
