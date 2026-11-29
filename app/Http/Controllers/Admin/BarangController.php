@@ -162,9 +162,13 @@ class BarangController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // TODO (W5/W6): Tambahkan pengecekan relasi detail_permintaan dan riwayat_pengambilan sebelum menghapus barang.
             if ($terkunci->status !== StatusBarang::Tersedia) {
                 return 'status-terkunci';
+            }
+
+            // Barang yang pernah masuk transaksi atau riwayat tidak boleh dihapus agar arsip tetap utuh.
+            if ($terkunci->detailPermintaan()->exists() || $terkunci->riwayatPengambilan()->exists()) {
+                return 'punya-riwayat';
             }
 
             $terkunci->delete();
@@ -176,6 +180,12 @@ class BarangController extends Controller
             return redirect()
                 ->route('admin.barang.index')
                 ->with('error', 'Barang yang sedang diajukan, sudah diambil, atau dimusnahkan tidak dapat dihapus.');
+        }
+
+        if ($hasil === 'punya-riwayat') {
+            return redirect()
+                ->route('admin.barang.index')
+                ->with('error', 'Barang yang pernah tercatat pada permintaan atau riwayat pengambilan tidak dapat dihapus.');
         }
 
         if ($barang->foto !== null) {

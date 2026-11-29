@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
 use App\Exceptions\TransisiStatusTidakSahException;
+use App\Models\Barang;
 use App\Models\Permintaan;
+use App\Models\RiwayatPengambilan;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 class StatusPermintaanService
@@ -19,24 +23,38 @@ class StatusPermintaanService
 
     public function tolak(Permintaan $permintaan, User $admin, string $alasan): Permintaan
     {
-        return $this->ubah($permintaan, $admin, StatusPermintaan::Ditolak, [
-            'alasan_admin' => $alasan,
-        ]);
+        return $this->ubah(
+            $permintaan,
+            $admin,
+            StatusPermintaan::Ditolak,
+            ['alasan_admin' => $alasan],
+            fn (Permintaan $terkunci): mixed => $this->lepasBarang($terkunci),
+        );
     }
 
     public function tandaiDiambil(Permintaan $permintaan, User $admin): Permintaan
     {
-        return $this->ubah($permintaan, $admin, StatusPermintaan::Diambil, [
-            'alasan_admin' => $permintaan->alasan_admin,
-        ]);
+        return $this->ubah(
+            $permintaan,
+            $admin,
+            StatusPermintaan::Diambil,
+            ['alasan_admin' => $permintaan->alasan_admin],
+            fn (Permintaan $terkunci, User $pelaksana): mixed => $this->serahkanBarang($terkunci, $pelaksana),
+        );
     }
 
     /**
      * @param  array<string, mixed>  $tambahan
+     * @param  (Closure(Permintaan, User): mixed)|null  $efekSamping
      */
-    private function ubah(Permintaan $permintaan, User $admin, StatusPermintaan $tujuan, array $tambahan): Permintaan
-    {
-        return DB::transaction(function () use ($permintaan, $admin, $tujuan, $tambahan): Permintaan {
+    private function ubah(
+        Permintaan $permintaan,
+        User $admin,
+        StatusPermintaan $tujuan,
+        array $tambahan,
+        ?Closure $efekSamping = null,
+    ): Permintaan {
+        return DB::transaction(function () use ($permintaan, $admin, $tujuan, $tambahan, $efekSamping): Permintaan {
             // Kunci baris agar dua permintaan bersamaan tidak sama-sama lolos validasi transisi.
             $terkunci = Permintaan::query()->lockForUpdate()->findOrFail($permintaan->getKey());
             $asal = $terkunci->status;
@@ -52,7 +70,57 @@ class StatusPermintaanService
                 ...$tambahan,
             ]);
 
+            if ($efekSamping !== null) {
+                $efekSamping($terkunci, $admin);
+            }
+
             return $terkunci;
         });
+    }
+
+    /**
+     * Kembalikan barang ke status tersedia saat permintaan ditolak.
+     */
+    private function lepasBarang(Permintaan $permintaan): void
+    {
+        foreach ($this->kunciBarang($permintaan) as $barang) {
+            if ($barang->status === StatusBarang::Diajukan) {
+                $barang->update(['status' => StatusBarang::Tersedia]);
+            }
+        }
+    }
+
+    /**
+     * Ubah barang menjadi terambil dan catat riwayat penyerahannya.
+     */
+    private function serahkanBarang(Permintaan $permintaan, User $admin): void
+    {
+        $waktu = now();
+
+        foreach ($this->kunciBarang($permintaan) as $barang) {
+            if ($barang->status === StatusBarang::Diajukan) {
+                $barang->update(['status' => StatusBarang::Terambil]);
+            }
+
+            RiwayatPengambilan::create([
+                'permintaan_id' => $permintaan->getKey(),
+                'barang_id' => $barang->getKey(),
+                'admin_id' => $admin->getKey(),
+                'tanggal_diambil' => $waktu,
+            ]);
+        }
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, Barang>
+     */
+    private function kunciBarang(Permintaan $permintaan)
+    {
+        $barangIds = $permintaan->detailPermintaan()->pluck('barang_id');
+
+        return Barang::query()
+            ->whereIn('id', $barangIds)
+            ->lockForUpdate()
+            ->get();
     }
 }
