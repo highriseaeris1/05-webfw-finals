@@ -2,22 +2,30 @@
 
 namespace Database\Seeders;
 
+use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
+use App\Models\Barang;
+use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
+use App\Models\RiwayatPengambilan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 
 class PermintaanSeeder extends Seeder
 {
     /**
-     * Isi 30 transaksi contoh dengan sebaran status sesuai kebutuhan demo.
+     * Isi 30 transaksi contoh lengkap dengan detail barang dan riwayat pengambilan.
      */
     public function run(): void
     {
         fake()->seed(2026);
 
         $admin = User::query()->where('role', 'admin')->orderBy('id')->first();
+        $barang = Barang::query()->orderBy('id')->limit(30)->get();
+
+        if ($admin === null || $barang->count() < 30) {
+            return;
+        }
 
         $sebaran = [
             ...array_fill(0, 8, StatusPermintaan::Diajukan),
@@ -28,30 +36,62 @@ class PermintaanSeeder extends Seeder
 
         foreach ($sebaran as $index => $status) {
             $nomor = $index + 1;
+            // Selisih 72 jam per transaksi agar tanggal tetap masuk akal dan tidak pernah melewati waktu sekarang.
+            $tanggalPengajuan = now()->subHours((29 - $index) * 72)->startOfHour();
+            $tanggalDiproses = $tanggalPengajuan->copy()->addDay();
 
-            // Tanggal tetap agar kode resi tidak berubah saat seeder dijalankan ulang di hari lain.
-            $tanggalPengajuan = Carbon::parse('2026-08-01 09:00:00')->addDays($index * 3);
+            if ($tanggalDiproses->isFuture()) {
+                $tanggalDiproses = now();
+            }
+
             $sudahDiproses = $status !== StatusPermintaan::Diajukan;
+            $barangItem = $barang[$index];
 
-            // firstOrCreate menjaga seeder aman dijalankan berulang tanpa menimpa data lain.
-            Permintaan::firstOrCreate(
-                ['kode_resi' => sprintf('LF-%s-%04d', $tanggalPengajuan->format('Ymd'), $nomor)],
+            // Nomor permintaan dipakai sebagai kunci agar seeder tidak menduplikasi data.
+            $permintaan = Permintaan::firstOrCreate(
+                ['nomor_permintaan' => sprintf('REQ-%04d', $nomor)],
                 [
-                    'nomor_permintaan' => sprintf('REQ-%04d', $nomor),
+                    'kode_resi' => sprintf('LF-%s-%04d', $tanggalPengajuan->format('Ymd'), $nomor),
                     'nama_pemohon' => fake()->name(),
                     'email' => fake()->safeEmail(),
                     'npm_nik' => fake()->numerify('################'),
-                    'foto_identitas' => 'private/identitas/contoh-'.$nomor.'.jpg',
-                    'foto_selfie' => 'private/selfie/contoh-'.$nomor.'.jpg',
+                    'foto_identitas' => sprintf('pengajuan/identitas/contoh-%02d.jpg', $nomor),
+                    'foto_selfie' => sprintf('pengajuan/selfie/contoh-%02d.jpg', $nomor),
                     'status' => $status,
                     'alasan_admin' => $status === StatusPermintaan::Ditolak
                         ? 'Ciri barang tidak sesuai dengan data pemohon.'
                         : null,
                     'tanggal_pengajuan' => $tanggalPengajuan,
-                    'diproses_oleh' => $sudahDiproses ? $admin?->getKey() : null,
-                    'tanggal_diproses' => $sudahDiproses ? $tanggalPengajuan->copy()->addDay() : null,
+                    'diproses_oleh' => $sudahDiproses ? $admin->getKey() : null,
+                    'tanggal_diproses' => $sudahDiproses ? $tanggalDiproses : null,
                 ],
             );
+
+            if (! $permintaan->wasRecentlyCreated) {
+                continue;
+            }
+
+            DetailPermintaan::create([
+                'permintaan_id' => $permintaan->getKey(),
+                'barang_id' => $barangItem->getKey(),
+            ]);
+
+            $barangItem->update([
+                'status' => match ($status) {
+                    StatusPermintaan::Diambil => StatusBarang::Terambil,
+                    StatusPermintaan::Ditolak => StatusBarang::Tersedia,
+                    default => StatusBarang::Diajukan,
+                },
+            ]);
+
+            if ($status === StatusPermintaan::Diambil) {
+                RiwayatPengambilan::create([
+                    'permintaan_id' => $permintaan->getKey(),
+                    'barang_id' => $barangItem->getKey(),
+                    'admin_id' => $admin->getKey(),
+                    'tanggal_diambil' => $tanggalDiproses,
+                ]);
+            }
         }
     }
 }

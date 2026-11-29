@@ -34,7 +34,7 @@ class BerkasPengajuanService
 
     private function simpan(UploadedFile $berkas, string $folder): string
     {
-        // TODO (W10 - Ibnu): ganti/selaraskan dengan fitur unggah final.
+        // Berkas disimpan di disk privat; viewer admin ada di BerkasPermintaanController.
         $path = $berkas->store($folder, self::DISK);
 
         if ($path === false) {

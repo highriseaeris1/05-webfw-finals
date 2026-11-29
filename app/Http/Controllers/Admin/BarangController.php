@@ -11,7 +11,9 @@ use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class BarangController extends Controller
 {
@@ -76,10 +78,26 @@ class BarangController extends Controller
      */
     public function store(StoreBarangRequest $request): RedirectResponse
     {
-        Barang::create([
-            ...$request->validated(),
-            'status' => StatusBarang::Tersedia->value,
-        ]);
+        $data = $request->validated();
+        unset($data['foto']);
+
+        $data['status'] = StatusBarang::Tersedia->value;
+        $foto = null;
+
+        try {
+            if ($request->hasFile('foto')) {
+                $foto = $request->file('foto')->store('barang', 'public');
+                $data['foto'] = $foto;
+            }
+
+            Barang::create($data);
+        } catch (Throwable $exception) {
+            if ($foto !== null) {
+                Storage::disk('public')->delete($foto);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('admin.barang.index')
@@ -102,7 +120,30 @@ class BarangController extends Controller
      */
     public function update(UpdateBarangRequest $request, Barang $barang): RedirectResponse
     {
-        $barang->update($request->validated());
+        $data = $request->validated();
+        unset($data['foto']);
+
+        $fotoLama = $barang->foto;
+        $fotoBaru = null;
+
+        try {
+            if ($request->hasFile('foto')) {
+                $fotoBaru = $request->file('foto')->store('barang', 'public');
+                $data['foto'] = $fotoBaru;
+            }
+
+            $barang->update($data);
+        } catch (Throwable $exception) {
+            if ($fotoBaru !== null) {
+                Storage::disk('public')->delete($fotoBaru);
+            }
+
+            throw $exception;
+        }
+
+        if ($fotoBaru !== null && $fotoLama !== null) {
+            Storage::disk('public')->delete($fotoLama);
+        }
 
         return redirect()
             ->route('admin.barang.index')
@@ -121,9 +162,13 @@ class BarangController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // TODO (W5/W6): Tambahkan pengecekan relasi detail_permintaan dan riwayat_pengambilan sebelum menghapus barang.
             if ($terkunci->status !== StatusBarang::Tersedia) {
                 return 'status-terkunci';
+            }
+
+            // Barang yang pernah masuk transaksi atau riwayat tidak boleh dihapus agar arsip tetap utuh.
+            if ($terkunci->detailPermintaan()->exists() || $terkunci->riwayatPengambilan()->exists()) {
+                return 'punya-riwayat';
             }
 
             $terkunci->delete();
@@ -135,6 +180,16 @@ class BarangController extends Controller
             return redirect()
                 ->route('admin.barang.index')
                 ->with('error', 'Barang yang sedang diajukan, sudah diambil, atau dimusnahkan tidak dapat dihapus.');
+        }
+
+        if ($hasil === 'punya-riwayat') {
+            return redirect()
+                ->route('admin.barang.index')
+                ->with('error', 'Barang yang pernah tercatat pada permintaan atau riwayat pengambilan tidak dapat dihapus.');
+        }
+
+        if ($barang->foto !== null) {
+            Storage::disk('public')->delete($barang->foto);
         }
 
         return redirect()

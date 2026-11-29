@@ -104,8 +104,24 @@
                     @forelse ($barang as $item)
                         <tr>
                             <td class="px-5 py-3.5">
-                                <p class="font-semibold text-[#1B2430]">{{ $item->nama_barang }}</p>
-                                <p class="mt-0.5 line-clamp-1 text-xs text-[#6B7685]">{{ $item->deskripsi }}</p>
+                                <div class="flex items-center gap-3">
+                                    @if ($item->foto !== null && Storage::disk('public')->exists($item->foto))
+                                        <img
+                                            src="{{ Storage::url($item->foto) }}"
+                                            alt="Foto {{ $item->nama_barang }}"
+                                            class="h-11 w-11 shrink-0 rounded-lg border border-[#DDE3EC] object-cover"
+                                            loading="lazy"
+                                        >
+                                    @else
+                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#DDE3EC] bg-[#F4F6FA] text-[10px] font-medium text-[#6B7685]">
+                                            Foto
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-[#1B2430]">{{ $item->nama_barang }}</p>
+                                        <p class="mt-0.5 line-clamp-1 text-xs text-[#6B7685]">{{ $item->deskripsi }}</p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->kategori?->nama_kategori ?? '—' }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nama_penemu }}</td>

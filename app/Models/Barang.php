@@ -57,7 +57,15 @@ class Barang extends Model
         return $this->hasMany(DetailPermintaan::class, 'barang_id');
     }
 
-    // TODO (W6 - Dean): Tambahkan relasi hasMany ke RiwayatPengambilan setelah tabel riwayat_pengambilan dibuat.
+    public function riwayatPengambilan(): HasMany
+    {
+        return $this->hasMany(RiwayatPengambilan::class, 'barang_id');
+    }
+
+    public function usulanPemusnahan(): HasMany
+    {
+        return $this->hasMany(UsulanPemusnahan::class, 'barang_id');
+    }
 
     /**
      * Saring barang yang masih tersedia untuk diklaim.
