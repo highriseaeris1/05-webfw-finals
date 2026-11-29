@@ -15,11 +15,14 @@ class PermintaanController extends Controller
         $filters = $request->validated();
 
         $permintaan = Permintaan::query()
-            ->with('pemroses')
+            ->with(['pemroses', 'detailPermintaan.barang'])
             ->when($filters['q'] ?? null, function (Builder $query, string $q): void {
                 $query->where(function (Builder $query) use ($q): void {
                     $query->where('kode_resi', 'like', "%{$q}%")
-                        ->orWhere('nama_pemohon', 'like', "%{$q}%");
+                        ->orWhere('nama_pemohon', 'like', "%{$q}%")
+                        ->orWhereHas('detailPermintaan.barang', function (Builder $query) use ($q): void {
+                            $query->where('nama_barang', 'like', "%{$q}%");
+                        });
                 });
             })
             ->when($filters['status'] ?? null, function (Builder $query, string $status): void {
