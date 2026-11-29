@@ -46,22 +46,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Rute Admin: Daftar Permintaan (W7)
-|--------------------------------------------------------------------------
-| TODO (Maintainer / Atika): Pindahkan rute ini ke grup middleware ['auth', 'role:admin']
-| dan sesuaikan tests/Feature/PermintaanIndexTest.php agar memakai actingAs Admin.
-*/
-Route::get('/admin/permintaan', [PermintaanController::class, 'index'])
-    ->name('admin.permintaan.index');
-
 // Area khusus Admin; peran lain mendapat 403 dan tamu diarahkan ke login.
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::get('/permintaan', [PermintaanController::class, 'index'])->name('permintaan.index');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
