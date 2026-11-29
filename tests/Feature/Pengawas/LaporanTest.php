@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Pengawas;
 
+use App\Exports\LaporanPermintaanExport;
+use App\Models\Barang;
+use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -198,5 +201,43 @@ class LaporanTest extends TestCase
 
         $response->assertOk();
         $response->assertDownload('laporan-permintaan-20261101-20261130.xlsx');
+    }
+
+    public function test_laporan_menampilkan_nama_barang_dari_detail_permintaan(): void
+    {
+        $permintaan = Permintaan::factory()->create([
+            'nama_pemohon' => 'Pemohon Barang',
+            'tanggal_pengajuan' => '2026-11-12 09:00:00',
+        ]);
+
+        $barang = Barang::factory()->create(['nama_barang' => 'Kunci motor']);
+        DetailPermintaan::factory()->create([
+            'permintaan_id' => $permintaan->getKey(),
+            'barang_id' => $barang->getKey(),
+        ]);
+
+        $this->actingAs($this->pengawas())
+            ->get(route('pengawas.laporan.index', [
+                'tanggal_awal' => '2026-11-01',
+                'tanggal_akhir' => '2026-11-30',
+            ]))
+            ->assertOk()
+            ->assertSee('Barang')
+            ->assertSee('Kunci motor');
+    }
+
+    public function test_ekspor_laporan_memuat_nama_barang(): void
+    {
+        $permintaan = Permintaan::factory()->create();
+        $barang = Barang::factory()->create(['nama_barang' => 'Payung lipat']);
+        DetailPermintaan::factory()->create([
+            'permintaan_id' => $permintaan->getKey(),
+            'barang_id' => $barang->getKey(),
+        ]);
+
+        $permintaan->load('detailPermintaan.barang');
+        $baris = (new LaporanPermintaanExport(collect([$permintaan])))->map($permintaan);
+
+        $this->assertSame('Payung lipat', $baris[4]);
     }
 }

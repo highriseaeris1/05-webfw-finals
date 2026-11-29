@@ -58,6 +58,19 @@ class Permintaan extends Model
         return $this->hasMany(DetailPermintaan::class, 'permintaan_id');
     }
 
+    /**
+     * Rangkum nama barang dari detail permintaan untuk tabel dan ekspor laporan.
+     */
+    public function daftarNamaBarang(): string
+    {
+        $nama = $this->detailPermintaan
+            ->map(fn (DetailPermintaan $detail): ?string => $detail->barang?->nama_barang)
+            ->filter()
+            ->implode(', ');
+
+        return $nama !== '' ? $nama : '-';
+    }
+
     public function riwayatPengambilan(): HasMany
     {
         return $this->hasMany(RiwayatPengambilan::class, 'permintaan_id');
