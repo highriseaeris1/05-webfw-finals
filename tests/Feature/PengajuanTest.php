@@ -25,6 +25,7 @@ class PengajuanTest extends TestCase
 
         Storage::fake('local');
         Cache::flush();
+        $this->withoutVite();
     }
 
     protected function tearDown(): void
@@ -43,6 +44,13 @@ class PengajuanTest extends TestCase
         $response->assertOk();
         $response->assertSee('Proyektor Epson');
         $response->assertSee('Ajukan Pengambilan Barang');
+    }
+
+    public function test_form_pengajuan_404_untuk_barang_tidak_tersedia(): void
+    {
+        $barang = Barang::factory()->terambil()->create();
+
+        $this->get(route('pengajuan.create', $barang))->assertNotFound();
     }
 
     public function test_pengajuan_sukses_membuat_permintaan_dan_detail(): void
