@@ -26,8 +26,7 @@ class UpdateBarangRequest extends FormRequest
             'nama_penemu' => ['required', 'string', 'max:100'],
             'tanggal_ditemukan' => ['required', 'date', 'before_or_equal:today'],
             'deskripsi' => ['required', 'string', 'max:2000'],
-            // TODO (W10 - Ibnu): Ubah validasi foto menjadi unggahan gambar ke disk public setelah modul W10 tersedia.
-            'foto' => ['nullable', 'string', 'max:255'],
+            'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=300,min_height=300'],
         ];
     }
 
@@ -42,8 +41,11 @@ class UpdateBarangRequest extends FormRequest
             'nama_barang' => is_string($this->input('nama_barang')) ? trim($this->input('nama_barang')) : $this->input('nama_barang'),
             'nama_penemu' => is_string($this->input('nama_penemu')) ? trim($this->input('nama_penemu')) : $this->input('nama_penemu'),
             'deskripsi' => is_string($this->input('deskripsi')) ? trim($this->input('deskripsi')) : $this->input('deskripsi'),
-            'foto' => is_string($foto) && trim($foto) === '' ? null : (is_string($foto) ? trim($foto) : $foto),
         ]);
+
+        if (is_string($foto) && trim($foto) === '') {
+            $this->merge(['foto' => null]);
+        }
     }
 
     /**
@@ -67,8 +69,11 @@ class UpdateBarangRequest extends FormRequest
             'deskripsi.required' => 'Deskripsi barang wajib diisi.',
             'deskripsi.string' => 'Deskripsi barang tidak valid.',
             'deskripsi.max' => 'Deskripsi barang maksimal :max karakter.',
-            'foto.string' => 'Path foto tidak valid.',
-            'foto.max' => 'Path foto maksimal :max karakter.',
+            'foto.file' => 'Foto harus berupa berkas yang diunggah.',
+            'foto.image' => 'Foto harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2 MB.',
+            'foto.dimensions' => 'Ukuran gambar minimal 300 x 300 piksel.',
         ];
     }
 
@@ -83,7 +88,7 @@ class UpdateBarangRequest extends FormRequest
             'nama_penemu' => 'nama penemu',
             'tanggal_ditemukan' => 'tanggal ditemukan',
             'deskripsi' => 'deskripsi barang',
-            'foto' => 'foto',
+            'foto' => 'foto barang',
         ];
     }
 }

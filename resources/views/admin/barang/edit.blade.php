@@ -20,7 +20,7 @@
                 <h2 class="text-base font-semibold text-[#1B2430]">Data barang</h2>
                 <p class="mt-1 text-xs text-[#6B7685]">Perubahan status tetap mengikuti alur permintaan dan tidak diubah dari formulir ini.</p>
 
-                <form method="POST" action="{{ route('admin.barang.update', $barang) }}" class="mt-5 grid gap-4 sm:grid-cols-2">
+                <form method="POST" action="{{ route('admin.barang.update', $barang) }}" enctype="multipart/form-data" class="mt-5 grid gap-4 sm:grid-cols-2">
                     @csrf
                     @method('PUT')
 
@@ -95,17 +95,30 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label for="foto" class="block text-xs font-medium text-[#6B7685]">Path foto (opsional sementara)</label>
+                        <label for="foto" class="block text-xs font-medium text-[#6B7685]">Foto barang (opsional)</label>
+
+                        @if ($barang->foto !== null && Storage::disk('public')->exists($barang->foto))
+                            <div class="mt-2 flex items-center gap-3">
+                                <img
+                                    src="{{ Storage::url($barang->foto) }}"
+                                    alt="Foto {{ $barang->nama_barang }}"
+                                    class="h-20 w-20 rounded-lg border border-[#DDE3EC] object-cover"
+                                >
+                                <p class="text-xs text-[#6B7685]">Foto saat ini. Unggah file baru untuk menggantinya.</p>
+                            </div>
+                        @else
+                            <p class="mt-2 text-xs text-[#6B7685]">Belum ada foto.</p>
+                        @endif
+
                         <input
                             id="foto"
                             name="foto"
-                            type="text"
-                            value="{{ old('foto', $barang->foto) }}"
-                            maxlength="255"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
                             @error('foto') aria-invalid="true" aria-describedby="foto-help foto-error" @else aria-describedby="foto-help" @enderror
-                            class="mt-1 block h-[42px] w-full rounded-[10px] border bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:ring-2 focus:ring-[#DDE3EC] @error('foto') border-[#B3261E] focus:border-[#B3261E] @else border-[#DDE3EC] focus:border-[#1F3A5F] @enderror"
+                            class="mt-2 block w-full cursor-pointer rounded-[10px] border border-[#DDE3EC] bg-white text-sm text-[#1B2430] file:mr-3 file:rounded-l-[9px] file:border-0 file:bg-[#F4F6FA] file:px-3 file:py-2.5 file:text-xs file:font-medium file:text-[#1F3A5F] hover:file:bg-[#E8EEF6] @error('foto') border-[#B3261E] focus:border-[#B3261E] @else focus:border-[#1F3A5F] @enderror"
                         >
-                        <p id="foto-help" class="mt-1 text-xs text-[#6B7685]">Unggahan file foto akan ditambahkan pada modul W10.</p>
+                        <p id="foto-help" class="mt-1 text-xs text-[#6B7685]">Format JPG, PNG, atau WEBP. Maksimal 2 MB, minimal 300 x 300 piksel.</p>
                         @error('foto')
                             <p id="foto-error" class="mt-1 text-xs text-[#B3261E]">{{ $message }}</p>
                         @enderror
