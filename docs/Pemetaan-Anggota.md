@@ -15,7 +15,7 @@ Sumber yang dipakai:
 7. **`Laporan Progres Minggu 3 (Final).pdf`**, **`Diagram Use Case (Final).pdf`**, **`Progres 5.pdf`**, dan mockup untuk desain final.
 8. **`README.md`** dan kode aplikasi untuk kondisi implementasi sebenarnya.
 
-Catatan rujukan: branch `dev` lokal dan `devs/hideokojima` sudah sama-sama di `7a6c561` (sama dengan `origin/dev`). PR #21 dari `devs/hideokojima` sudah di-merge ke `dev`, sehingga W5, hardening sesi/login, dan konsistensi layout sudah masuk `dev`. `origin/devs/hideokojima` masih di `4ed5dfb`; tidak ada push baru yang dijalankan pada sesi sinkronisasi ini. Working tree saat ini memuat iterasi W9 (nama barang), `DemoBerkasSeeder`, polish UI, dark mode otomatis + toggle, security hardening, dan pembaruan dokumentasi yang belum di-commit.
+Catatan rujukan: branch `dev` lokal dan `devs/hideokojima` sudah sama-sama di `7a6c561` (sama dengan `origin/dev`). PR #21 dari `devs/hideokojima` sudah di-merge ke `dev`, sehingga W5, hardening sesi/login, dan konsistensi layout sudah masuk `dev`. `origin/devs/hideokojima` masih di `4ed5dfb`; tidak ada push baru yang dijalankan pada sesi sinkronisasi ini. Working tree saat ini memuat iterasi W9 (nama barang), `DemoBerkasSeeder`, polish UI, dark mode otomatis + toggle, security hardening, audit keamanan lanjutan, dan pembaruan dokumentasi yang belum di-commit.
 
 ---
 
@@ -147,7 +147,8 @@ Alias author commit yang perlu diketahui saat menelusuri riwayat:
 - Sisa pekerjaan Hideo saat ini adalah **README W12** dan verifikasi akhir sebelum `main`; W5, hardening, dan UI sudah masuk `dev` melalui PR #21.
 - Pada 29 Nov 2026, Hideo menutup gap W9 (nama barang di tabel/PDF/Excel), menambahkan `DemoBerkasSeeder` untuk viewer identitas, dan menyelaraskan tampilan publik serta tabel Kelola Permintaan dengan mockup.
 - Dark mode ditambahkan dengan mode otomatis `prefers-color-scheme` dan toggle manual tiga status (sistem/terang/gelap) yang disimpan di `localStorage`; skrip awal mencegah kedipan tema.
-- Security hardening: security headers, cache `no-store` untuk berkas identitas privat, sanitasi formula Excel, validasi gambar dan format kode resi, guard hapus barang atas usulan pemusnahan, validasi status/umur pada pengajuan pemusnahan, serta throttle ekspor laporan. Suite akhir **221 passed (1045 assertions)**.
+- Security hardening: security headers, cache `no-store` untuk berkas identitas privat, sanitasi formula Excel, validasi gambar dan format kode resi, guard hapus barang atas usulan pemusnahan, validasi status/umur pada pengajuan pemusnahan, serta throttle ekspor laporan.
+- Audit keamanan lanjutan: respons sensitif memakai `no-store` + `X-Robots-Tag` noindex, halaman publik diberi rate limit, input pencarian admin dibatasi 100 karakter dan aman dari query array, serta header `Cross-Origin-Resource-Policy` dan `X-Download-Options` ditambahkan. Suite akhir **222 passed (1059 assertions)**.
 
 ---
 
@@ -219,6 +220,7 @@ Gap W9 (nama barang), berkas contoh viewer identitas, dan polish visual sudah di
 | 29 Nov 2026 | `dev`, `devs/hideokojima`, dan `origin/dev` disinkronkan di `7a6c561`; `origin/devs/hideokojima` masih di `4ed5dfb` |
 | 29 Nov 2026 | Iterasi Hideo: nama barang di laporan W9, `DemoBerkasSeeder` 60 file, dan polish UI publik/tabel permintaan; suite 211 passed (999 assertions) |
 | 29 Nov 2026 | Dark mode otomatis + toggle manual dan security hardening (header keamanan, cache berkas privat, sanitasi Excel, validasi resi/gambar, guard pemusnahan/hapus barang, throttle ekspor); suite 221 passed (1045 assertions) |
+| 29 Nov 2026 | Audit keamanan lanjutan: no-store/noindex halaman sensitif, rate limit publik, cap input pencarian, header CORP/X-Download-Options; suite 222 passed (1059 assertions) |
 
 ---
 
@@ -248,9 +250,11 @@ Gap W9 (nama barang), berkas contoh viewer identitas, dan polish visual sudah di
 
 ## 8. Catatan Verifikasi Sweep
 
-- `php artisan test` setelah dark mode dan security hardening: **221 passed (1045 assertions)**; seluruh suite hijau.
+- `php artisan test` setelah dark mode, security hardening, dan audit lanjutan: **222 passed (1059 assertions)**; seluruh suite hijau.
 - `composer install` sudah dijalankan sehingga `Dompdf` dan `Maatwebsite\Excel` tersedia; test PDF dan Excel lulus.
 - `php artisan route:list --path=admin/permintaan -v` menunjukkan `GET admin/permintaan` memakai `web`, `auth`, `active`, dan `role:admin`. `POST /login` memakai `web`, `guest`, dan `throttle:5,1`; ekspor laporan PDF/Excel memakai `throttle:10,1`.
+- Rate limit publik: beranda/detail `120/menit`, form pengajuan/berhasil/login `30/menit`, cek resi `10/menit`, dan POST pengajuan/login `5/menit`.
+- Respons halaman sensitif (admin, pengawas, auth, cek resi, halaman berhasil) memakai `Cache-Control: no-store`, `Pragma: no-cache`, dan `X-Robots-Tag: noindex, nofollow, noarchive`.
 - Test baru: `KodePermintaanGeneratorTest` (sequence kode), `PengajuanTest` (404 barang tidak tersedia), `EnsureUserIsActiveTest`, `LoginTest` (throttle 429), `PasswordUpdateTest` (sesi lama diputus), `LaporanTest` (nama barang dan sanitasi formula), dan `DataContohSeederTest` (60 berkas demo, viewer, dashboard, pemusnahan, riwayat).
 - Test hardening tambahan: `SecurityHeadersTest`, `ThemeTest`, `BarangDeleteGuardTest` (usulan pemusnahan), `UmurBarangTest` (barang muda/tidak tersedia), `CekStatusTest` (format resi), dan `BerkasPermintaanTest` (cache `no-store`).
 - Route publik `/` sekarang `beranda` (`BerandaController@index`), ditambah `/barang/{barang}`, `/cek-status`, dan route pemusnahan/umur/riwayat.

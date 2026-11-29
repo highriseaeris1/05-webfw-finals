@@ -236,3 +236,61 @@ Selesai, tanpa commit/push. Ada dua kelompok pekerjaan: dark mode dan hardening.
 - `docs/Pemetaan-Anggota.md` (dark mode, hardening, test count, timeline).
 - `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 4).
 - Tanpa commit dan tanpa push.
+
+## Turn 5
+- **Waktu Sistem**: 2026-11-29 21:03:26 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> Audit keamanan lanjutan
+
+### Assistant Response (Verbatim)
+Audit keamanan lanjutan selesai, tanpa commit/push. Fokusnya pada risiko yang belum tertutup setelah hardening sebelumnya.
+
+**1. Respons sensitif tidak di-cache dan tidak diindeks**
+- Halaman admin, pengawas, auth, dashboard, cek resi, dan halaman berhasil sekarang memakai `Cache-Control: no-store, private`, `Pragma: no-cache`, dan `X-Robots-Tag: noindex, nofollow, noarchive`.
+- **Mengapa:** halaman tersebut memuat PII, sesi, atau kode resi; cache browser/proxy dan indeks mesin pencari dapat membocorkan data setelah logout atau membagikan URL.
+- **Keputusan:** deteksi dilakukan di middleware berdasarkan user terautentikasi, prefiks path, dan nama route; tidak mengubah alur cek resi publik.
+
+**2. Rate limit halaman publik**
+- Beranda/detail barang `120/menit`, form pengajuan/berhasil/login `30/menit`, cek resi `10/menit`, serta POST pengajuan/login tetap `5/menit`.
+- **Mengapa:** membatasi scraping dan request berulang tanpa mengganggu penggunaan normal.
+- **Trade-off:** rate limit berbasis IP; di jaringan kampus dengan NAT bersama, batas dibuat cukup longgar.
+
+**3. Input pencarian admin dibatasi**
+- Pencarian barang, kategori, pengguna, dan riwayat kini dibatasi 100 karakter dan menolak query berbentuk array.
+- **Mengapa:** mencegah query string sangat panjang, warning array-to-string, dan pencarian wildcard yang membebani database.
+
+**4. Header tambahan**
+- Ditambahkan `Cross-Origin-Resource-Policy: same-origin` dan `X-Download-Options: noopen`.
+- **Mengapa:** mengurangi risiko resource disematkan lintas origin dan pembukaan unduhan otomatis di browser lama.
+
+**Keputusan yang tidak diambil**
+- CSP ketat belum ditambahkan karena view masih memakai inline script/style dan `@vite`; memasangnya sekarang berisiko memecahkan halaman.
+- Alur cek resi publik tidak diubah menjadi login atau POST; pembatasan dilakukan lewat format resi, rate limit, noindex, dan no-store.
+- Tidak ada migration atau perubahan skema.
+
+**Verifikasi**
+- `php artisan test`: **222 passed (1059 assertions)**.
+- Pint 7 berkas yang berubah: **PASS**.
+- `git diff --check` bersih; tidak ada `dd()`/`dump()`/`console.log`.
+- Tidak ada perubahan CSS, jadi build aset tidak dijalankan ulang.
+
+**Saran commit**
+1. `fix: lindungi respons sensitif dari cache dan indeks`
+2. `chore: batasi rate limit publik dan panjang pencarian`
+3. `test: tambah pengujian header sensitif`
+4. `docs: catat audit keamanan lanjutan`
+
+### Berkas yang Diubah / Aksi
+- `app/Http/Middleware/SecurityHeaders.php` (header CORP/X-Download-Options, no-store/noindex untuk respons sensitif).
+- `app/Http/Controllers/Admin/BarangController.php`, `Admin/KategoriController.php`, `Admin/UserController.php`, `RiwayatPengambilanController.php` (cap pencarian 100 karakter dan guard query array).
+- `routes/web.php` (rate limit beranda, detail, form, berhasil, dan login).
+- `tests/Feature/SecurityHeadersTest.php` (test no-store/noindex dan header tambahan).
+- `docs/Pemetaan-Anggota.md` (audit lanjutan, rate limit, test count, timeline).
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 5).
+- Tanpa commit dan tanpa push.
