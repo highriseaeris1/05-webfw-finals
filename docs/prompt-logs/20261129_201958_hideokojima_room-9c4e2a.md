@@ -405,3 +405,121 @@ QA browser selesai dengan `agent-browser 0.27.0`. Tidak ada perubahan kode; hany
 - `docs/Pemetaan-Anggota.md` (hasil QA browser dan status verifikasi).
 - `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 7).
 - Tidak ada perubahan kode; tanpa commit dan tanpa push.
+
+## Turn 8
+- **Waktu Sistem**: 2026-11-29 21:46:07 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> berikan aku daftar hal tersisa untuk di-sweep
+
+### Assistant Response (Verbatim)
+Sudah disweep: auth/session dasar, role middleware, MIME+image upload, sanitasi Excel, security headers, no-store/noindex, rate limit publik, cap pencarian, composer/npm audit, favicon/branding, helper SQLite, dan QA browser.
+
+Sisa sweep, urut prioritas:
+
+**P0 — sebelum demo/merge main**
+1. **README W12** — instalasi, `.env`, helper SQLite/MySQL, akun uji, `composer install`; ini satu-satunya gap checklist yang tersisa.
+2. **MySQL end-to-end** — jalankan `mysql.sh use/seed`, `migrate:fresh --seed`, dan seluruh test dengan MySQL. Test sekarang memakai SQLite in-memory; `lockForUpdate`, FK, enum, dan case sensitivity berbeda.
+3. **Hardening produksi** — `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, HTTPS/HSTS, `config:cache`/`route:cache`, dan `TrustProxies` bila di balik proxy.
+4. **Web server & rilis** — document root `public`, deny `.env`/`storage`/`vendor`, tanpa directory listing, versi PHP, lalu verifikasi `main` (masih tertinggal dari `dev`) sebelum merge.
+5. **Bukti keputusan peran** — checklist masih 3 peran, implementasi 2 peran berakun; lampirkan arahan dosen.
+
+**P1 — keamanan**
+6. **CSP** — belum ada; pindahkan inline theme script/style ke file/nonce/hash, lalu report-only sebelum enforce.
+7. **Upload hardening** — batas dimensi, re-encode/strip EXIF, malware scan, enkripsi KTP/selfie at rest; `image`+MIME saja belum cukup.
+8. **Audit logging** — login, aksi admin (status/user/barang/pemusnahan), akses berkas, dan ekspor; redaksi PII + retensi log.
+9. **Session/auth lanjutan** — idle/absolute timeout, enkripsi sesi, kebijakan remember-me, 2FA admin, reset/verifikasi email, lockout per akun.
+10. **Authorization depth** — Policy/Gate per resource, konsolidasi dua viewer identitas (`admin.permintaan.identitas` vs `.berkas`), audit IDOR.
+11. **Enumerasi resi publik** — resi berurutan + nama/alasan/barang tampil publik; pertimbangkan token acak, masking nama, throttle lebih ketat, monitoring.
+12. **Rate limit & IP asli** — test 429 otomatis untuk route publik/ekspor, `TrustProxies` agar throttle memakai IP klien, limiter login per akun.
+13. **Header non-HTML** — pastikan PDF/Excel/berkas privat juga memakai header aman; HSTS hanya HTTPS; CSP setelah refactor.
+
+**P2 — data & performa**
+14. **Concurrency MySQL** — uji approve/tolak ganda, sequence kode, usulan pemusnahan ganda; SQLite tidak menguji row lock sebenarnya.
+15. **Index & query** — EXPLAIN untuk `kode_resi`/`nama_pemohon`/`status`/`tanggal`/`nama_barang`, cek N+1 dan count pagination.
+16. **Backup/restore** — helper backup SQLite/MySQL, retensi, uji restore; `clear` saat ini destruktif.
+17. **Edge case helper** — MySQL server nyata, password karakter khusus, `.env` CRLF/kutip/ganda, rotasi backup, `--dry-run clear`, guard GD untuk `DemoBerkasSeeder`.
+
+**P3 — QA & aksesibilitas**
+18. **Browser matrix** — mobile/tablet, Firefox/Safari, JS nonaktif, localStorage diblokir, perubahan tema sistem.
+19. **Cakupan dark mode** — form barang/kategori/pengguna, laporan, pemusnahan, umur, identitas, 403/404/419/500, dan tampilan print/PDF.
+20. **Accessibility** — keyboard/focus, kontras, screen reader, label/error form, reduced motion.
+
+**P4 — CI & dokumentasi**
+21. **CI/CD** — GitHub Actions: composer install, npm ci, Pint, test, build, composer/npm audit; Dependabot + branch protection.
+22. **Error/log** — halaman 404/419/500 kustom, pastikan debug mati di produksi, log rotation, redaksi PII.
+23. **Privasi data** — retensi KTP/selfie, hapus/anonymize permintaan lama, kontrol akses ekspor, enkripsi backup.
+24. **Dokumen proses** — Workflow clone link, `.env.example` vs MySQL, cara pakai helper, daftar akun uji, sinkron `main`/`dev`.
+
+Urutan singkat: README + MySQL e2e → hardening produksi → CSP/upload/audit log → index/concurrency → browser/accessibility → CI.
+
+### Berkas yang Diubah / Aksi
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 8).
+- Tidak ada perubahan kode; tanpa commit dan tanpa push.
+
+## Turn 9
+- **Waktu Sistem**: 2026-11-29 21:58:04 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> Lakukan production hardening, rule CSP + upload hardening, lalu jelaskan perubahan yang dilakukan dan mengapa, serta rekomendasi pesan commit
+
+### Assistant Response (Verbatim)
+Selesai, tanpa commit/push.
+
+**1. Production hardening**
+- `.env.production.example` baru: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` HTTPS, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, `LOG_LEVEL=warning`, dan placeholder MySQL.
+- `TRUSTED_PROXIES` didukung di `bootstrap/app.php`; proxy hanya dipercaya jika diisi eksplisit, bukan otomatis `*`.
+- `AppServiceProvider` memaksa skema URL HTTPS saat `APP_ENV=production` dan `APP_URL` sudah HTTPS.
+- **Mengapa:** mengurangi kebocoran stack trace, mencegah cookie sesi terkirim lewat HTTP, dan memastikan URL/redirect benar di balik reverse proxy.
+
+**2. CSP + penghapusan inline handler**
+- Middleware `ContentSecurityPolicy` membuat nonce per request, memakai `script-src 'self' 'nonce-...'` tanpa `unsafe-inline`, serta `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, dan `form-action 'self'`.
+- Tiga script inline (tema, riwayat beranda, kode resi) diberi nonce.
+- Empat `onsubmit="return confirm(...)"` diganti `data-confirm` dan listener terpusat di `resources/js/app.js`.
+- `style-src` masih memakai `'unsafe-inline'` karena banyak atribut `style=""` dan blok `<style>` lama; ini dicatat sebagai utang teknis, bukan dibiarkan tanpa alasan.
+- Origin Vite (`localhost:5173`) hanya ditambahkan saat `APP_ENV=local`; produksi tidak memuat origin pengembangan.
+
+**3. Upload hardening**
+- KTP/KTM, selfie, dan foto barang sekarang dibatasi 300–4000 piksel per sisi.
+- Aturan `file`, `image`, `mimes`, dan `max:2048` tetap dipertahankan.
+- **Mengapa:** mencegah gambar sangat kecil yang tidak terbaca dan gambar sangat besar yang berpotensi membebani memori saat diproses.
+- Re-encode/EXIF stripping, malware scanning, dan enkripsi file at-rest belum dilakukan; itu tetap masuk daftar sweep berikutnya karena membutuhkan pipeline gambar/penyimpanan tambahan.
+
+**Verifikasi**
+- `php artisan test`: **226 passed (1079 assertions)**.
+- Pint 9 berkas: **PASS**; `git diff --check` bersih.
+- `npm run build`: sukses (termasuk `resources/js/app.js`).
+- QA `agent-browser`: CSP header terpasang, nonce dipakai script inline, toggle tema tetap bekerja, dan dialog konfirmasi hapus kategori muncul lalu berhasil dibatalkan tanpa menghapus data; console tanpa error.
+- Server QA dan browser sudah ditutup.
+
+**Saran commit**
+1. `feat: tambahkan CSP nonce dan konfirmasi aksi via JS eksternal`
+2. `chore: tambahkan template environment produksi dan TrustProxies`
+3. `fix: batasi dimensi gambar unggahan`
+4. `docs: catat production hardening dan CSP`
+
+### Berkas yang Diubah / Aksi
+- `.env.production.example` (baru: template produksi).
+- `.env.example` (komentar produksi untuk session dan trusted proxy).
+- `app/Http/Middleware/ContentSecurityPolicy.php` (baru).
+- `bootstrap/app.php` (registrasi CSP, TrustProxies dari env).
+- `app/Providers/AppServiceProvider.php` (force HTTPS URL di produksi).
+- `resources/js/app.js` (konfirmasi aksi terpusat).
+- `resources/views/layouts/app.blade.php`, `panel.blade.php`, `public.blade.php` (memuat JS Vite).
+- `resources/views/partials/theme-script.blade.php`, `beranda/index.blade.php`, `pengajuan/berhasil.blade.php` (nonce script inline).
+- `resources/views/admin/barang/index.blade.php`, `admin/kategori/index.blade.php`, `admin/users/index.blade.php` (`data-confirm`).
+- `app/Http/Requests/StorePengajuanRequest.php`, `Admin/StoreBarangRequest.php`, `Admin/UpdateBarangRequest.php` (batas dimensi).
+- `tests/Feature/SecurityHeadersTest.php`, `PengajuanTest.php`, `Admin/UserManagementTest.php` (test CSP, dimensi, dan data-confirm).
+- `docs/Pemetaan-Anggota.md` (production hardening, CSP, upload, test count).
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 9).
+- Tanpa commit dan tanpa push.
