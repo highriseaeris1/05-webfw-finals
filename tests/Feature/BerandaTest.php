@@ -1,0 +1,92 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Barang;
+use App\Models\Kategori;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class BerandaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_beranda_menampilkan_barang_tersedia_dan_sudah_terambil(): void
+    {
+        Barang::factory()->create(['nama_barang' => 'Proyektor Epson']);
+        Barang::factory()->terambil()->create(['nama_barang' => 'Kunci Motor']);
+        Barang::factory()->dimusnahkan()->create(['nama_barang' => 'Botol Minum']);
+
+        $response = $this->get(route('beranda'));
+
+        $response->assertOk();
+        $response->assertSee('Proyektor Epson');
+        $response->assertSee('Sudah terambil');
+        $response->assertSee('Kunci Motor');
+        $response->assertDontSee('Botol Minum');
+    }
+
+    public function test_pencarian_publik_berdasarkan_nama_barang(): void
+    {
+        Barang::factory()->create(['nama_barang' => 'Proyektor Epson']);
+        Barang::factory()->create(['nama_barang' => 'Kunci Motor']);
+
+        $response = $this->get(route('beranda', ['q' => 'Proyektor']));
+
+        $response->assertOk();
+        $response->assertSee('Proyektor Epson');
+        $response->assertDontSee('Kunci Motor');
+    }
+
+    public function test_filter_kategori_publik(): void
+    {
+        $elektronik = Kategori::factory()->create(['nama_kategori' => 'Elektronik']);
+        $dokumen = Kategori::factory()->create(['nama_kategori' => 'Dokumen']);
+
+        Barang::factory()->create([
+            'kategori_id' => $elektronik->getKey(),
+            'nama_barang' => 'Charger Laptop',
+        ]);
+        Barang::factory()->create([
+            'kategori_id' => $dokumen->getKey(),
+            'nama_barang' => 'KTM Fasilkom',
+        ]);
+
+        $response = $this->get(route('beranda', ['kategori_id' => $elektronik->getKey()]));
+
+        $response->assertOk();
+        $response->assertSee('Charger Laptop');
+        $response->assertDontSee('KTM Fasilkom');
+    }
+
+    public function test_detail_barang_tersedia_menampilkan_tombol_ajukan(): void
+    {
+        $barang = Barang::factory()->create(['nama_barang' => 'Proyektor Epson']);
+
+        $response = $this->get(route('beranda.show', $barang));
+
+        $response->assertOk();
+        $response->assertSee('Proyektor Epson');
+        $response->assertSee('Ajukan pengambilan');
+        $response->assertSee(route('pengajuan.create', $barang), false);
+    }
+
+    public function test_detail_barang_terambil_tidak_menampilkan_tombol_ajukan(): void
+    {
+        $barang = Barang::factory()->terambil()->create(['nama_barang' => 'Kunci Motor']);
+
+        $response = $this->get(route('beranda.show', $barang));
+
+        $response->assertOk();
+        $response->assertSee('Kunci Motor');
+        $response->assertSee('sudah diambil');
+        $response->assertDontSee('Ajukan pengambilan');
+    }
+
+    public function test_detail_barang_dimusnahkan_404(): void
+    {
+        $barang = Barang::factory()->dimusnahkan()->create();
+
+        $this->get(route('beranda.show', $barang))->assertNotFound();
+    }
+}

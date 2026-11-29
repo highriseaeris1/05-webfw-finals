@@ -92,7 +92,10 @@
                 Bawa KTP/KTM asli saat mengambil barang di Tata Usaha.
             </div>
 
-            <a class="button" href="{{ url('/') }}">Kembali ke beranda</a>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                <a class="button" style="margin-top: 0;" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
+                <a class="button" style="margin-top: 0; background: #ffffff; color: #1f3a5f;" href="{{ url('/') }}">Kembali ke beranda</a>
+            </div>
         </div>
     </div>
 </body>

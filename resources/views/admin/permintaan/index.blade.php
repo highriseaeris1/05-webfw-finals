@@ -1,28 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Permintaan - Lost and Found Fasilkom</title>
+@extends('layouts.panel')
+
+@section('title', 'Kelola Permintaan | Lost and Found Fasilkom')
+
+@section('content')
     <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 32px;
-            background: #f4f6fa;
-            color: #1b2430;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        }
-        h1 { margin: 0 0 4px; font-size: 24px; }
-        .subtitle { margin: 0 0 24px; color: #5b6778; }
-        .flash {
-            margin-bottom: 16px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 14px;
-        }
-        .flash.success { background: #e3f4ea; border: 1px solid #b8e0c8; color: #1e7b45; }
-        .flash.error { background: #fde7e7; border: 1px solid #f3c1c1; color: #b3261e; }
         .filter {
             display: flex;
             flex-wrap: wrap;
@@ -31,6 +12,7 @@
             margin-bottom: 24px;
             padding: 16px;
             background: #ffffff;
+            border: 1px solid #dde3ec;
             border-radius: 12px;
         }
         .filter label {
@@ -115,148 +97,165 @@
         .empty {
             padding: 24px;
             background: #ffffff;
+            border: 1px solid #dde3ec;
             border-radius: 12px;
             color: #5b6778;
         }
         .pagination { margin-top: 16px; }
     </style>
-</head>
-<body>
-    <h1>Daftar Permintaan</h1>
-    <p class="subtitle">Kelola permintaan pengambilan barang temuan. Tombol aksi hanya tersedia untuk Admin.</p>
 
-    @if (session('status'))
-        <div class="flash success" role="status">{{ session('status') }}</div>
-    @endif
+    <div class="flex flex-col gap-6">
+        <header>
+            <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Kelola permintaan</h1>
+            <p class="mt-1 text-[13px] text-[#6B7685]">Periksa pengajuan pengambilan, lalu setujui atau tolak.</p>
+        </header>
 
-    @if (session('error'))
-        <div class="flash error" role="alert">{{ session('error') }}</div>
-    @endif
-
-    @if ($errors->any())
-        <div class="flash error" role="alert">{{ $errors->first() }}</div>
-    @endif
-
-    @php
-        $statusLabels = collect(\App\Enums\StatusPermintaan::cases())
-            ->mapWithKeys(fn ($status) => [$status->value => $status->label()]);
-        $bisaAksi = auth()->check() && auth()->user()->isAdmin();
-    @endphp
-
-    <form class="filter" method="GET" action="{{ route('admin.permintaan.index') }}">
-        <label>
-            Cari kode resi, nama pemohon, atau nama barang
-            <input
-                type="text"
-                name="q"
-                value="{{ request('q') }}"
-                maxlength="100"
-                placeholder="Contoh: LF-20261109, Rina, atau proyektor"
-            >
-        </label>
-
-        <label>
-            Status
-            <select name="status">
-                <option value="">Semua status</option>
-                @foreach ($statusLabels as $value => $label)
-                    <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </label>
-
-        <label>
-            Tanggal awal
-            <input type="date" name="tanggal_awal" value="{{ request('tanggal_awal') }}">
-        </label>
-
-        <label>
-            Tanggal akhir
-            <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}">
-        </label>
-
-        <button class="button" type="submit">Terapkan</button>
-        <a class="reset" href="{{ route('admin.permintaan.index') }}">Reset</a>
-    </form>
-
-    @if ($permintaan->isEmpty())
-        <div class="empty">Belum ada permintaan yang sesuai dengan filter.</div>
-    @else
-        <p class="summary">Menampilkan {{ $permintaan->total() }} permintaan.</p>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Kode resi</th>
-                    <th>Nomor permintaan</th>
-                    <th>Pemohon</th>
-                    <th>Barang</th>
-                    <th>Tanggal pengajuan</th>
-                    <th>Status</th>
-                    <th>Diproses oleh</th>
-                    @if ($bisaAksi)
-                        <th>Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($permintaan as $item)
-                    <tr>
-                        <td>{{ $item->kode_resi }}</td>
-                        <td>{{ $item->nomor_permintaan }}</td>
-                        <td>{{ $item->nama_pemohon }}</td>
-                        <td>
-                            @forelse ($item->detailPermintaan as $detail)
-                                <div>{{ $detail->barang?->nama_barang ?? '-' }}</div>
-                            @empty
-                                -
-                            @endforelse
-                        </td>
-                        <td>{{ $item->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</td>
-                        <td>
-                            <span class="badge badge-{{ $item->status->badgeVariant() }}">{{ $item->status->label() }}</span>
-                        </td>
-                        <td>{{ $item->pemroses?->name ?? '-' }}</td>
-
-                        @if ($bisaAksi)
-                            <td class="actions">
-                                @if ($item->status === \App\Enums\StatusPermintaan::Diajukan)
-                                    <form method="POST" action="{{ route('admin.permintaan.setujui', $item) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button class="button small" type="submit">Setujui</button>
-                                    </form>
-
-                                    <details class="tolak">
-                                        <summary>Tolak</summary>
-                                        <form method="POST" action="{{ route('admin.permintaan.tolak', $item) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <textarea name="alasan_admin" rows="2" minlength="5" maxlength="1000" required placeholder="Alasan penolakan"></textarea>
-                                            <button class="reset small" type="submit">Kirim</button>
-                                        </form>
-                                    </details>
-                                @elseif ($item->status === \App\Enums\StatusPermintaan::Disetujui)
-                                    <form method="POST" action="{{ route('admin.permintaan.diambil', $item) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button class="button small" type="submit">Tandai diambil</button>
-                                    </form>
-                                @elseif ($item->status === \App\Enums\StatusPermintaan::Diambil)
-                                    <span class="muted">{{ $item->tanggal_diproses?->format('d/m/Y H:i') ?? 'Sudah diambil' }}</span>
-                                @else
-                                    <span class="muted" title="{{ $item->alasan_admin }}">{{ \Illuminate\Support\Str::limit($item->alasan_admin ?? 'Ditolak', 40) }}</span>
-                                @endif
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-
-        <div class="pagination">
-            {{ $permintaan->links() }}
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach ([
+                ['label' => 'Barang tersedia', 'value' => $ringkasan['barangTersedia']],
+                ['label' => 'Permintaan diajukan', 'value' => $ringkasan['permintaanDiajukan']],
+                ['label' => 'Terambil bulan ini', 'value' => $ringkasan['terambilBulanIni']],
+                ['label' => 'Barang > 1 tahun', 'value' => $ringkasan['barangLebihSatuTahun']],
+            ] as $metric)
+                <div class="rounded-[10px] border border-[#DDE3EC] bg-white p-3">
+                    <p class="text-xs text-[#6B7685]">{{ $metric['label'] }}</p>
+                    <p class="mt-0.5 text-2xl font-semibold text-[#1B2430]">{{ $metric['value'] }}</p>
+                </div>
+            @endforeach
         </div>
-    @endif
-</body>
-</html>
+
+        @if ($errors->any())
+            <div class="rounded-[10px] border border-[#F3C1C1] bg-[#FDE7E7] px-3 py-2 text-sm text-[#B3261E]" role="alert">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        @php
+            $statusLabels = collect(\App\Enums\StatusPermintaan::cases())
+                ->mapWithKeys(fn ($status) => [$status->value => $status->label()]);
+            $bisaAksi = auth()->check() && auth()->user()->isAdmin();
+        @endphp
+
+        <form class="filter" method="GET" action="{{ route('admin.permintaan.index') }}">
+            <label>
+                Cari kode resi, nama pemohon, atau nama barang
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request('q') }}"
+                    maxlength="100"
+                    placeholder="Contoh: LF-20261109, Rina, atau proyektor"
+                >
+            </label>
+
+            <label>
+                Status
+                <select name="status">
+                    <option value="">Semua status</option>
+                    @foreach ($statusLabels as $value => $label)
+                        <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <label>
+                Tanggal awal
+                <input type="date" name="tanggal_awal" value="{{ request('tanggal_awal') }}">
+            </label>
+
+            <label>
+                Tanggal akhir
+                <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}">
+            </label>
+
+            <button class="button" type="submit">Terapkan</button>
+            <a class="reset" href="{{ route('admin.permintaan.index') }}">Reset</a>
+        </form>
+
+        @if ($permintaan->isEmpty())
+            <div class="empty">Belum ada permintaan yang sesuai dengan filter.</div>
+        @else
+            <p class="summary">Menampilkan {{ $permintaan->total() }} permintaan.</p>
+
+            <div class="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode resi</th>
+                            <th>Nomor permintaan</th>
+                            <th>Pemohon</th>
+                            <th>Barang</th>
+                            <th>Tanggal pengajuan</th>
+                            <th>Status</th>
+                            <th>Diproses oleh</th>
+                            @if ($bisaAksi)
+                                <th>Aksi</th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($permintaan as $item)
+                            <tr>
+                                <td>{{ $item->kode_resi }}</td>
+                                <td>{{ $item->nomor_permintaan }}</td>
+                                <td>{{ $item->nama_pemohon }}</td>
+                                <td>
+                                    @forelse ($item->detailPermintaan as $detail)
+                                        <div>{{ $detail->barang?->nama_barang ?? '-' }}</div>
+                                    @empty
+                                        -
+                                    @endforelse
+                                </td>
+                                <td>{{ $item->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</td>
+                                <td>
+                                    <span class="badge badge-{{ $item->status->badgeVariant() }}">{{ $item->status->label() }}</span>
+                                </td>
+                                <td>{{ $item->pemroses?->name ?? '-' }}</td>
+
+                                @if ($bisaAksi)
+                                    <td class="actions">
+                                        <a class="reset small" href="{{ route('admin.permintaan.identitas', $item) }}">
+                                            Periksa identitas
+                                        </a>
+
+                                        @if ($item->status === \App\Enums\StatusPermintaan::Diajukan)
+                                            <form method="POST" action="{{ route('admin.permintaan.setujui', $item) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button class="button small" type="submit">Setujui</button>
+                                            </form>
+
+                                            <details class="tolak">
+                                                <summary>Tolak</summary>
+                                                <form method="POST" action="{{ route('admin.permintaan.tolak', $item) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <textarea name="alasan_admin" rows="2" minlength="5" maxlength="1000" required placeholder="Alasan penolakan"></textarea>
+                                                    <button class="reset small" type="submit">Kirim</button>
+                                                </form>
+                                            </details>
+                                        @elseif ($item->status === \App\Enums\StatusPermintaan::Disetujui)
+                                            <form method="POST" action="{{ route('admin.permintaan.diambil', $item) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button class="button small" type="submit">Tandai diambil</button>
+                                            </form>
+                                        @elseif ($item->status === \App\Enums\StatusPermintaan::Diambil)
+                                            <span class="muted">{{ $item->tanggal_diproses?->format('d/m/Y H:i') ?? 'Sudah diambil' }}</span>
+                                        @else
+                                            <span class="muted" title="{{ $item->alasan_admin }}">{{ \Illuminate\Support\Str::limit($item->alasan_admin ?? 'Ditolak', 40) }}</span>
+                                        @endif
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {{ $permintaan->links() }}
+            </div>
+        @endif
+    </div>
+@endsection

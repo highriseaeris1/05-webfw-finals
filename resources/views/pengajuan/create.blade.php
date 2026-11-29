@@ -94,7 +94,10 @@
 </head>
 <body>
     <div class="wrap">
-        <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+            <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
+            <a class="back" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
+        </div>
 
         <h1>Ajukan Pengambilan Barang</h1>
         <p class="subtitle">Isi data diri dan unggah identitas. Tidak perlu login.</p>
