@@ -57,4 +57,9 @@ class Permintaan extends Model
     {
         return $this->hasMany(DetailPermintaan::class, 'permintaan_id');
     }
+
+    public function riwayatPengambilan(): HasMany
+    {
+        return $this->hasMany(RiwayatPengambilan::class, 'permintaan_id');
+    }
 }
