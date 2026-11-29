@@ -240,4 +240,21 @@ class LaporanTest extends TestCase
 
         $this->assertSame('Payung lipat', $baris[4]);
     }
+
+    public function test_ekspor_menetralkan_nilai_yang_mirip_formula_excel(): void
+    {
+        $permintaan = Permintaan::factory()->create([
+            'nama_pemohon' => '=HYPERLINK("http://contoh.test")',
+            'email' => '+evil@example.com',
+            'npm_nik' => '@123',
+            'alasan_admin' => '-2+3',
+        ]);
+
+        $baris = (new LaporanPermintaanExport(collect([$permintaan])))->map($permintaan);
+
+        $this->assertStringStartsWith("'=", $baris[3]);
+        $this->assertStringStartsWith("'+", $baris[5]);
+        $this->assertStringStartsWith("'@", $baris[6]);
+        $this->assertStringStartsWith("'-", $baris[11]);
+    }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cek password hash sesi agar sesi lain tercabut setelah kata sandi diubah.
         $middleware->web(append: [
             AuthenticateSession::class,
+            SecurityHeaders::class,
         ]);
 
         // Pengguna yang sudah login dan membuka halaman tamu diarahkan ke dashboard perannya.

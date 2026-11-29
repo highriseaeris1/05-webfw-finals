@@ -81,4 +81,15 @@ class CekStatusTest extends TestCase
 
         $response->assertSessionHasErrors('kode_resi');
     }
+
+    public function test_format_kode_resi_tidak_valid_ditolak(): void
+    {
+        $response = $this->get(route('pengajuan.cek-status', [
+            'kode_resi' => 'ABC-123',
+        ]));
+
+        $response->assertSessionHasErrors([
+            'kode_resi' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
+        ]);
+    }
 }

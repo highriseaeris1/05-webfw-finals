@@ -20,8 +20,20 @@ class CekStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode_resi' => ['nullable', 'string', 'max:20'],
+            'kode_resi' => ['nullable', 'string', 'regex:/^LF-\d{8}-\d{4}$/i', 'max:20'],
         ];
+    }
+
+    /**
+     * Samakan format input agar kode resi huruf kecil dan spasi tetap diterima.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('kode_resi'))) {
+            $this->merge([
+                'kode_resi' => strtoupper(trim($this->input('kode_resi'))),
+            ]);
+        }
     }
 
     /**
@@ -31,6 +43,7 @@ class CekStatusRequest extends FormRequest
     {
         return [
             'kode_resi.string' => 'Kode resi tidak valid.',
+            'kode_resi.regex' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
             'kode_resi.max' => 'Kode resi maksimal 20 karakter.',
         ];
     }

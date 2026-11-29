@@ -23,8 +23,8 @@ class StorePengajuanRequest extends FormRequest
             'nama_pemohon' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100'],
             'npm_nik' => ['required', 'string', 'max:20'],
-            'foto_identitas' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
-            'foto_selfie' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'foto_identitas' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'foto_selfie' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 
@@ -43,10 +43,12 @@ class StorePengajuanRequest extends FormRequest
             'npm_nik.max' => 'NPM atau NIK maksimal 20 karakter.',
             'foto_identitas.required' => 'Foto KTP atau KTM wajib diunggah.',
             'foto_identitas.file' => 'Foto KTP atau KTM harus berupa berkas.',
+            'foto_identitas.image' => 'Foto KTP atau KTM harus berupa gambar yang valid.',
             'foto_identitas.mimes' => 'Foto KTP atau KTM harus berformat JPG, JPEG, atau PNG.',
             'foto_identitas.max' => 'Foto KTP atau KTM maksimal 2048 KB.',
             'foto_selfie.required' => 'Foto selfie wajib diunggah.',
             'foto_selfie.file' => 'Foto selfie harus berupa berkas.',
+            'foto_selfie.image' => 'Foto selfie harus berupa gambar yang valid.',
             'foto_selfie.mimes' => 'Foto selfie harus berformat JPG, JPEG, atau PNG.',
             'foto_selfie.max' => 'Foto selfie maksimal 2048 KB.',
         ];

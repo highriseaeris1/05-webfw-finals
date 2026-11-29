@@ -125,6 +125,10 @@ Route::middleware(['auth', 'active', 'role:pengawas'])
         Route::get('/riwayat', [RiwayatPengambilanController::class, 'index'])->name('riwayat.index');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-        Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
-        Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
+        Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])
+            ->middleware('throttle:10,1')
+            ->name('laporan.pdf');
+        Route::get('/laporan/excel', [LaporanController::class, 'excel'])
+            ->middleware('throttle:10,1')
+            ->name('laporan.excel');
     });
