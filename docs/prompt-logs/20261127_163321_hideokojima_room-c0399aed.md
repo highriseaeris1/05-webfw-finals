@@ -247,3 +247,113 @@ Tidak ada perubahan kode/dokumen tambahan dan belum ada commit. Pekerjaan docs s
 
 ### Berkas yang Diubah / Aksi
 - `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 8 dan mencatat keputusan terbuka)
+
+## Turn 9
+- **Waktu Sistem**: 2026-11-29 16:59:11 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> @docs/Pemetaan-Anggota.md codebase synced from remote. do a sweep and ensure that the file i referenced is on par with the current progress and intended final product
+
+### Assistant Response (Verbatim)
+Sudah di-sweep dan `docs/Pemetaan-Anggota.md` diperbarui ke kondisi `b560ede` (= `origin/dev`, 29 Nov 2026). Perubahan utama:
+
+- **W5 Selesai** — `detail_permintaan`, relasi `Permintaan/Barang`, pengajuan publik, dan tes sudah masuk lewat PR #13.
+- **W10 Selesai** — unggah KTP/selfie private + foto barang public, lengkap dengan validasi MIME/ukuran/dimensi; tes terkait 19 passed.
+- **W11 Selesai (minimum)** — 3 akun + 30 permintaan; tetapi data demo belum lengkap (tanpa detail/riwayat, tanpa seeder kategori/barang).
+- **W6 tetap Selesai (minimum)** — status `permintaan` sudah bertahap; status `barang` saat tolak/ambil dan `riwayat_pengambilan` belum tersambung.
+- **W7** — pencarian nama barang sudah ada; route `/admin/permintaan` masih di luar `auth + role:admin`.
+- **W4/W8** — tetap selesai dan terverifikasi.
+- Ditambahkan bagian **Gap terhadap Desain Final**: beranda katalog publik, detail barang, cek resi/riwayat, viewer KTP/selfie untuk Admin, pengajuan multi-barang, tampilan panel Admin, seeder W11, README W12, dan hardening sesi.
+
+Verifikasi sweep: `php artisan test` → **155 passed, 2 failed (779 assertions)**; dua kegagalan `LaporanTest` karena `Maatwebsite\Excel\Facades\Excel` tidak ada di `vendor/` lokal (jalankan `composer install`), bukan bug logika. Test W5/W7/W10 19 passed; W4/W8 17 passed.
+
+Belum ada commit. Saran commit manual:
+```bash
+git add docs/Pemetaan-Anggota.md docs/prompt-logs
+git commit -m "docs: sesuaikan pemetaan anggota dengan progres b560ede"
+```
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (ditulis ulang: status W5/W10/W11, bukti PR #12/#13, gap desain final, verifikasi sweep, sumber `b560ede`)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 9)
+
+## Turn 10
+- **Waktu Sistem**: 2026-11-29 17:07:18 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> fact-check your own work. do another sweep - spawn some subagents
+
+### Assistant Response (Verbatim)
+Fact-check selesai dengan 4 subagent paralel. Saya sudah verifikasi ulang temuan mereka dan memperbarui `docs/Pemetaan-Anggota.md`. Koreksi utama:
+
+- **W2 turun ke Sebagian (2 peran)** — implementasi 2 peran benar, tetapi `/admin/permintaan` masih bisa dibuka guest; klausul proteksi rute W2 belum penuh. Setelah route diamankan, W2 bisa Selesai.
+- **Keputusan dua peran** — hanya tercatat sebagai arahan di prompt log Ibnu Turn 8; checklist PDF/XLSX masih 3 peran dan belum ada artefak primer dosen.
+- **W10 atribusi** — KTP/selfie oleh Atika (`63fd943`), foto barang oleh Ibnu (`18a2a12`); baris bukti sudah dikoreksi.
+- **W11** — 3 akun resmi + 30 header, tetapi `migrate --seed` juga membuat `test@example.com` aktif sebagai Pengawas (total 4 akun); data tanpa detail/riwayat dan berakhir Oktober.
+- **W12** — status diubah menjadi **Belum memenuhi**, karena README masih default Laravel.
+- **Test sweep** — 155 passed, 2 failed; kegagalannya `Dompdf` dan `Maatwebsite` (bukan hanya Excel), keduanya belum terpasang di vendor.
+- **Gap desain final** — dikoreksi: cek resi hanya UC-06 (bukan UC-05), multi-barang bukan gap desain final, tambah UC-17 umur barang, menu Permintaan belum reachable, kartu mockup Admin belum ada, halaman publik standalone, dan risiko route/PII, sesi, hapus barang/FK, race kode resi.
+- Timeline 28/29 Nov dikoreksi: koreksi dokumen Ibnu masuk lewat PR #12 pada 29 Nov.
+
+Belum ada commit. Saran commit manual:
+```bash
+git add docs/Pemetaan-Anggota.md docs/prompt-logs
+git commit -m "docs: terapkan hasil fact-check pada pemetaan anggota"
+```
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (koreksi W2/W10/W11/W12, atribusi, gap UC, risiko, timeline, dan catatan verifikasi)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 10)
+
+## Turn 11
+- **Waktu Sistem**: 2026-11-29 17:09:29 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> The decision is still open: put it to the user with the question tool (the choices, not prose) before continuing, then act on the answer.
+
+### Assistant Response (Verbatim)
+Saya ajukan pertanyaan prioritas lewat `ask_user_question`.
+
+**Pertanyaan**: Setelah fact-check, mana yang dikerjakan berikutnya?
+**Pilihan**:
+1. Amankan route W7/W2 (Recommended)
+2. Lengkapi W6 penuh
+3. Rapikan data W11
+4. Antarmuka publik
+
+**Jawaban pengguna**: "update Pemetaan Anggota, also include what's missing, plus leave a chronological order on what to do next"
+
+Sesuai jawaban itu, saya tidak memilih salah satu opsi pekerjaan, tetapi memperbarui `docs/Pemetaan-Anggota.md`:
+
+- Menambahkan tabel **"Yang Masih Kurang"** berisi 11 area: route W2/W7, W6 penuh, data W11, viewer KTP/selfie (UC-15), UI Kelola Permintaan (UC-14), beranda publik (UC-01–03), cek resi (UC-06), umur barang (UC-17), riwayat/pemusnahan (UC-18/19), README W12, dan hardening.
+- Menambahkan **"Urutan Kerja Berikutnya (Kronologis)"** dengan Fase 0–4, PIC, prasyarat, dan definition of done:
+  1. **Fase 0 — Quick wins:** amankan route `/admin/permintaan` + test + sidebar; rapikan W5/W7 (guard hapus, 404, race kode resi); draf README.
+  2. **Fase 1 — Core transaction:** W6 penuh (`StatusBarangService`, status barang, `riwayat_pengambilan`); W11 data demo lengkap.
+  3. **Fase 2 — Admin panel:** viewer KTP/selfie, halaman umur/riwayat/pemusnahan, UI Kelola Permintaan.
+  4. **Fase 3 — Public experience:** beranda katalog/detail/search, "Sudah terambil", cek resi.
+  5. **Fase 4 — Finalization:** README W12 + hardening dan verifikasi suite.
+
+Belum ada commit. Saran commit manual:
+```bash
+git add docs/Pemetaan-Anggota.md docs/prompt-logs
+git commit -m "docs: tambah ringkasan gap dan urutan kerja berikutnya"
+```
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (menambahkan ringkasan "Yang Masih Kurang" dan bagian "Urutan Kerja Berikutnya (Kronologis)" Fase 0–4)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 11)
