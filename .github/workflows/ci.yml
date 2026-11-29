@@ -51,6 +51,8 @@ jobs:
               run: |
                   cp .env.example .env
                   php artisan key:generate
+                  # CI tidak memakai database; cache array agar optimize:clear tidak butuh tabel cache
+                  echo "CACHE_STORE=array" >> .env
 
             - name: Install Node dependencies
               run: npm ci
