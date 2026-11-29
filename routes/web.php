@@ -19,7 +19,9 @@ use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::get('/', [BerandaController::class, 'index'])
+    ->middleware('throttle:120,1')
+    ->name('beranda');
 
 /*
 |--------------------------------------------------------------------------
@@ -29,6 +31,7 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 | throttle agar tidak ada pengajuan berulang yang membanjiri server.
 */
 Route::get('/barang/{barang}/ajukan', [PengajuanController::class, 'create'])
+    ->middleware('throttle:30,1')
     ->name('pengajuan.create');
 
 Route::post('/barang/{barang}/ajukan', [PengajuanController::class, 'store'])
@@ -36,16 +39,21 @@ Route::post('/barang/{barang}/ajukan', [PengajuanController::class, 'store'])
     ->name('pengajuan.store');
 
 Route::get('/pengajuan/berhasil', [PengajuanController::class, 'berhasil'])
+    ->middleware('throttle:30,1')
     ->name('pengajuan.berhasil');
 
 Route::get('/cek-status', [CekStatusController::class, 'index'])
     ->middleware('throttle:10,1')
     ->name('pengajuan.cek-status');
 
-Route::get('/barang/{barang}', [BerandaController::class, 'show'])->name('beranda.show');
+Route::get('/barang/{barang}', [BerandaController::class, 'show'])
+    ->middleware('throttle:120,1')
+    ->name('beranda.show');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::get('/login', [LoginController::class, 'create'])
+        ->middleware('throttle:30,1')
+        ->name('login');
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');

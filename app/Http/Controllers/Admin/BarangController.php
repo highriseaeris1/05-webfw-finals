@@ -22,9 +22,11 @@ class BarangController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $searchInput = $request->query('q');
+        $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
         $kategoriId = $request->query('kategori_id');
-        $statusInput = trim((string) $request->query('status', ''));
+        $statusInput = $request->query('status');
+        $statusInput = is_string($statusInput) ? trim($statusInput) : '';
 
         $statusValid = StatusBarang::tryFrom($statusInput)?->value ?? '';
         $kategoriValid = is_numeric($kategoriId) ? (int) $kategoriId : null;

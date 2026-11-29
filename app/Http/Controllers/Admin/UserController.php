@@ -20,7 +20,8 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $searchInput = $request->query('q');
+        $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
 
         $users = User::query()
             ->when($search !== '', function ($query) use ($search) {
