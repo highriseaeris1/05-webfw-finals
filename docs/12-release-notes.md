@@ -3,11 +3,12 @@
 ## Rilis
 
 - **Nama:** Lost and Found Fasilkom UNSIKA — Final Release.
-- **Tanggal paket:** 29 November 2026.
+- **Tanggal paket:** 29 November 2026; deployment produksi 30 November 2026.
+- **Status:** **live** di https://fasilkom-lostfound.my.id.
 - **Branch kerja:** `devs/hideokojima`.
 - **Basis integrasi:** `dev` / `origin/dev` pada `7a6c561` (merge PR #21).
-- **Rencana integrasi:** PR 1 `devs/hideokojima → dev`, lalu PR 2 `dev → main`.
-  Commit/merge/push dilakukan maintainer; agent tidak mengeksekusinya.
+- **Integrasi:** PR #22 (`devs/hideokojima → dev`) dan PR #23 (`dev → main`) merged;
+  `main` = `e7a4bc4` sebelum PR dokumentasi pasca-rilis. Code freeze aktif.
 
 ## Ringkasan
 
@@ -15,7 +16,7 @@ Rilis ini menyelesaikan paket aplikasi Lost and Found dari fitur inti sampai kes
 deployment: katalog publik, pengajuan klaim, verifikasi identitas, alur status,
 riwayat, pemusnahan, laporan, dashboard, keamanan, tema, Docker, CI, dan dokumentasi.
 Dokumentasi W12 selesai sebagai bagian Final Release; integrasi ke `dev`/`main`
-dilakukan maintainer lewat PR 1 dan PR 2.
+selesai lewat PR #22 dan #23, lalu instance produksi di-deploy dan diverifikasi.
 
 ## Fitur utama
 
@@ -41,9 +42,21 @@ dilakukan maintainer lewat PR 1 dan PR 2.
   nama/NIK/email/isi berkas (IP/UA tersimpan untuk audit).
 - Dependensi: patch Symfony, `composer audit` dan `npm audit` bersih.
 
+## Deployment produksi (30 November 2026)
+
+- URL: https://fasilkom-lostfound.my.id (Cloudflare proxied).
+- Stack: Nginx + PHP 8.4-FPM + MariaDB 11.8 di VPS; Cloudflare SSL strict, HSTS,
+  Bot Fight Mode, managed WAF, dan blokir crawler AI.
+- TLS: Let's Encrypt (apex + www) dengan auto-renew.
+- Operasional: UFW hanya Cloudflare untuk 80/443, fail2ban, SSH key-only, backup harian
+  terenkripsi, health check `/up`.
+- Data demo/uji di instance produksi dibersihkan; akun Admin/Pengawas tetap.
+- Detail kredensial dan tutorial ada di log deployment privat (tidak di repo).
+
 ## Verifikasi
 
 - `php artisan test`: **232 passed (1109 assertions)**.
+- CI GitHub Actions: hijau pada PR #22 dan PR #23.
 - Pint: PASS.
 - `npm run build`: sukses.
 - Docker build + stack MySQL: sukses; publik/login HTTP 200; seed 3 user, 40 barang,
@@ -64,20 +77,19 @@ dilakukan maintainer lewat PR 1 dan PR 2.
   file itu), lalu isi rahasia.
 - `RUN_SEEDER` default `false`; demo lokal boleh `true`.
 
-## Langkah rilis (PR 1 dan PR 2)
+## Langkah rilis (selesai)
 
-1. Commit perubahan mengikuti grup di `reqs.txt`.
-2. Push `devs/hideokojima`.
-3. Buka **PR 1**: `devs/hideokojima → dev`; tunggu CI hijau dan review.
-4. Merge PR 1 ke `dev`; verifikasi ulang `dev`.
-5. Buka **PR 2**: `dev → main`; merge setelah PR 1 terverifikasi.
-6. Tag rilis dan lampirkan `docs/12-release-notes.md`.
+1. Commit perubahan mengikuti grup di `reqs.txt` — selesai.
+2. Push `devs/hideokojima` — selesai.
+3. **PR #22**: `devs/hideokojima → dev` — merged, CI hijau.
+4. Merge PR #22 ke `dev` — selesai (`957c02c`).
+5. **PR #23**: `dev → main` — merged, CI hijau (`e7a4bc4`).
+6. Deploy ke produksi dan verifikasi — selesai; code freeze aktif.
 
-Perintah di atas hanya panduan maintainer. Agent tidak menjalankan commit, merge,
-atau push.
+Tidak ada `CommandCodeBot` di riwayat commit. Perubahan pasca-rilis harus lewat PR baru.
 
 ## Known issues
 
 Lihat [11-known-gaps.md](./11-known-gaps.md). Yang paling penting: bukti keputusan dua
 peran, verifikasi MySQL penuh/race, CSP style inline, retensi/enkripsi PII, MFA,
-captcha, dan eksekusi PR 2.
+captcha, dan pemantauan produksi berkelanjutan.

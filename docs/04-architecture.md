@@ -5,13 +5,13 @@
 | Lapisan | Teknologi |
 | :--- | :--- |
 | Bahasa/backend | PHP **8.4.1+** (dipaksa oleh Symfony 8.1/8.2 di `composer.lock`), Laravel 13 |
-| Database | MySQL 8.4 (produksi/Docker) atau SQLite (lokal/test) |
+| Database | MariaDB 11.8 (instance produksi saat ini), MySQL 8.4 (Docker), atau SQLite (lokal/test) |
 | Tampilan | Blade + Tailwind CSS 4 + Vite 8 |
 | Autentikasi | Session guard bawaan Laravel, middleware peran/aktif |
 | PDF | `dompdf/dompdf` |
 | Excel | `maatwebsite/excel` |
 | Testing | PHPUnit 12 + Laravel Feature/Unit tests |
-| Deployment | Docker (PHP 8.4 + Apache), MySQL 8.4, contoh Nginx |
+| Deployment | Produksi saat ini: Nginx + PHP-FPM 8.4 + MariaDB di VPS, Cloudflare di depan; alternatif Docker (PHP 8.4 + Apache + MySQL 8.4) |
 
 ## Struktur direktori inti
 
@@ -131,9 +131,12 @@ User 1───* AuditLog
 
 ## Utang teknis yang diketahui
 
+Status integrasi: **selesai** lewat PR #22 (`devs/hideokojima → dev`) dan PR #23
+(`dev → main`); instance produksi live di https://fasilkom-lostfound.my.id; code freeze
+aktif.
+
 - `style-src 'unsafe-inline'` pada CSP.
 - Pengajuan multi-barang belum ada di UI.
 - Beberapa view publik masih memakai blok `<style>` inline.
-- Integrasi final dilakukan lewat PR 1 (`devs/hideokojima → dev`) dan PR 2
-  (`dev → main`); lihat `docs/12-release-notes.md`.
+- Detail deployment dan status rilis ada di `docs/12-release-notes.md`.
 - Retensi/enkripsi at-rest KTP/selfie belum diotomatiskan.
