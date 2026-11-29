@@ -45,7 +45,16 @@ class BerandaController extends Controller
 
         $kategori = Kategori::query()->orderBy('nama_kategori')->get();
 
-        return view('beranda.index', compact('barangTersedia', 'barangTerambil', 'kategori'));
+        $totalBarangTersedia = Barang::query()->where('status', StatusBarang::Tersedia->value)->count();
+        $totalBarangTerambil = Barang::query()->where('status', StatusBarang::Terambil->value)->count();
+
+        return view('beranda.index', compact(
+            'barangTersedia',
+            'barangTerambil',
+            'kategori',
+            'totalBarangTersedia',
+            'totalBarangTerambil',
+        ));
     }
 
     public function show(Barang $barang): View
