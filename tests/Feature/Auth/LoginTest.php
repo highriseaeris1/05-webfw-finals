@@ -296,4 +296,19 @@ class LoginTest extends TestCase
         $this->get(route('admin.users.index'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_login_dibatasi_setelah_lima_percobaan_gagal(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', [
+                'identifier' => 'tidak-ada@example.com',
+                'password' => 'salah',
+            ]);
+        }
+
+        $this->post('/login', [
+            'identifier' => 'tidak-ada@example.com',
+            'password' => 'salah',
+        ])->assertStatus(429);
+    }
 }

@@ -357,3 +357,198 @@ git commit -m "docs: tambah ringkasan gap dan urutan kerja berikutnya"
 ### Berkas yang Diubah / Aksi
 - `docs/Pemetaan-Anggota.md` (menambahkan ringkasan "Yang Masih Kurang" dan bagian "Urutan Kerja Berikutnya (Kronologis)" Fase 0–4)
 - `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 11)
+
+## Turn 12
+- **Waktu Sistem**: 2026-11-29 17:19:00 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> sync local dev and devs/hideokojima from remote dev, and make the next steps clearer in the markdown, and add who is responsible for which. do not push, but next i'll push it both to dev and devs/hideokojima. go
+
+### Assistant Response (Verbatim)
+Sudah. `dev`, `devs/hideokojima`, dan `origin/dev` sekarang sama-sama di `8b60351` (fast-forward; tidak ada push). Working tree hanya berisi perubahan dokumen yang belum di-commit.
+
+`docs/Pemetaan-Anggota.md` diperbarui:
+- Rujukan commit ke `8b60351`, catatan sync lokal, serta PR #14 di daftar maintainer dan timeline.
+- Bagian 9 dirombak: **9.1 Ringkasan eksekusi** (6 langkah berurutan), **9.2 PIC per anggota** (Atika, Ratu, Ibnu, Dean, Hideo), **9.3 Detail fase** dengan kolom PIC + Reviewer/Merge, dan **9.4 Aturan branch/merge**.
+- Pembagian: Atika route W7/W2 + hygiene + UI admin + public UI + cek resi; Ratu hardening sesi/login; Ibnu viewer KTP/selfie + perbaikan W9; Dean W6 penuh + W11 data + UC-17/18/19; Hideo README W12 + review/merge + verifikasi akhir.
+
+Belum ada commit/push. Saran commit manual:
+```bash
+git add docs/Pemetaan-Anggota.md docs/prompt-logs
+git commit -m "docs: perjelas urutan kerja dan PIC berikutnya"
+```
+Karena kamu akan push ke dua branch: commit di `devs/hideokojima`, lalu merge/cherry-pick commit itu ke `dev` sebelum push keduanya. Jangan lupa `docs/Workflow.md`.
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (rujukan `8b60351`, sync lokal, PR #14, roadmap 9.1–9.4 dengan PIC dan reviewer)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 12)
+- Ref lokal `dev` dan `devs/hideokojima` di-fast-forward ke `origin/dev` (`8b60351`); tidak ada push
+
+## Turn 13
+- **Waktu Sistem**: 2026-11-29 17:24:00 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> pull dev into dev and hideokojima again. there are new changes
+
+### Assistant Response (Verbatim)
+Sudah. `origin/dev` sekarang di `a398fd9` (berisi PR #17, #19, #20), dan `dev` lokal sudah disamakan ke `a398fd9`.
+
+`origin/dev` juga sudah di-merge ke `devs/hideokojima`. Konflik hanya terjadi di `docs/Pemetaan-Anggota.md`; sudah diselesaikan dengan menggabungkan progres remote dan roadmap/PIC lokal. Merge commit dibuat lokal, belum di-push.
+
+Dokumen diperbarui:
+- **W2/W7 Selesai** — route `/admin/permintaan` sudah memakai `auth + role:admin`; test memakai `actingAs` Admin + kasus guest/Pengawas.
+- **W6/W8/W11 Selesai** — status barang/riwayat/pemusnahan/umur, dashboard memakai data nyata, seeder lengkap.
+- **W10 Selesai** — viewer KTP/selfie (UC-15) sudah ada.
+- **UI publik/Admin sudah ada** — beranda katalog, detail, cek resi, "Sudah terambil", dan halaman Admin Permintaan memakai `layouts.panel`.
+- Sisa gap: README W12, hardening sesi/login, 404/race kode resi, kolom barang di laporan W9, dan konsistensi UI (masih ada halaman standalone/inline CSS).
+
+Verifikasi: `php artisan test` → **199 passed, 2 failed (960 assertions)**; dua kegagalan `LaporanTest` karena `Dompdf` dan `Maatwebsite` belum terpasang di `vendor/` lokal (jalankan `composer install`). Route `admin/permintaan` sudah `web + auth + role:admin`.
+
+Tidak ada push. Siap kamu push ke `dev` dan `devs/hideokojima`.
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (digabung dan diperbarui: W2/W7/W6/W8/W10/W11, gap tersisa, roadmap/PIC)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 13)
+- Merge `origin/dev` (`a398fd9`) ke `devs/hideokojima`; tidak ada push
+
+## Turn 14
+- **Waktu Sistem**: 2026-11-29 19:03:08 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> The decision is still open: put it to the user with the question tool (the choices, not prose) before continuing, then act on the answer.
+
+### Assistant Response (Verbatim)
+Saya ajukan pertanyaan sisa pekerjaan lewat `ask_user_question`.
+
+**Pertanyaan**: Sisa pekerjaan sudah sedikit. Mana yang saya kerjakan sekarang?
+**Pilihan**:
+1. README W12 (Recommended)
+2. Hardening sesi/login
+3. W5 404 + race
+4. Laporan W9 + UI
+
+**Jawaban pengguna**: "Jangan buat commit. Jika kamu tadi membuat commit, revert. Leave untracked"
+
+Saya batalkan merge commit lokal `be49f10` dengan `git reset --mixed HEAD^1`. HEAD kembali ke `37374b3`; tidak ada commit baru. Hasil merge tetap ada di working tree: **26 file tracked modified + 38 file untracked**, tidak ada yang di-stage. `dev` lokal tetap di `a398fd9`. Tidak ada push.
+
+### Berkas yang Diubah / Aksi
+- `docs/Pemetaan-Anggota.md` (tetap sebagai perubahan working tree, belum di-stage)
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 14)
+- Merge commit `be49f10` dibatalkan via `git reset --mixed HEAD^1`; 64 path ditinggalkan unstaged/untracked, tanpa commit/push
+
+## Turn 15
+- **Waktu Sistem**: 2026-11-29 19:11:02 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> silakan lakukan secara iteratif dan efisien:
+> - W5
+> - hardening sesi dan login
+> - konsistensi UI
+>
+> kemudian berikan saran commit message, termasuk juga untuk progress sebelumnya yang tadi aku minta revert commit
+
+### Assistant Response (Verbatim)
+Selesai, tanpa commit. Ringkasannya:
+
+**W5**
+- `GET /barang/{barang}/ajukan` sekarang 404 untuk barang yang tidak tersedia.
+- Generator kode memakai tabel `kode_permintaan_sequences` + `lockForUpdate()`, jadi dua pengajuan pertama tidak lagi berebut kode. Migration baru + test.
+
+**Hardening**
+- `EnsureUserIsActive` dipasang di grup `auth`, `admin`, dan `pengawas`.
+- `AuthenticateSession` + `logoutOtherDevices()` mencabut sesi lain saat ganti sandi.
+- `POST /login` dibatasi `throttle:5,1`.
+- Test: akun nonaktif dipaksa logout, throttle 429, sesi lama diputus.
+
+**Konsistensi UI**
+- Lima halaman publik memakai `layouts.public`; CSS tetap di `@push('styles')`.
+- CSS inline Admin Permintaan dipindah ke `@push('styles')`; `layouts.panel` menyediakan `@stack('styles')`.
+
+Verifikasi: `php artisan test` → **204 passed, 2 failed (973 assertions)**; dua kegagalan `LaporanTest` karena `Dompdf`/`Maatwebsite` belum terpasang di vendor (jalankan `composer install`). Pint 13 berkas: PASS.
+
+Saran commit:
+1. Progress sebelumnya yang sempat di-revert:
+   - `chore: sinkronkan dev terbaru ke devs/hideokojima`
+   - `docs: perbarui pemetaan anggota dan roadmap PIC`
+2. W5: `fix: tangani barang tidak tersedia dan race kode permintaan`
+3. Hardening: `feat: perkuat sesi dan batasi percobaan login`
+4. UI: `style: seragamkan layout halaman publik dan admin permintaan`
+5. Dokumentasi: `docs: catat progres W5 hardening dan UI`
+
+Belum ada commit/push; semua perubahan masih di working tree.
+
+### Berkas yang Diubah / Aksi
+- W5: `app/Http/Controllers/PengajuanController.php`, `app/Services/KodePermintaanGenerator.php`, `database/migrations/2026_11_29_000006_create_kode_permintaan_sequences_table.php`, `tests/Feature/PengajuanTest.php`
+- Hardening: `app/Http/Middleware/EnsureUserIsActive.php`, `bootstrap/app.php`, `routes/web.php`, `app/Http/Controllers/Auth/PasswordController.php`, `tests/Feature/Auth/EnsureUserIsActiveTest.php`, `tests/Feature/Auth/LoginTest.php`, `tests/Feature/Auth/PasswordUpdateTest.php`
+- UI: `resources/views/layouts/public.blade.php`, `resources/views/layouts/panel.blade.php`, lima view publik, `resources/views/admin/permintaan/index.blade.php`, `tests/Feature/BerandaTest.php`, `tests/Feature/CekStatusTest.php`, `tests/Feature/PengajuanTest.php`
+- Dokumentasi: `docs/Pemetaan-Anggota.md`, prompt log ini
+- Tanpa commit/push; semua perubahan tetap di working tree
+
+## Turn 16
+- **Waktu Sistem**: 2026-11-29 19:14:12 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-c0399aed
+- **Model AI**: DeepSeek v4.1 Flash 1017 (max)
+
+### User Prompt (Verbatim)
+> agar memudahkan pekerjaanku, berikan rentetan command untuk commit
+
+### Assistant Response (Verbatim)
+Berikut urutan commit yang aman untuk working tree saat ini. Jalankan dari root repo dan cek `git status --short` sebelum tiap commit.
+
+```bash
+# 1. W5
+git add app/Http/Controllers/PengajuanController.php app/Services/KodePermintaanGenerator.php database/migrations/2026_11_29_000006_create_kode_permintaan_sequences_table.php tests/Feature/PengajuanTest.php
+git commit -m "fix: tangani barang tidak tersedia dan race kode permintaan"
+
+# 2. Hardening
+git add app/Http/Middleware/EnsureUserIsActive.php bootstrap/app.php routes/web.php app/Http/Controllers/Auth/PasswordController.php tests/Feature/Auth/EnsureUserIsActiveTest.php tests/Feature/Auth/LoginTest.php tests/Feature/Auth/PasswordUpdateTest.php
+git commit -m "feat: perkuat sesi dan batasi percobaan login"
+
+# 3. UI
+git add resources/views/layouts/public.blade.php resources/views/layouts/panel.blade.php resources/views/beranda/index.blade.php resources/views/beranda/show.blade.php resources/views/pengajuan/create.blade.php resources/views/pengajuan/berhasil.blade.php resources/views/pengajuan/cek-status.blade.php resources/views/admin/permintaan/index.blade.php tests/Feature/BerandaTest.php tests/Feature/CekStatusTest.php
+git commit -m "style: seragamkan layout halaman publik dan admin permintaan"
+
+# 4. Dokumentasi
+git add docs
+git commit -m "docs: perbarui pemetaan progres W5 hardening dan UI"
+
+# 5. Sisa sinkronisasi remote (progress sebelumnya)
+git add -A
+git status --short   # pastikan .commandcode tidak ikut
+git commit -m "chore: sinkronkan dev terbaru ke devs/hideokojima"
+
+git log --oneline -5
+```
+
+Catatan:
+- `tests/Feature/PengajuanTest.php` ikut commit W5 karena berisi test 404; perubahan kecil `withoutVite` untuk UI ikut di sana.
+- Commit terakhir menampung seluruh file remote PR #17/#19/#20 yang belum masuk commit sebelumnya.
+- Kalau `.commandcode/` muncul di status, jalankan `git restore --staged .commandcode` sebelum commit terakhir.
+- Setelah itu baru push manual.
+
+### Berkas yang Diubah / Aksi
+- `docs/prompt-logs/20261127_163321_hideokojima_room-c0399aed.md` (menambahkan Turn 16)
+- Tidak ada commit/push yang dijalankan

@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lost and Found Fasilkom UNSIKA</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Lost and Found Fasilkom UNSIKA
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
             background: #f4f6fa;
@@ -203,10 +204,11 @@
         }
         footer { padding: 24px 0 36px; color: #6b7685; font-size: 12px; text-align: center; }
         .alert { margin-top: 14px; padding: 10px 14px; border-radius: 9px; background: #fde7e7; color: #b3261e; font-size: 13px; }
-    </style>
-</head>
-<body>
-    <header>
+</style>
+@endpush
+
+@section('content')
+<header>
         <div class="container header-inner">
             <a class="brand" href="{{ route('beranda') }}">
                 <span class="brand-mark">LF</span>
@@ -415,5 +417,4 @@
             });
         })();
     </script>
-</body>
-</html>
+@endsection

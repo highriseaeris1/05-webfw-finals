@@ -2,7 +2,7 @@
 
 @section('title', 'Kelola Permintaan | Lost and Found Fasilkom')
 
-@section('content')
+@push('styles')
     <style>
         .filter {
             display: flex;
@@ -103,7 +103,9 @@
         }
         .pagination { margin-top: 16px; }
     </style>
+@endpush
 
+@section('content')
     <div class="flex flex-col gap-6">
         <header>
             <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Kelola permintaan</h1>

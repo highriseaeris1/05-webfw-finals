@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pengajuan Berhasil - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Pengajuan Berhasil - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 32px;
@@ -63,10 +64,11 @@
             font-weight: 600;
             text-decoration: none;
         }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+</style>
+@endpush
+
+@section('content')
+<div class="wrap">
         <div class="card">
             <h1>Pengajuan berhasil dikirim</h1>
             <p class="muted">Pengajuan pengambilan barang sudah dicatat. Admin akan memeriksa data dan identitas yang diunggah.</p>
@@ -122,5 +124,4 @@
             }
         })();
     </script>
-</body>
-</html>
+@endsection

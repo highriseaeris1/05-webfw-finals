@@ -46,11 +46,12 @@ Route::get('/barang/{barang}', [BerandaController::class, 'show'])->name('berand
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
 });
 
-// TODO (Maintainer / Ratu): Tambahkan middleware EnsureUserIsActive pada grup auth untuk memutus sesi akun yang dinonaktifkan saat masih login.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/kata-sandi', [PasswordController::class, 'update'])->name('password.update');
@@ -58,7 +59,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Area khusus Admin; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'active', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -109,7 +110,7 @@ Route::middleware(['auth', 'role:admin'])
     });
 
 // Area khusus Pengawas; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'role:pengawas'])
+Route::middleware(['auth', 'active', 'role:pengawas'])
     ->prefix('pengawas')
     ->name('pengawas.')
     ->group(function () {

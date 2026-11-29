@@ -179,4 +179,26 @@ class PasswordUpdateTest extends TestCase
 
         $this->assertAuthenticatedAs($user->fresh());
     }
+
+    public function test_sesi_lain_dengan_hash_kata_sandi_lama_dipaksa_logout(): void
+    {
+        $user = $this->buatPengguna();
+
+        // Minta middleware menyimpan hash sesi lama, lalu simulasikan sesi perangkat lain.
+        $this->actingAs($user)->get(route('dashboard'));
+        $hashLama = session('password_hash_web');
+
+        $this->actingAs($user)->put('/kata-sandi', [
+            'current_password' => 'password',
+            'password' => 'kata-sandi-baru',
+            'password_confirmation' => 'kata-sandi-baru',
+        ])->assertRedirect(route('password.edit'));
+
+        $this->withSession(['password_hash_web' => $hashLama])
+            ->actingAs($user->fresh())
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
 }

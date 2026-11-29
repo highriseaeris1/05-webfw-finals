@@ -16,6 +16,7 @@ class CekStatusTest extends TestCase
         parent::setUp();
 
         Cache::flush();
+        $this->withoutVite();
     }
 
     public function test_halaman_cek_status_dapat_dibuka(): void

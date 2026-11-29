@@ -8,6 +8,8 @@
         @fonts
 
         @vite(['resources/css/app.css'])
+
+        @stack('styles')
     </head>
     <body class="min-h-screen bg-[#F4F6FA] text-[#1B2430] antialiased">
         <div class="flex min-h-screen flex-col md:flex-row">
