@@ -15,7 +15,7 @@ Sumber yang dipakai:
 7. **`Laporan Progres Minggu 3 (Final).pdf`**, **`Diagram Use Case (Final).pdf`**, **`Progres 5.pdf`**, dan mockup untuk desain final.
 8. **`README.md`** dan kode aplikasi untuk kondisi implementasi sebenarnya.
 
-Catatan rujukan: branch `dev` lokal dan `devs/hideokojima` sudah sama-sama di `7a6c561` (sama dengan `origin/dev`). PR #21 dari `devs/hideokojima` sudah di-merge ke `dev`, sehingga W5, hardening sesi/login, dan konsistensi layout sudah masuk `dev`. `origin/devs/hideokojima` masih di `4ed5dfb`; tidak ada push baru yang dijalankan pada sesi sinkronisasi ini. Working tree saat ini memuat iterasi W9 (nama barang), `DemoBerkasSeeder`, polish UI, dark mode otomatis + toggle, security hardening, audit keamanan lanjutan, dan pembaruan dokumentasi yang belum di-commit.
+Catatan rujukan: branch `dev` lokal dan `devs/hideokojima` sudah sama-sama di `7a6c561` (sama dengan `origin/dev`). PR #21 dari `devs/hideokojima` sudah di-merge ke `dev`, sehingga W5, hardening sesi/login, dan konsistensi layout sudah masuk `dev`. `origin/devs/hideokojima` masih di `4ed5dfb`; tidak ada push baru yang dijalankan pada sesi sinkronisasi ini. Working tree saat ini memuat iterasi W9 (nama barang), `DemoBerkasSeeder`, polish UI, dark mode otomatis + toggle, security hardening, audit keamanan lanjutan, branding ikon, helper database lokal, patch keamanan Symfony, dan pembaruan dokumentasi yang belum di-commit.
 
 ---
 
@@ -148,7 +148,11 @@ Alias author commit yang perlu diketahui saat menelusuri riwayat:
 - Pada 29 Nov 2026, Hideo menutup gap W9 (nama barang di tabel/PDF/Excel), menambahkan `DemoBerkasSeeder` untuk viewer identitas, dan menyelaraskan tampilan publik serta tabel Kelola Permintaan dengan mockup.
 - Dark mode ditambahkan dengan mode otomatis `prefers-color-scheme` dan toggle manual tiga status (sistem/terang/gelap) yang disimpan di `localStorage`; skrip awal mencegah kedipan tema.
 - Security hardening: security headers, cache `no-store` untuk berkas identitas privat, sanitasi formula Excel, validasi gambar dan format kode resi, guard hapus barang atas usulan pemusnahan, validasi status/umur pada pengajuan pemusnahan, serta throttle ekspor laporan.
-- Audit keamanan lanjutan: respons sensitif memakai `no-store` + `X-Robots-Tag` noindex, halaman publik diberi rate limit, input pencarian admin dibatasi 100 karakter dan aman dari query array, serta header `Cross-Origin-Resource-Policy` dan `X-Download-Options` ditambahkan. Suite akhir **222 passed (1059 assertions)**.
+- Audit keamanan lanjutan: respons sensitif memakai `no-store` + `X-Robots-Tag` noindex, halaman publik diberi rate limit, input pencarian admin dibatasi 100 karakter dan aman dari query array, serta header `Cross-Origin-Resource-Policy` dan `X-Download-Options` ditambahkan.
+- Branding: `icon.png` dipindah ke `public/icon.png` (512px), dibuat `favicon.ico` dan `apple-touch-icon.png`, lalu ikon dipakai sebagai favicon, apple touch icon, dan brand mark di publik/panel/auth.
+- Tooling lokal: `scripts/local/sqlite.sh` dan `scripts/local/mysql.sh` menyediakan aksi `use`, `seed`, dan `clear` dengan backup `.env`, konfirmasi reset, dan pembersihan berkas contoh.
+- QA browser dengan `agent-browser`: favicon/ikon proyek termuat, brand icon 512×512 tampil di publik/panel/auth, toggle tema otomatis dan manual berfungsi, serta halaman publik, login, dashboard, dan tabel permintaan terbaca pada mode terang maupun gelap.
+- Audit dependensi: 5 advisory Symfony ditemukan (`http-kernel`, `mailer`, `routing`), lalu paket diperbarui ke patch aman; `composer audit` dan `npm audit` kembali bersih. Suite akhir **224 passed (1070 assertions)**.
 
 ---
 
@@ -221,6 +225,7 @@ Gap W9 (nama barang), berkas contoh viewer identitas, dan polish visual sudah di
 | 29 Nov 2026 | Iterasi Hideo: nama barang di laporan W9, `DemoBerkasSeeder` 60 file, dan polish UI publik/tabel permintaan; suite 211 passed (999 assertions) |
 | 29 Nov 2026 | Dark mode otomatis + toggle manual dan security hardening (header keamanan, cache berkas privat, sanitasi Excel, validasi resi/gambar, guard pemusnahan/hapus barang, throttle ekspor); suite 221 passed (1045 assertions) |
 | 29 Nov 2026 | Audit keamanan lanjutan: no-store/noindex halaman sensitif, rate limit publik, cap input pencarian, header CORP/X-Download-Options; suite 222 passed (1059 assertions) |
+| 29 Nov 2026 | Branding ikon proyek, helper database SQLite/MySQL, dan pembaruan patch keamanan Symfony; `composer audit`/`npm audit` bersih; suite 224 passed (1070 assertions) |
 
 ---
 
@@ -250,13 +255,16 @@ Gap W9 (nama barang), berkas contoh viewer identitas, dan polish visual sudah di
 
 ## 8. Catatan Verifikasi Sweep
 
-- `php artisan test` setelah dark mode, security hardening, dan audit lanjutan: **222 passed (1059 assertions)**; seluruh suite hijau.
+- `php artisan test` setelah dark mode, hardening, branding, dan helper database: **224 passed (1070 assertions)**; seluruh suite hijau.
+- `composer audit` dan `npm audit`: **tidak ada advisory** setelah patch Symfony dan pengecekan ulang.
+- `bash -n` untuk `scripts/local/common.sh`, `sqlite.sh`, dan `mysql.sh`: **PASS**; helper SQLite `use`/`seed` sudah diuji dan menghasilkan 3 user, 40 barang, 30 permintaan.
+- QA browser `agent-browser` 0.27.0: `icon.png` 512×512, `favicon.ico`, dan `apple-touch-icon.png` mengembalikan HTTP 200; brand icon termuat di publik/panel/auth; toggle tema siklus sistem → terang → gelap → sistem dan respons `prefers-color-scheme` berfungsi; halaman publik, login, dashboard, dan tabel permintaan terbaca di kedua tema; console browser tanpa error.
 - `composer install` sudah dijalankan sehingga `Dompdf` dan `Maatwebsite\Excel` tersedia; test PDF dan Excel lulus.
 - `php artisan route:list --path=admin/permintaan -v` menunjukkan `GET admin/permintaan` memakai `web`, `auth`, `active`, dan `role:admin`. `POST /login` memakai `web`, `guest`, dan `throttle:5,1`; ekspor laporan PDF/Excel memakai `throttle:10,1`.
 - Rate limit publik: beranda/detail `120/menit`, form pengajuan/berhasil/login `30/menit`, cek resi `10/menit`, dan POST pengajuan/login `5/menit`.
 - Respons halaman sensitif (admin, pengawas, auth, cek resi, halaman berhasil) memakai `Cache-Control: no-store`, `Pragma: no-cache`, dan `X-Robots-Tag: noindex, nofollow, noarchive`.
 - Test baru: `KodePermintaanGeneratorTest` (sequence kode), `PengajuanTest` (404 barang tidak tersedia), `EnsureUserIsActiveTest`, `LoginTest` (throttle 429), `PasswordUpdateTest` (sesi lama diputus), `LaporanTest` (nama barang dan sanitasi formula), dan `DataContohSeederTest` (60 berkas demo, viewer, dashboard, pemusnahan, riwayat).
-- Test hardening tambahan: `SecurityHeadersTest`, `ThemeTest`, `BarangDeleteGuardTest` (usulan pemusnahan), `UmurBarangTest` (barang muda/tidak tersedia), `CekStatusTest` (format resi), dan `BerkasPermintaanTest` (cache `no-store`).
+- Test hardening tambahan: `SecurityHeadersTest`, `ThemeTest`, `BrandingTest`, `BarangDeleteGuardTest` (usulan pemusnahan), `UmurBarangTest` (barang muda/tidak tersedia), `CekStatusTest` (format resi), dan `BerkasPermintaanTest` (cache `no-store`).
 - Route publik `/` sekarang `beranda` (`BerandaController@index`), ditambah `/barang/{barang}`, `/cek-status`, dan route pemusnahan/umur/riwayat.
 - `PermintaanIndexTest` sudah memakai `actingAs` Admin serta menguji guest redirect dan Pengawas 403.
 - `BarangDeleteGuardTest`, `BerandaTest`, `CekStatusTest`, `BerkasPermintaanTest`, `UmurBarangTest`, `RiwayatPengambilanTest`, dan `PemusnahanTest` sudah tersedia.
