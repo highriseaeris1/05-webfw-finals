@@ -46,6 +46,21 @@ class SecurityHeadersTest extends TestCase
         $panel->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
+    public function test_csp_memakai_nonce_dan_tidak_mengizinkan_inline_script(): void
+    {
+        $response = $this->get('/')->assertOk();
+        $policy = (string) $response->headers->get('content-security-policy');
+
+        $this->assertStringContainsString("script-src 'self' 'nonce-", $policy);
+        preg_match('/script-src ([^;]+);/', $policy, $scriptSrc);
+        $this->assertNotEmpty($scriptSrc[1] ?? null);
+        $this->assertStringNotContainsString("'unsafe-inline'", $scriptSrc[1]);
+
+        preg_match("/'nonce-([^']+)'/", $policy, $nonce);
+        $this->assertNotEmpty($nonce[1] ?? null);
+        $response->assertSee('nonce="'.$nonce[1].'"', false);
+    }
+
     public function test_halaman_panel_memakai_header_keamanan(): void
     {
         $admin = User::factory()->admin()->create();

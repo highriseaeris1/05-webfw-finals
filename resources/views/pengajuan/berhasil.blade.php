@@ -105,7 +105,7 @@ Pengajuan Berhasil - Lost and Found Fasilkom
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             const kode = @json(session('kode_resi'));
 

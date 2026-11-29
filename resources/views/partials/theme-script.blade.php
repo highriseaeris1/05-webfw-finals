@@ -1,4 +1,4 @@
-<script>
+<script nonce="{{ $cspNonce }}">
     (function () {
         const key = 'lf-theme';
         const root = document.documentElement;

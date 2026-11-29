@@ -333,7 +333,7 @@ Lost and Found Fasilkom UNSIKA
         Lost and Found Fasilkom UNSIKA &middot; Barang temuan dikelola Tata Usaha.
     </footer>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             const container = document.getElementById('riwayat-permintaan');
             const kosong = document.getElementById('riwayat-kosong');

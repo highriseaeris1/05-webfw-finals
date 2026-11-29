@@ -526,8 +526,8 @@ class UserManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Nonaktifkan')
             ->assertSee('Aktifkan')
-            ->assertSee("return confirm('Nonaktifkan akun ini?')", false)
-            ->assertSee("return confirm('Aktifkan akun ini?')", false)
+            ->assertSee('data-confirm="Nonaktifkan akun ini?"', false)
+            ->assertSee('data-confirm="Aktifkan akun ini?"', false)
             ->assertSee(route('admin.users.toggle-status', $aktif), false)
             ->assertSee(route('admin.users.toggle-status', $nonaktif), false)
             ->assertDontSee(route('admin.users.toggle-status', $admin), false);
