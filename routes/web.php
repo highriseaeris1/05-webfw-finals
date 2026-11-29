@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\BerkasPermintaanController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PermintaanController;
 use App\Http\Controllers\Admin\PermintaanStatusController;
@@ -91,6 +92,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/permintaan/{permintaan}/setujui', [PermintaanStatusController::class, 'setujui'])->name('permintaan.setujui');
         Route::patch('/permintaan/{permintaan}/tolak', [PermintaanStatusController::class, 'tolak'])->name('permintaan.tolak');
         Route::patch('/permintaan/{permintaan}/diambil', [PermintaanStatusController::class, 'tandaiDiambil'])->name('permintaan.diambil');
+
+        // Verifikasi identitas pemohon (UC-15); berkas disajikan dari disk privat.
+        Route::get('/permintaan/{permintaan}/berkas', [BerkasPermintaanController::class, 'show'])->name('permintaan.berkas.show');
+        Route::get('/permintaan/{permintaan}/berkas/identitas', [BerkasPermintaanController::class, 'identitas'])->name('permintaan.berkas.identitas');
+        Route::get('/permintaan/{permintaan}/berkas/selfie', [BerkasPermintaanController::class, 'selfie'])->name('permintaan.berkas.selfie');
 
         // Pemantauan umur barang dan usulan pemusnahan (UC-17/UC-19).
         Route::get('/umur-barang', [UmurBarangController::class, 'index'])->name('umur-barang.index');
