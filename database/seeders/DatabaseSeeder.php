@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             KategoriSeeder::class,
             BarangSeeder::class,
             PermintaanSeeder::class,
+            DemoBerkasSeeder::class,
         ]);
     }
 }
