@@ -220,6 +220,8 @@
 
                         @if ($bisaAksi)
                             <td class="actions">
+                                <a class="reset small" href="{{ route('admin.permintaan.berkas.show', $item) }}">Periksa identitas</a>
+
                                 @if ($item->status === \App\Enums\StatusPermintaan::Diajukan)
                                     <form method="POST" action="{{ route('admin.permintaan.setujui', $item) }}">
                                         @csrf
