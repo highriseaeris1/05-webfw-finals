@@ -19,7 +19,7 @@ class UpdateBarangRequest extends FormRequest
      */
     public function rules(): array
     {
-        // TODO (W6 - Dean): Perubahan status barang tidak dilakukan lewat form edit master, melainkan melalui StatusBarangService.
+        // Perubahan status barang tidak dilakukan lewat form edit master, melainkan melalui StatusBarangService.
         return [
             'kategori_id' => ['required', 'integer', 'exists:kategori,id'],
             'nama_barang' => ['required', 'string', 'max:100'],
