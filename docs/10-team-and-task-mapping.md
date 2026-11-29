@@ -93,20 +93,21 @@ disebutkan lain; prompt log sesi rilis baru berada di `docs/prompt-logs/`.
 | 28 Nov 2026 | PR #11 dan koreksi atribusi W2 |
 | 29 Nov 2026 | PR #12, #13, #14, #17, #19, #20, #21 |
 | 29 Nov 2026 | Iterasi W9 nama barang, demo berkas, UI, dark mode, hardening, audit, branding, helper DB, patch Symfony, CSP, upload, Docker/CI, dokumentasi rilis |
+| 30 Nov 2026 | PR #22 dan #23 merged; instance produksi live; data demo/uji produksi dibersihkan; code freeze |
 
 Nomor PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit di riwayat; jangan
 mengklaim seluruh nomor PR berurutan lengkap.
 
-## Rencana integrasi Final Release
+## Integrasi Final Release (selesai)
 
-1. Commit seluruh perubahan rilis di `devs/hideokojima` (lihat `reqs.txt`).
-2. **PR 1:** `devs/hideokojima → dev` — integrasi rilis dan review.
-3. **PR 2:** `dev → main` — promosi final setelah PR 1 hijau.
-4. Tag rilis/dokumentasi demo dilakukan setelah PR 2.
+1. Commit rilis dan perbaikan CI dieksekusi di `devs/hideokojima` (lihat `reqs.txt`).
+2. **PR #22:** `devs/hideokojima → dev` — merged (`957c02c`), CI hijau.
+3. **PR #23:** `dev → main` — merged (`e7a4bc4`), CI hijau.
+4. Commit personal terakhir: `8bbb31a feat: I LOVE YOU I NEED MY SLEEP AND MEDS`.
+5. Code freeze aktif; PR dokumentasi pasca-rilis dilakukan terpisah.
 
-Posisi branch sebelum promosi: `main` di `95ace6f`, `origin/dev` di `7a6c561`, dan
-`devs/hideokojima` 19 commit di depan origin. Agent tidak melakukan commit/push; merge
-dan push hanya dilakukan maintainer.
+Instance produksi live di https://fasilkom-lostfound.my.id (Cloudflare strict + WAF/bot
+protection).
 
 ## Keputusan peran
 
