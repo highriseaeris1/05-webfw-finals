@@ -65,6 +65,7 @@ class PengajuanTest extends TestCase
         $permintaan = Permintaan::query()->firstOrFail();
 
         $this->assertSame(StatusPermintaan::Diajukan, $permintaan->status);
+        $this->assertNotNull($permintaan->consent_at);
         $this->assertMatchesRegularExpression('/^LF-\d{8}-0001$/', $permintaan->kode_resi);
         $this->assertDatabaseCount('permintaan', 1);
         $this->assertDatabaseCount('detail_permintaan', 1);
@@ -116,6 +117,20 @@ class PengajuanTest extends TestCase
         $this->assertDatabaseCount('detail_permintaan', 1);
         $this->assertSame(StatusBarang::Tersedia, $barang->refresh()->status);
         $this->assertSame([], Storage::disk('local')->allFiles('pengajuan'));
+    }
+
+    public function test_pengajuan_wajib_menyetujui_pemrosesan_data_identitas(): void
+    {
+        $barang = Barang::factory()->create();
+        $data = $this->dataPengajuan();
+        unset($data['persetujuan']);
+
+        $response = $this->post(route('pengajuan.store', $barang), $data);
+
+        $response->assertSessionHasErrors([
+            'persetujuan' => 'Anda harus menyetujui pemberitahuan pemrosesan data identitas.',
+        ]);
+        $this->assertDatabaseCount('permintaan', 0);
     }
 
     public function test_validasi_pengajuan_menolak_email_berkas_dan_ukuran(): void
@@ -201,6 +216,7 @@ class PengajuanTest extends TestCase
             'npm_nik' => '1234567890',
             'foto_identitas' => UploadedFile::fake()->image('ktp.jpg', 800, 600),
             'foto_selfie' => UploadedFile::fake()->image('selfie.jpg', 800, 600),
+            'persetujuan' => '1',
         ];
     }
 }

@@ -45,6 +45,7 @@ class DataContohSeederTest extends TestCase
         $this->assertSame(30, Permintaan::query()->count());
         $this->assertSame(30, DetailPermintaan::query()->count());
         $this->assertSame(12, RiwayatPengambilan::query()->count());
+        $this->assertTrue(Permintaan::query()->get()->every(fn ($item): bool => $item->consent_at !== null));
         $this->assertCount(30, Storage::disk('local')->files('pengajuan/identitas'));
         $this->assertCount(30, Storage::disk('local')->files('pengajuan/selfie'));
     }

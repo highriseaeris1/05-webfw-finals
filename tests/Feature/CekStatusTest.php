@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Permintaan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class CekStatusTest extends TestCase
@@ -42,9 +43,10 @@ class CekStatusTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('LF-20261129-0001');
-        $response->assertSee('Rina Amelia');
+        $response->assertSee(Str::mask('Rina Amelia', '*', 1));
+        $response->assertDontSee('Rina Amelia');
         $response->assertSee('Ditolak');
-        $response->assertSee('Ciri barang tidak sesuai dengan data pemohon.');
+        $response->assertDontSee('Ciri barang tidak sesuai dengan data pemohon.');
         $response->assertDontSee($permintaan->foto_identitas);
     }
 
