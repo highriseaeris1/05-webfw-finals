@@ -8,12 +8,30 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Rute Publik: Pengajuan Pengambilan Barang (W5)
+|--------------------------------------------------------------------------
+| Tanpa middleware auth karena pengunjung tidak memiliki akun. POST dibatasi
+| throttle agar tidak ada pengajuan berulang yang membanjiri server.
+*/
+Route::get('/barang/{barang}/ajukan', [PengajuanController::class, 'create'])
+    ->name('pengajuan.create');
+
+Route::post('/barang/{barang}/ajukan', [PengajuanController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('pengajuan.store');
+
+Route::get('/pengajuan/berhasil', [PengajuanController::class, 'berhasil'])
+    ->name('pengajuan.berhasil');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');

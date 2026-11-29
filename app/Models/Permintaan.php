@@ -7,6 +7,7 @@ use Database\Factories\PermintaanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Permintaan extends Model
 {
@@ -47,5 +48,13 @@ class Permintaan extends Model
     public function pemroses(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diproses_oleh');
+    }
+
+    /**
+     * Satu permintaan dapat memuat banyak barang.
+     */
+    public function detailPermintaan(): HasMany
+    {
+        return $this->hasMany(DetailPermintaan::class, 'permintaan_id');
     }
 }

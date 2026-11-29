@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Barang extends Model
 {
@@ -48,7 +49,14 @@ class Barang extends Model
         return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 
-    // TODO (W5 - Atika): Tambahkan relasi hasMany ke DetailPermintaan setelah tabel detail_permintaan dibuat.
+    /**
+     * Satu barang dapat muncul di banyak detail permintaan.
+     */
+    public function detailPermintaan(): HasMany
+    {
+        return $this->hasMany(DetailPermintaan::class, 'barang_id');
+    }
+
     // TODO (W6 - Dean): Tambahkan relasi hasMany ke RiwayatPengambilan setelah tabel riwayat_pengambilan dibuat.
 
     /**
