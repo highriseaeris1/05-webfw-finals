@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Providers;
+
+use App\Services\AuditLogger;
+use App\Support\TrustedHostPattern;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Http\Middleware\TrustHosts;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use RuntimeException;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Pastikan URL yang dihasilkan tetap HTTPS saat aplikasi berjalan di produksi.
+        if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        // Daftar host dibaca dari config agar tetap berlaku setelah config:cache.
+        $hosts = config('trustedhosts.hosts');
+        $patterns = is_string($hosts) ? TrustedHostPattern::fromCommaSeparated($hosts) : [];
+
+        if ($patterns !== []) {
+            TrustHosts::at($patterns, false);
+        } elseif ($this->app->environment('production') && ! is_string(parse_url((string) config('app.url'), PHP_URL_HOST))) {
+            throw new RuntimeException('APP_URL atau TRUSTED_HOSTS wajib diisi di produksi untuk validasi Host.');
+        }
+
+        Event::listen(
+            Login::class,
+            fn (Login $event) => app(AuditLogger::class)->catat('auth.login', $event->user),
+        );
+
+        Event::listen(
+            Logout::class,
+            function (Logout $event): void {
+                if ($event->user !== null) {
+                    app(AuditLogger::class)->catat('auth.logout', $event->user);
+                }
+            },
+        );
+
+        Event::listen(
+            Failed::class,
+            fn (Failed $event) => app(AuditLogger::class)->catat('auth.failed', null, [
+                'guard' => $event->guard,
+            ]),
+        );
+    }
+}

@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/*
+ * Override warna utility dan kelas halaman lama saat tema gelap aktif.
+ * Pendekatan ini menjaga kelas terang yang sudah dipakai tanpa menulis ulang semua view.
+ */
+html.dark body {
+    background-color: #0b1220 !important;
+    color: #e5e7eb !important;
+}
+
+html.dark .bg-white { background-color: #111827 !important; }
+html.dark .bg-\[\#F4F6FA\] { background-color: #0b1220 !important; }
+html.dark .bg-\[\#EEF2F7\] { background-color: #172033 !important; }
+html.dark .bg-\[\#E8EEF6\] { background-color: #1e293b !important; }
+html.dark .bg-\[\#E3F4EA\] { background-color: #123524 !important; }
+html.dark .bg-\[\#FFF1D6\] { background-color: #3b2f12 !important; }
+html.dark .bg-\[\#E5EEFB\] { background-color: #15243d !important; }
+html.dark .bg-\[\#FDE7E7\] { background-color: #3b1616 !important; }
+html.dark .bg-\[\#1F3A5F\] { background-color: #1e3a5f !important; }
+html.dark .bg-\[\#2C4A73\] { background-color: #2c4a73 !important; }
+
+html.dark .text-\[\#1B2430\] { color: #e5e7eb !important; }
+html.dark .text-\[\#6B7685\] { color: #94a3b8 !important; }
+html.dark .text-\[\#334155\] { color: #cbd5e1 !important; }
+html.dark .text-\[\#5B6778\] { color: #94a3b8 !important; }
+html.dark .text-\[\#1F3A5F\] { color: #93c5fd !important; }
+html.dark .text-\[\#1E7B45\] { color: #86efac !important; }
+html.dark .text-\[\#8A5A00\] { color: #fcd34d !important; }
+html.dark .text-\[\#1F4FA3\] { color: #93c5fd !important; }
+html.dark .text-\[\#B3261E\] { color: #fca5a5 !important; }
+
+html.dark .border-\[\#DDE3EC\] { border-color: #334155 !important; }
+html.dark .border-\[\#CBD5E1\] { border-color: #475569 !important; }
+html.dark .border-\[\#1F3A5F\] { border-color: #93c5fd !important; }
+html.dark .border-\[\#B8E0C8\] { border-color: #166534 !important; }
+html.dark .border-\[\#F3C1C1\] { border-color: #7f1d1d !important; }
+html.dark .border-\[\#F0D49B\] { border-color: #78350f !important; }
+html.dark .border-\[\#B8C2D1\] { border-color: #475569 !important; }
+html.dark .divide-\[\#DDE3EC\] > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+
+html.dark .hover\:bg-\[\#F4F6FA\]:hover { background-color: #1e293b !important; }
+html.dark .hover\:border-\[\#1F3A5F\]:hover { border-color: #93c5fd !important; }
+html.dark .hover\:bg-\[\#2C4A73\]:hover { background-color: #3b5f8f !important; }
+html.dark .focus\:border-\[\#1F3A5F\]:focus { border-color: #93c5fd !important; }
+html.dark .focus\:ring-\[\#DDE3EC\]:focus { --tw-ring-color: #334155 !important; }
+html.dark .focus\:ring-\[\#1F3A5F\]:focus { --tw-ring-color: #93c5fd !important; }
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e5e7eb !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #64748b !important; }
+
+/* Komponen halaman publik yang masih memakai CSS inline. */
+html.dark .card,
+html.dark .taken,
+html.dark .stat,
+html.dark .empty,
+html.dark .code-box,
+html.dark .filter,
+html.dark table { background-color: #111827 !important; border-color: #334155 !important; }
+
+html.dark .card-photo,
+html.dark .photo { background-color: #172033 !important; color: #94a3b8 !important; }
+
+html.dark .consent { background-color: #172033 !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+
+html.dark .badge-success { background-color: #123524 !important; color: #86efac !important; }
+html.dark .badge-warning { background-color: #3b2f12 !important; color: #fcd34d !important; }
+html.dark .badge-info { background-color: #15243d !important; color: #93c5fd !important; }
+html.dark .badge-danger { background-color: #3b1616 !important; color: #fca5a5 !important; }
+html.dark .badge-neutral { background-color: #1e293b !important; color: #cbd5e1 !important; }
+
+html.dark .button { background-color: #1e3a5f !important; border-color: #1e3a5f !important; color: #fff !important; }
+html.dark .button.secondary { background-color: #111827 !important; border-color: #334155 !important; color: #93c5fd !important; }
+html.dark .reset { background-color: #111827 !important; border-color: #334155 !important; color: #93c5fd !important; }
+
+html.dark .chip { background-color: #111827 !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+html.dark .chip.active { background-color: #1e293b !important; border-color: #93c5fd !important; color: #93c5fd !important; }
+
+html.dark .note,
+html.dark .notice,
+html.dark .warning,
+html.dark .reason { background-color: #172033 !important; color: #cbd5e1 !important; border-color: #334155 !important; }
+html.dark .notice,
+html.dark .warning { background-color: #3b2f12 !important; color: #fcd34d !important; }
+html.dark .reason { background-color: #3b1616 !important; color: #fca5a5 !important; }
+html.dark .alert.error { background-color: #3b1616 !important; border-color: #7f1d1d !important; color: #fca5a5 !important; }
+html.dark .alert.warning { background-color: #3b2f12 !important; border-color: #78350f !important; color: #fcd34d !important; }
+
+html.dark .code-box { background-color: #123524 !important; border-color: #166534 !important; }
+html.dark .code { color: #86efac !important; }
+html.dark .code-label { color: #86efac !important; }
+
+html.dark .taken-item { background-color: #1e293b !important; }
+html.dark .pagination a,
+html.dark .pagination span { background-color: #111827 !important; border-color: #334155 !important; color: #93c5fd !important; }
+
+html.dark .summary,
+html.dark .muted,
+html.dark .help,
+html.dark .meta,
+html.dark .stat-label,
+html.dark .section-head p,
+html.dark .taken p,
+html.dark .footer,
+html.dark .empty,
+html.dark .filter label,
+html.dark .field label,
+html.dark .search-row label { color: #94a3b8 !important; }
+
+html.dark .nav a,
+html.dark .stat-link,
+html.dark .taken-item a,
+html.dark .back,
+html.dark .home { color: #93c5fd !important; }
+
+html.dark .description p { color: #cbd5e1 !important; }
+
+html.dark th { background-color: #172033 !important; color: #94a3b8 !important; }
+html.dark td { border-color: #334155 !important; }
+
+html.dark .search input:focus,
+html.dark .field input:focus,
+html.dark .field textarea:focus {
+    border-color: #93c5fd !important;
+    box-shadow: 0 0 0 3px #334155 !important;
+}
