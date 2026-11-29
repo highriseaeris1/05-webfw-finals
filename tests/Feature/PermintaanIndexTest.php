@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Barang;
+use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -168,5 +170,55 @@ class PermintaanIndexTest extends TestCase
         $this->assertStringContainsString('status=disetujui', $tautanHalamanDua);
         $this->assertStringContainsString('tanggal_awal=2026-11-01', $tautanHalamanDua);
         $this->assertStringContainsString('tanggal_akhir=2026-11-30', $tautanHalamanDua);
+    }
+
+    public function test_pencarian_nama_barang_tetap_menghormati_filter_status(): void
+    {
+        $barangProyektor = Barang::factory()->create(['nama_barang' => 'Proyektor Epson']);
+        $barangKunci = Barang::factory()->create(['nama_barang' => 'Kunci Motor']);
+
+        $disetujui = Permintaan::factory()->create([
+            'kode_resi' => 'LF-20261129-0001',
+            'nomor_permintaan' => 'REQ-0001',
+            'status' => 'disetujui',
+            'nama_pemohon' => 'Pemohon Disetujui',
+        ]);
+        DetailPermintaan::factory()->create([
+            'permintaan_id' => $disetujui->getKey(),
+            'barang_id' => $barangProyektor->getKey(),
+        ]);
+
+        $diajukan = Permintaan::factory()->create([
+            'kode_resi' => 'LF-20261129-0002',
+            'nomor_permintaan' => 'REQ-0002',
+            'status' => 'diajukan',
+            'nama_pemohon' => 'Pemohon Diajukan',
+        ]);
+        DetailPermintaan::factory()->create([
+            'permintaan_id' => $diajukan->getKey(),
+            'barang_id' => $barangProyektor->getKey(),
+        ]);
+
+        $permintaanLain = Permintaan::factory()->create([
+            'kode_resi' => 'LF-20261129-0003',
+            'nomor_permintaan' => 'REQ-0003',
+            'status' => 'disetujui',
+            'nama_pemohon' => 'Pemohon Lain',
+        ]);
+        DetailPermintaan::factory()->create([
+            'permintaan_id' => $permintaanLain->getKey(),
+            'barang_id' => $barangKunci->getKey(),
+        ]);
+
+        $response = $this->get(route('admin.permintaan.index', [
+            'q' => 'Proyektor',
+            'status' => 'disetujui',
+        ]));
+
+        $response->assertOk();
+        $response->assertSee($disetujui->kode_resi);
+        $response->assertSee('Proyektor Epson');
+        $response->assertDontSee($diajukan->kode_resi);
+        $response->assertDontSee($permintaanLain->kode_resi);
     }
 }

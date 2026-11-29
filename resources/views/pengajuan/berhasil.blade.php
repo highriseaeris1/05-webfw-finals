@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pengajuan Berhasil - Lost and Found Fasilkom</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #f4f6fa;
+            color: #1b2430;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        .wrap { max-width: 620px; margin: 40px auto; }
+        .card {
+            padding: 28px;
+            background: #ffffff;
+            border: 1px solid #dde3ec;
+            border-radius: 14px;
+        }
+        h1 { margin: 0 0 8px; font-size: 24px; }
+        .muted { color: #5b6778; font-size: 14px; line-height: 1.6; }
+        .code-box {
+            margin: 20px 0;
+            padding: 18px;
+            border: 1px solid #b8e0c8;
+            border-radius: 12px;
+            background: #e3f4ea;
+            text-align: center;
+        }
+        .code-label { margin: 0 0 6px; color: #1e7b45; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+        .code { margin: 0; color: #145c33; font-size: 28px; font-weight: 700; letter-spacing: .08em; }
+        .warning {
+            padding: 14px;
+            border: 1px solid #f0d49b;
+            border-radius: 10px;
+            background: #fff1d6;
+            color: #8a5a00;
+            font-size: 14px;
+        }
+        .note {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #eef2f7;
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 10px 16px;
+            border: 1px solid #1f3a5f;
+            border-radius: 8px;
+            background: #1f3a5f;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1>Pengajuan berhasil dikirim</h1>
+            <p class="muted">Pengajuan pengambilan barang sudah dicatat. Admin akan memeriksa data dan identitas yang diunggah.</p>
+
+            @if (session('kode_resi'))
+                <div class="code-box">
+                    <p class="code-label">Kode resi Anda</p>
+                    <p class="code">{{ session('kode_resi') }}</p>
+                </div>
+
+                <p class="muted">
+                    Simpan kode resi ini. Kode tersebut dipakai untuk mengecek status pengambilan.
+                    Jangan membagikannya kepada orang lain.
+                </p>
+            @else
+                <div class="warning" role="alert">
+                    Kode resi tidak ditemukan. Silakan kembali ke beranda dan ajukan pengambilan lagi.
+                </div>
+            @endif
+
+            <div class="note">
+                Status pengajuan dapat berubah menjadi Diajukan, Disetujui, Diambil, atau Ditolak.
+                Bawa KTP/KTM asli saat mengambil barang di Tata Usaha.
+            </div>
+
+            <a class="button" href="{{ url('/') }}">Kembali ke beranda</a>
+        </div>
+    </div>
+</body>
+</html>
