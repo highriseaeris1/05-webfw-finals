@@ -168,7 +168,7 @@ Wajib:
 - [ ] Login Admin/Pengawas, buka dashboard, viewer identitas, dan ekspor laporan.
 - [ ] HTTPS/HSTS/cookie secure aktif.
 - [ ] Backup database + volume storage (KTP) terenkripsi.
-- [ ] `main` menerima merge dari `dev` ( dilakukan maintainer, bukan agent).
+- [x] `main` menerima merge dari `dev` melalui PR #23 (selesai).
 - [ ] Tag rilis dan catatan rilis disimpan.
 
 ## Troubleshooting
