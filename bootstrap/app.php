@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\AuditSensitiveAccess;
+use App\Http\Middleware\ContentSecurityPolicy;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,7 +26,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cek password hash sesi agar sesi lain tercabut setelah kata sandi diubah.
         $middleware->web(append: [
             AuthenticateSession::class,
+            ContentSecurityPolicy::class,
+            SecurityHeaders::class,
+            AuditSensitiveAccess::class,
         ]);
+
+        // Aktifkan validasi Host; daftar host dibaca lewat config di AppServiceProvider.
+        $middleware->trustHosts();
+
+        // Trusted proxy dibaca lewat config/trustedproxy.php agar aman setelah config:cache.
 
         // Pengguna yang sudah login dan membuka halaman tamu diarahkan ke dashboard perannya.
         $middleware->redirectUsersTo(function (Request $request): string {

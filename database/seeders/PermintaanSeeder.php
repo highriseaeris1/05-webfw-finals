@@ -18,7 +18,19 @@ class PermintaanSeeder extends Seeder
      */
     public function run(): void
     {
-        fake()->seed(2026);
+        // Data demo deterministik agar seeding tetap berjalan di image tanpa dependency dev (Faker).
+        $namaPemohon = [
+            'Rina Amelia',
+            'Dimas Pratama',
+            'Nadia Putri',
+            'Fajar Ramadhan',
+            'Sinta Maharani',
+            'Bagas Saputra',
+            'Ayu Lestari',
+            'Rizky Pratama',
+            'Maya Sari',
+            'Hendra Wijaya',
+        ];
 
         $admin = User::query()->where('role', 'admin')->orderBy('id')->first();
         $barang = Barang::query()->orderBy('id')->limit(30)->get();
@@ -52,9 +64,9 @@ class PermintaanSeeder extends Seeder
                 ['nomor_permintaan' => sprintf('REQ-%04d', $nomor)],
                 [
                     'kode_resi' => sprintf('LF-%s-%04d', $tanggalPengajuan->format('Ymd'), $nomor),
-                    'nama_pemohon' => fake()->name(),
-                    'email' => fake()->safeEmail(),
-                    'npm_nik' => fake()->numerify('################'),
+                    'nama_pemohon' => $namaPemohon[($nomor - 1) % count($namaPemohon)],
+                    'email' => sprintf('pemohon%02d@contoh.id', $nomor),
+                    'npm_nik' => sprintf('3273010100%06d', $nomor),
                     'foto_identitas' => sprintf('pengajuan/identitas/contoh-%02d.jpg', $nomor),
                     'foto_selfie' => sprintf('pengajuan/selfie/contoh-%02d.jpg', $nomor),
                     'status' => $status,
@@ -62,6 +74,7 @@ class PermintaanSeeder extends Seeder
                         ? 'Ciri barang tidak sesuai dengan data pemohon.'
                         : null,
                     'tanggal_pengajuan' => $tanggalPengajuan,
+                    'consent_at' => $tanggalPengajuan,
                     'diproses_oleh' => $sudahDiproses ? $admin->getKey() : null,
                     'tanggal_diproses' => $sudahDiproses ? $tanggalDiproses : null,
                 ],

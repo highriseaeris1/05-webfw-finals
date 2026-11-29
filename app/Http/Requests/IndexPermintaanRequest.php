@@ -8,8 +8,7 @@ use Illuminate\Validation\Rule;
 class IndexPermintaanRequest extends FormRequest
 {
     /**
-     * Sementara semua permintaan diizinkan karena autentikasi belum tersedia.
-     * TODO: Ganti dengan pengecekan Policy setelah fitur login dan peran admin selesai.
+     * Rute daftar permintaan sudah dilindungi middleware auth, active, dan role:admin.
      */
     public function authorize(): bool
     {

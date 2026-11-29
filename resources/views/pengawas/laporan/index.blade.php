@@ -104,6 +104,7 @@
                         <th scope="col" class="px-5 py-2.5">Kode resi</th>
                         <th scope="col" class="px-5 py-2.5">No. permintaan</th>
                         <th scope="col" class="px-5 py-2.5">Pemohon</th>
+                        <th scope="col" class="px-5 py-2.5">Barang</th>
                         <th scope="col" class="px-5 py-2.5">NPM/NIK</th>
                         <th scope="col" class="px-5 py-2.5">Tanggal pengajuan</th>
                         <th scope="col" class="px-5 py-2.5">Status</th>
@@ -116,6 +117,7 @@
                             <td class="px-5 py-3.5 font-semibold text-[#1B2430]">{{ $item->kode_resi }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nomor_permintaan }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nama_pemohon }}</td>
+                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->daftarNamaBarang() }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->npm_nik }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">
                                 {{ $item->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}
@@ -129,7 +131,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-sm text-[#6B7685]">
+                            <td colspan="8" class="px-5 py-8 text-center text-sm text-[#6B7685]">
                                 Tidak ada permintaan pada periode ini.
                             </td>
                         </tr>

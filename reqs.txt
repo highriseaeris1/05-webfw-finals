@@ -1,0 +1,184 @@
+REKOMENDASI COMMIT — FINAL RELEASE
+Lost and Found Fasilkom UNSIKA
+Tanggal: 29 November 2026
+Branch: devs/hideokojima
+
+STATUS
+- Final Release sudah disiapkan di working tree.
+- Tidak ada commit atau push yang dijalankan oleh agent.
+- Jalankan seluruh perintah di bawah secara manual setelah review.
+- Branch devs/hideokojima akan di-merge ke dev melalui PR 1, lalu dev ke main melalui PR 2.
+
+URUTAN PR
+PR 1 : devs/hideokojima -> dev
+Judul: release: integrasikan Final Release Lost and Found
+
+PR 2 : dev -> main
+Judul: release: promosikan Final Release ke main
+
+SARAN PESAN COMMIT
+============================================================
+1. Keamanan, privasi, dan audit
+Pesan:
+feat: perkuat consent, audit trail, dan kontrol akses rilis
+
+Cakupan utama:
+- consent_at + checkbox persetujuan pengajuan;
+- masking nama dan penyembunyian alasan admin di cek resi;
+- audit_logs, AuditLogger, AuditSensitiveAccess, event login/logout/failed;
+- rate limit per route dengan prefix terpisah;
+- TrustHosts/TrustProxies via config, pola host anchored/escaped;
+- security headers/no-store untuk form pengajuan;
+- timezone Asia/Jakarta;
+- seeder demo deterministik tanpa Faker + guard production;
+- penyimpanan privat tanpa route /storage.
+
+Contoh:
+git add app/Http/Controllers/CekStatusController.php \
+  app/Http/Middleware/AuditSensitiveAccess.php \
+  app/Http/Middleware/SecurityHeaders.php \
+  app/Models/AuditLog.php \
+  app/Models/Permintaan.php \
+  app/Services/AuditLogger.php \
+  app/Services/PengajuanService.php \
+  app/Services/StatusPermintaanService.php \
+  app/Http/Requests/StorePengajuanRequest.php \
+  app/Providers/AppServiceProvider.php \
+  app/Support/TrustedHostPattern.php \
+  bootstrap/app.php \
+  config/app.php \
+  config/filesystems.php \
+  config/trustedhosts.php \
+  config/trustedproxy.php \
+  database/migrations/2026_11_29_000007_add_consent_to_permintaan_table.php \
+  database/migrations/2026_11_29_000008_create_audit_logs_table.php \
+  database/seeders/DatabaseSeeder.php \
+  database/seeders/PermintaanSeeder.php \
+  resources/css/app.css \
+  resources/views/pengajuan/create.blade.php \
+  resources/views/pengajuan/cek-status.blade.php \
+  routes/web.php
+git commit -m "feat: perkuat consent, audit trail, dan kontrol akses rilis"
+
+============================================================
+2. Command Admin produksi
+Pesan:
+feat: tambah command admin:create untuk produksi
+
+Cakupan:
+- command interaktif/opsi untuk membuat Admin pertama;
+- validasi username/email unik dan password minimal 8 karakter;
+- test command.
+
+Contoh:
+git add app/Console/Commands/CreateAdminCommand.php \
+  tests/Feature/CreateAdminCommandTest.php
+git commit -m "feat: tambah command admin:create untuk produksi"
+
+============================================================
+3. Requirement dan tooling
+Pesan:
+chore: selaraskan PHP 8.4.1 dan tooling pengembangan
+
+Cakupan:
+- composer.json/lock: PHP ^8.4, tinker dev-only, patch dependency;
+- pint.json: exclude cache framework;
+- helper env backup permission 600.
+
+Contoh:
+git add composer.json composer.lock pint.json scripts/local/common.sh
+git commit -m "chore: selaraskan PHP 8.4.1 dan tooling pengembangan"
+
+============================================================
+4. Docker, CI, dan deployment
+Pesan:
+chore: siapkan Docker, CI, dan konfigurasi deployment
+
+Cakupan:
+- Dockerfile PHP 8.4 + Apache + MySQL 8.4;
+- compose port localhost, healthcheck /up, volume storage;
+- entrypoint migrasi/seed/chown/storage link;
+- Apache vhost, php.ini, nginx TLS/reverse proxy contoh;
+- .env Docker demo dan production;
+- GitHub Actions + Dependabot.
+
+Contoh:
+git add Dockerfile docker-compose.yml .dockerignore \
+  .env.docker.example .env.docker.production.example \
+  .env.example .env.production.example \
+  docker/ deploy/ .github/
+git commit -m "chore: siapkan Docker, CI, dan konfigurasi deployment"
+
+============================================================
+5. Cleanup legacy
+Pesan:
+refactor: hapus viewer identitas dan view lama
+
+Cakupan:
+- hapus PermintaanIdentitasController, view identitas lama, dan test duplikat;
+- hapus welcome.blade.php dan dashboard/index.blade.php yang tidak dipakai;
+- rapikan komentar TODO request lama.
+
+Contoh:
+git add -A app/Http/Controllers/Admin/PermintaanIdentitasController.php \
+  resources/views/admin/permintaan/identitas.blade.php \
+  resources/views/dashboard/index.blade.php \
+  resources/views/welcome.blade.php \
+  tests/Feature/PermintaanIdentitasTest.php \
+  app/Http/Requests/Admin/UpdateBarangRequest.php \
+  app/Http/Requests/IndexPermintaanRequest.php
+git commit -m "refactor: hapus viewer identitas dan view lama"
+
+============================================================
+6. Test regresi
+Pesan:
+test: tambah regresi rate limit, trust host, audit, dan consent
+
+Cakupan:
+- RateLimitIsolationTest;
+- TrustedHostPatternTest;
+- AuditLogTest termasuk transisi ilegal;
+- update CekStatusTest, PengajuanTest, DataContohSeederTest.
+
+Contoh:
+git add tests/Feature/AuditLogTest.php \
+  tests/Feature/RateLimitIsolationTest.php \
+  tests/Feature/CekStatusTest.php \
+  tests/Feature/PengajuanTest.php \
+  tests/Feature/DataContohSeederTest.php \
+  tests/Unit/TrustedHostPatternTest.php
+git commit -m "test: tambah regresi rate limit, trust host, audit, dan consent"
+
+============================================================
+7. Dokumentasi Final Release
+Pesan:
+docs: finalisasi dokumentasi rilis dan arsipkan docs lama
+
+Cakupan:
+- pindahkan docs lama ke docs/archive (tetap tracked);
+- README, SECURITY, CONTRIBUTING, CHANGELOG;
+- docs/01-12 + docs/qa + docs/prompt-logs;
+- update AGENTS/CLAUDE ke path dokumentasi baru;
+- reqs.txt.
+
+Contoh:
+git add -A README.md SECURITY.md CONTRIBUTING.md CHANGELOG.md \
+  AGENTS.md CLAUDE.md docs/ reqs.txt
+git commit -m "docs: finalisasi dokumentasi rilis dan arsipkan docs lama"
+
+============================================================
+VERIFIKASI SEBELUM PR 1
+- php artisan test                  -> 232 passed (1109 assertions)
+- vendor/bin/pint --test            -> PASS
+- npm run build                     -> sukses
+- composer audit                    -> bersih
+- npm audit                         -> 0 vulnerability
+- docker compose --env-file .env.docker config
+- docker compose --env-file .env.docker build
+- pratinjau UI: beranda terang/gelap, login, dashboard, daftar permintaan
+- pastikan .env, .env.docker, storage, vendor, node_modules tidak ikut commit
+
+CATATAN
+- Jangan commit data KTP/selfie, database lokal, atau backup.
+- Ganti akun demo dan isi rahasia produksi sebelum deploy.
+- PR 1 dan PR 2 hanya boleh digabung setelah CI hijau dan review maintainer.

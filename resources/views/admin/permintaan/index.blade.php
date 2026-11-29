@@ -19,15 +19,16 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            font-size: 13px;
-            color: #5b6778;
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7685;
         }
         .filter input,
         .filter select {
             min-width: 160px;
-            padding: 8px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
             font: inherit;
             color: #1b2430;
             background: #ffffff;
@@ -36,19 +37,22 @@
         .button,
         .reset {
             display: inline-block;
-            padding: 9px 14px;
+            padding: 12px 16px;
             border: 1px solid #1f3a5f;
-            border-radius: 8px;
+            border-radius: 10px;
             font: inherit;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
             text-decoration: none;
             cursor: pointer;
         }
         .button { background: #1f3a5f; color: #ffffff; }
-        .reset { background: #ffffff; color: #1f3a5f; }
+        .reset { border-color: #dde3ec; background: #ffffff; color: #1f3a5f; }
         .button.small,
         .reset.small { padding: 6px 12px; font-size: 12px; line-height: 15px; }
-        .summary { margin-bottom: 12px; color: #5b6778; font-size: 14px; }
+        .button.small { border-radius: 8px; }
+        .reset.small { border-radius: 8px; }
+        .summary { margin-bottom: 12px; color: #6b7685; font-size: 13px; }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -58,13 +62,19 @@
         }
         th,
         td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 14px;
+            border-bottom: 1px solid #dde3ec;
             text-align: left;
-            font-size: 14px;
+            font-size: 13px;
             vertical-align: top;
         }
-        th { background: #eef2f7; color: #334155; }
+        th {
+            padding: 10px 14px;
+            background: #f4f6fa;
+            color: #6b7685;
+            font-size: 12px;
+            font-weight: 500;
+        }
         tbody tr:last-child td { border-bottom: 0; }
         .badge {
             display: inline-flex;
@@ -82,24 +92,24 @@
         .badge-neutral { background: #f4f6fa; color: #6b7685; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
         .actions form { margin: 0; }
-        .tolak summary { cursor: pointer; font-size: 12px; font-weight: 600; color: #b3261e; }
+        .tolak summary { cursor: pointer; font-size: 12px; font-weight: 500; color: #b3261e; }
         .tolak textarea {
             display: block;
             margin-top: 6px;
             width: 220px;
-            padding: 6px 8px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            padding: 8px 10px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
             font: inherit;
             font-size: 12px;
         }
-        .muted { color: #5b6778; font-size: 12px; }
+        .muted { color: #6b7685; font-size: 12px; }
         .empty {
             padding: 24px;
             background: #ffffff;
             border: 1px solid #dde3ec;
             border-radius: 12px;
-            color: #5b6778;
+            color: #6b7685;
         }
         .pagination { margin-top: 16px; }
     </style>

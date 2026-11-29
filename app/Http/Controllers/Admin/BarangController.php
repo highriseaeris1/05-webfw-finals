@@ -22,9 +22,11 @@ class BarangController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $searchInput = $request->query('q');
+        $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
         $kategoriId = $request->query('kategori_id');
-        $statusInput = trim((string) $request->query('status', ''));
+        $statusInput = $request->query('status');
+        $statusInput = is_string($statusInput) ? trim($statusInput) : '';
 
         $statusValid = StatusBarang::tryFrom($statusInput)?->value ?? '';
         $kategoriValid = is_numeric($kategoriId) ? (int) $kategoriId : null;
@@ -166,8 +168,12 @@ class BarangController extends Controller
                 return 'status-terkunci';
             }
 
-            // Barang yang pernah masuk transaksi atau riwayat tidak boleh dihapus agar arsip tetap utuh.
-            if ($terkunci->detailPermintaan()->exists() || $terkunci->riwayatPengambilan()->exists()) {
+            // Barang yang pernah masuk transaksi, riwayat, atau usulan pemusnahan tidak boleh dihapus agar arsip tetap utuh.
+            if (
+                $terkunci->detailPermintaan()->exists()
+                || $terkunci->riwayatPengambilan()->exists()
+                || $terkunci->usulanPemusnahan()->exists()
+            ) {
                 return 'punya-riwayat';
             }
 
@@ -185,7 +191,7 @@ class BarangController extends Controller
         if ($hasil === 'punya-riwayat') {
             return redirect()
                 ->route('admin.barang.index')
-                ->with('error', 'Barang yang pernah tercatat pada permintaan atau riwayat pengambilan tidak dapat dihapus.');
+                ->with('error', 'Barang yang pernah tercatat pada permintaan, riwayat pengambilan, atau usulan pemusnahan tidak dapat dihapus.');
         }
 
         if ($barang->foto !== null) {

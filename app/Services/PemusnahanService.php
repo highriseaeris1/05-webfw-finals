@@ -6,8 +6,8 @@ use App\Enums\StatusBarang;
 use App\Enums\StatusUsulanPemusnahan;
 use App\Exceptions\PemusnahanTidakSahException;
 use App\Models\Barang;
-use App\Models\UsulanPemusnahan;
 use App\Models\User;
+use App\Models\UsulanPemusnahan;
 use Illuminate\Support\Facades\DB;
 
 class PemusnahanService
@@ -16,6 +16,18 @@ class PemusnahanService
     {
         return DB::transaction(function () use ($barang, $admin, $alasan): UsulanPemusnahan {
             $barangTerkunci = Barang::query()->lockForUpdate()->findOrFail($barang->getKey());
+
+            // Hanya barang tersedia yang sudah melewati batas simpan 3 tahun yang boleh diusulkan.
+            if ($barangTerkunci->status !== StatusBarang::Tersedia) {
+                throw PemusnahanTidakSahException::barangTidakTersedia();
+            }
+
+            if (
+                $barangTerkunci->tanggal_ditemukan === null
+                || $barangTerkunci->tanggal_ditemukan->gt(now()->subYears(3)->startOfDay())
+            ) {
+                throw PemusnahanTidakSahException::barangBelumCukupTua();
+            }
 
             $masihAktif = UsulanPemusnahan::query()
                 ->where('barang_id', $barangTerkunci->getKey())

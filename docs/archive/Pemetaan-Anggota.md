@@ -2,12 +2,12 @@
 
 Dokumen ini memetakan kelima anggota tim ke tugas wajib masing-masing, lalu merangkum progres yang sudah dikerjakan. Status fitur dinilai terhadap **syarat minimum pada `Checklist Spesifikasi Proyek`**, bukan terhadap kelengkapan desain final. Gap terhadap desain final dan risiko implementasi dicatat terpisah agar tidak tercampur dengan status checklist.
 
-Dokumen ini sudah difact-check ulang dan diperbarui setelah `origin/dev` digabungkan ke `devs/hideokojima` pada 29 November 2026.
+Dokumen ini sudah difact-check ulang dan diperbarui setelah `origin/dev` (`7a6c561`) disinkronkan ke `devs/hideokojima` pada 29 November 2026.
 
 Sumber yang dipakai:
 
 1. **Prompt log** di `docs/prompt-logs/` (permintaan dan konteks yang ditulis anggota).
-2. **Riwayat commit** dan **kode aktual** pada `origin/dev` di `a398fd9` (29 November 2026), yang hasil merge-nya ada di working tree `devs/hideokojima`, ditambah perubahan lokal W5, hardening sesi/login, dan layout publik.
+2. **Riwayat commit** dan **kode aktual** pada `origin/dev` di `7a6c561` (29 November 2026), yang sudah memuat W5, hardening sesi/login, dan konsistensi layout dari `devs/hideokojima` melalui PR #21.
 3. **`Pembagian Tugas.pdf`** untuk penanggung jawab W1–W12.
 4. **`Checklist Spesifikasi Proyek.pdf`** dan `Checklist Spesifikasi.xlsx` untuk syarat minimum.
 5. **`Use Case dan Struktur Data.pdf`** untuk ERD, relasi, dan transisi status.
@@ -15,7 +15,7 @@ Sumber yang dipakai:
 7. **`Laporan Progres Minggu 3 (Final).pdf`**, **`Diagram Use Case (Final).pdf`**, **`Progres 5.pdf`**, dan mockup untuk desain final.
 8. **`README.md`** dan kode aplikasi untuk kondisi implementasi sebenarnya.
 
-Catatan rujukan: branch `dev` lokal sudah di `a398fd9` (sama dengan `origin/dev`). `devs/hideokojima` berada di `37374b3`; hasil merge `a398fd9` dan perubahan W5/hardening/UI disimpan sebagai perubahan working tree yang belum di-commit. Tidak ada commit baru atau push yang dijalankan.
+Catatan rujukan: branch `dev` lokal dan `devs/hideokojima` sudah sama-sama di `7a6c561` (sama dengan `origin/dev`). PR #21 dari `devs/hideokojima` sudah di-merge ke `dev`, sehingga W5, hardening sesi/login, dan konsistensi layout sudah masuk `dev`. `origin/devs/hideokojima` masih di `4ed5dfb`; tidak ada push baru yang dijalankan pada sesi sinkronisasi ini. Working tree saat ini memuat iterasi W9 (nama barang), `DemoBerkasSeeder`, polish UI, dark mode otomatis + toggle, security hardening, audit keamanan lanjutan, branding ikon, helper database lokal, patch keamanan Symfony, production hardening/CSP, upload hardening, dan pembaruan dokumentasi yang belum di-commit.
 
 ---
 
@@ -102,15 +102,15 @@ Alias author commit yang perlu diketahui saat menelusuri riwayat:
 
 | Fitur | Progres | Bukti |
 | :--- | :--- | :--- |
-| W9 | **Selesai** — halaman laporan Pengawas per periode, ringkasan status, tabel rincian, ekspor PDF (DomPDF) dan Excel (Maatwebsite), feature test; tampilan/ekspor sudah menyesuaikan cast enum `StatusPermintaan`. | `9f32662`, `0eb2fe0`, `735d48a`, `LaporanTest` |
+| W9 | **Selesai** — halaman laporan Pengawas per periode, ringkasan status, tabel rincian, kolom nama barang dari `detail_permintaan`, ekspor PDF (DomPDF) dan Excel (Maatwebsite), feature test; tampilan/ekspor sudah menyesuaikan cast enum `StatusPermintaan`. | `9f32662`, `0eb2fe0`, `735d48a`, `LaporanTest` (termasuk test nama barang) |
 | W10 | **Selesai** — unggah KTP/KTM dan selfie pada pengajuan publik (disk `local`/private, validasi MIME + maks 2048 KB), unggah foto barang pada CRUD Admin (disk `public`, validasi image/MIME/ukuran/dimensi), serta viewer identitas Admin (UC-15). | KTP/selfie: `63fd943` (Atika); foto barang: `18a2a12`, `c9e07e1`, `13f09d7` (Ibnu); viewer: `ab081cc`, `468bc54`, `BerkasPermintaanController`, `BerkasPermintaanTest` (Ibnu) |
 
 **Catatan penting:**
 - W10 adalah hasil gabungan: **Atika** membuat `BerkasPengajuanService` dan validasi KTP/selfie sebagai dependensi W5; **Ibnu** melengkapi unggah foto barang dan viewer identitas Admin (UC-15). TODO di service sudah dibersihkan.
 - Validasi `dimensions:min_width=300,min_height=300` hanya berlaku untuk foto barang; KTP/selfie memakai `mimes` + `max`. Foto barang tetap `nullable`.
-- Viewer KTP/selfie sudah ada melalui `Admin\BerkasPermintaanController` + route `admin.permintaan.berkas.*`; hanya Admin yang dapat membuka berkas privat. Data demo tanpa file menampilkan "Berkas tidak tersedia".
-- Path file contoh di `PermintaanSeeder` sudah sesuai (`pengajuan/identitas/...`, `pengajuan/selfie/...`).
-- **Sisa gap:** laporan W9 belum menampilkan kolom nama barang/`detail_permintaan`; lingkupnya masih header `permintaan`. Ekspor PDF/Excel juga membutuhkan `composer install` karena `vendor/` di lingkungan sweep belum memuat Dompdf/Maatwebsite.
+- Viewer KTP/selfie sudah ada melalui `Admin\BerkasPermintaanController` + route `admin.permintaan.berkas.*`; hanya Admin yang dapat membuka berkas privat. Jika file hilang, halaman menampilkan "Berkas tidak tersedia".
+- Path file contoh di `PermintaanSeeder` sudah sesuai (`pengajuan/identitas/...`, `pengajuan/selfie/...`), dan `DemoBerkasSeeder` membuat 60 file JPEG contoh agar viewer dapat diuji.
+- Gap W9 sudah ditutup pada 29 Nov 2026: tabel, PDF, dan Excel menampilkan nama barang dari `detail_permintaan` melalui `Permintaan::daftarNamaBarang()`; `composer install` sudah dijalankan dan `LaporanTest` (12 test) lulus.
 - Pekerjaan masuk `dev` melalui PR #4 (`29b467a`), PR #10 (`54721eb`), PR #12 (`b47740c`), dan PR #19 (`e4c6eab`).
 
 ### Anggota 4 — Dean (`devs/dean`)
@@ -125,9 +125,10 @@ Alias author commit yang perlu diketahui saat menelusuri riwayat:
 **Catatan penting:**
 - Alur penuh sudah tersambung: penolakan mengembalikan `barang.status` ke `tersedia`; penandaan diambil mengubah barang menjadi `terambil` dan mencatat `riwayat_pengambilan`; pemusnahan barang tua ditangani `PemusnahanController` dengan status `dimusnahkan`.
 - `StatusPermintaanService` memakai `DB::transaction()` + `lockForUpdate()` dan efek samping ke barang/riwayat; `UmurBarangController` menangani pemantauan >1/2/3 tahun.
-- W11 sudah lengkap: `DatabaseSeeder` memanggil `UserSeeder`, `KategoriSeeder`, `BarangSeeder`, dan `PermintaanSeeder`; tidak ada lagi akun legacy `test@example.com`.
+- W11 sudah lengkap: `DatabaseSeeder` memanggil `UserSeeder`, `KategoriSeeder`, `BarangSeeder`, `PermintaanSeeder`, dan `DemoBerkasSeeder`; tidak ada lagi akun legacy `test@example.com`.
 - `PermintaanSeeder` membuat 30 transaksi dengan detail/riwayat, tanggal relatif termasuk bulan berjalan, dan path foto `pengajuan/identitas|selfie` yang sesuai viewer.
-- `DataContohSeederTest` memverifikasi akun, kategori/barang, sebaran status, konsistensi status barang, data bulan berjalan, path berkas, dan idempotensi.
+- `DemoBerkasSeeder` membuat 60 file JPEG contoh (30 identitas + 30 selfie) di disk privat dengan GD, tanpa menyimpan biner di repositori.
+- `DataContohSeederTest` memverifikasi akun, kategori/barang, sebaran status, konsistensi status barang, data bulan berjalan, path berkas, keberadaan 60 file demo, viewer identitas, dashboard Admin/Pengawas, pemusnahan, riwayat, dan idempotensi.
 - Pekerjaan W6 penuh/W11 masuk `dev` melalui PR #17 (`8bd33b7`).
 
 ### Anggota 5 — Hideo Kojima (`devs/hideokojima`)
@@ -138,12 +139,22 @@ Alias author commit yang perlu diketahui saat menelusuri riwayat:
 | :--- | :--- | :--- |
 | W4 | **Selesai** — migration, model, factory, Form Request validasi Bahasa Indonesia, controller CRUD dengan pencarian/filter/paginasi, route `admin.kategori.*` & `admin.barang.*`, menu sidebar aktif, 6 view Blade, serta feature test `KategoriManagementTest` dan `BarangManagementTest`. `lockForUpdate()` hanya dipakai pada operasi hapus, bukan store/update. | `cb2519e`, `4b3480b`, `KategoriManagementTest`, `BarangManagementTest` |
 | W8 | **Selesai** — `DashboardSummaryService` + `DashboardController` menghitung angka nyata dari `barang`, `kategori`, `permintaan`, `users`, `UsulanPemusnahan`, dan `RiwayatPengambilan` untuk dashboard Admin maupun Pengawas. Kartu "Dimusnahkan tahun ini" memakai `UsulanPemusnahan` berstatus disetujui dan `tanggal_keputusan`; panel riwayat memakai `RiwayatPengambilan`. | `088ee68`, `DashboardSummaryService`, `DashboardSummaryTest` |
-| Maintainer | **Berjalan** — merge PR #1 (`3f2642e`), integrasi Ratu + penyelesaian konflik rute (`960031e`), PR #3 (`608a65b`), PR #4 (`29b467a`), PR #5 (`4d2dfe8`), PR #6 (`1efca68`), PR #7 (`a9266bd`), PR #10 (`54721eb`), PR #11 (`c777645`), PR #12 (`b47740c`), PR #13 (`b560ede`), PR #14 (`8b60351`), PR #17 (`8bd33b7`), PR #19 (`e4c6eab`), PR #20 (`a398fd9`). | Riwayat merge di `dev` |
+| Maintainer | **Berjalan** — merge PR #1 (`3f2642e`), integrasi Ratu + penyelesaian konflik rute (`960031e`), PR #3 (`608a65b`), PR #4 (`29b467a`), PR #5 (`4d2dfe8`), PR #6 (`1efca68`), PR #7 (`a9266bd`), PR #10 (`54721eb`), PR #11 (`c777645`), PR #12 (`b47740c`), PR #13 (`b560ede`), PR #14 (`8b60351`), PR #17 (`8bd33b7`), PR #19 (`e4c6eab`), PR #20 (`a398fd9`), PR #21 (`7a6c561`). | Riwayat merge di `dev` |
 
 **Catatan penting:**
 - W4 dan W8 sudah memenuhi checklist dan masuk `dev` melalui PR #7; W8 dilengkapi lagi setelah W6/W11 lewat PR #17.
 - W4 sudah masuk `dev`; W11 dan W6 penuh menyusul lewat PR #17. W10 viewer dan UI publik/Admin menyusul lewat PR #19/#20.
-- Sisa pekerjaan Hideo saat ini adalah **README W12**, review/merge PR, dan verifikasi akhir sebelum `dev`/`main`.
+- Sisa pekerjaan Hideo saat ini adalah **README W12** dan verifikasi akhir sebelum `main`; W5, hardening, dan UI sudah masuk `dev` melalui PR #21.
+- Pada 29 Nov 2026, Hideo menutup gap W9 (nama barang di tabel/PDF/Excel), menambahkan `DemoBerkasSeeder` untuk viewer identitas, dan menyelaraskan tampilan publik serta tabel Kelola Permintaan dengan mockup.
+- Dark mode ditambahkan dengan mode otomatis `prefers-color-scheme` dan toggle manual tiga status (sistem/terang/gelap) yang disimpan di `localStorage`; skrip awal mencegah kedipan tema.
+- Security hardening: security headers, cache `no-store` untuk berkas identitas privat, sanitasi formula Excel, validasi gambar dan format kode resi, guard hapus barang atas usulan pemusnahan, validasi status/umur pada pengajuan pemusnahan, serta throttle ekspor laporan.
+- Audit keamanan lanjutan: respons sensitif memakai `no-store` + `X-Robots-Tag` noindex, halaman publik diberi rate limit, input pencarian admin dibatasi 100 karakter dan aman dari query array, serta header `Cross-Origin-Resource-Policy` dan `X-Download-Options` ditambahkan.
+- Branding: `icon.png` dipindah ke `public/icon.png` (512px), dibuat `favicon.ico` dan `apple-touch-icon.png`, lalu ikon dipakai sebagai favicon, apple touch icon, dan brand mark di publik/panel/auth.
+- Tooling lokal: `scripts/local/sqlite.sh` dan `scripts/local/mysql.sh` menyediakan aksi `use`, `seed`, dan `clear` dengan backup `.env`, konfirmasi reset, dan pembersihan berkas contoh.
+- QA browser dengan `agent-browser`: favicon/ikon proyek termuat, brand icon 512×512 tampil di publik/panel/auth, toggle tema otomatis dan manual berfungsi, serta halaman publik, login, dashboard, dan tabel permintaan terbaca pada mode terang maupun gelap.
+- Audit dependensi: 5 advisory Symfony ditemukan (`http-kernel`, `mailer`, `routing`), lalu paket diperbarui ke patch aman; `composer audit` dan `npm audit` kembali bersih.
+- Production hardening: `.env.production.example` ditambahkan (`APP_DEBUG=false`, session encryption/secure cookie, log level warning), `TrustProxies` dapat dikonfigurasi via `TRUSTED_PROXIES`, dan URL dipaksa HTTPS saat produksi.
+- CSP berbasis nonce diterapkan; script inline memakai nonce, inline `onsubmit` diganti listener `resources/js/app.js`, sedangkan `style-src 'unsafe-inline'` masih dipertahankan karena style attribute. Unggahan KTP/selfie/barang dibatasi 300–4000 piksel per sisi. Suite akhir **226 passed (1079 assertions)**.
 
 ---
 
@@ -161,7 +172,7 @@ Status di bawah mengacu pada syarat minimum `Checklist Spesifikasi Proyek`, buka
 | W6 | Status alur | Anggota 4 (Dean) | **Selesai** | Alur permintaan + status barang, riwayat pengambilan, pemusnahan, pemantauan umur; test |
 | W7 | Pencarian, filter, paginasi | Anggota 1 (Atika) | **Selesai** | Pencarian kode resi/pemohon/nama barang, filter status/tanggal, paginasi, route terproteksi, menu aktif |
 | W8 | Dashboard per peran | Anggota 5 (Hideo) | **Selesai** | Angka nyata transaksi, master, akun, pemusnahan, dan riwayat pengambilan |
-| W9 | Laporan | Anggota 3 (Ibnu) | **Selesai** | Rekap periode + PDF + Excel; lingkup data masih header `permintaan` (belum ada kolom barang) |
+| W9 | Laporan | Anggota 3 (Ibnu) | **Selesai** | Rekap periode + PDF + Excel; tabel dan ekspor sudah memuat nama barang dari `detail_permintaan`; test laporan 12 passed |
 | W10 | Unggah berkas | Anggota 3 (Ibnu) + Atika | **Selesai** | KTP/selfie private + viewer identitas (Atika/Ibnu) + foto barang public (Ibnu); validasi MIME/ukuran/dimensi; test |
 | W11 | Data contoh | Anggota 4 (Dean) | **Selesai** | 3 akun resmi, kategori/barang, 30 transaksi + detail/riwayat, tanggal relatif, path berkas benar; test seeder |
 | W12 | Repositori dan README | Seluruh anggota | **Belum memenuhi** | Riwayat Git bertahap; README masih default Laravel, belum memuat instalasi + akun uji |
@@ -175,24 +186,21 @@ Status checklist di atas tidak sama dengan kelengkapan produk akhir. Ringkasan y
 | # | Area | Yang kurang | Dampak | PIC |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | W12 | README masih default Laravel | Checklist W12 belum memenuhi | Hideo/All |
-| 2 | W9 | Kolom nama barang/`detail_permintaan` belum ada di laporan; ekspor butuh `composer install` | Laporan belum menunjukkan barang yang diambil | Ibnu |
-| 3 | Demo viewer | Seeder menulis path berkas contoh, tetapi file fisik contoh tidak disertakan | "Periksa identitas" menampilkan "Berkas tidak tersedia" pada data demo | Dean |
-| 4 | Dokumentasi peran | Checklist resmi masih 3 peran; keputusan dosen 2 peran baru berupa arahan di prompt log | Perlu bukti pendukung saat presentasi | Hideo/All |
-| 5 | Polish visual | Layout bersama sudah dipakai; detail spacing/warna masih bisa diseragamkan dengan mockup | Tidak memblokir fungsi, hanya kerapian tampilan | Atika |
+| 2 | Dokumentasi peran | Checklist resmi masih 3 peran; keputusan dosen 2 peran baru berupa arahan di prompt log | Perlu bukti pendukung saat presentasi | Hideo/All |
 
 Rincian gap dan risiko ada di bawah ini.
 
 ### Gap terhadap Desain Final
 
-1. **Laporan W9 belum menampilkan nama barang.** Tabel dan ekspor masih berisi header `permintaan`; `detail_permintaan.barang` belum di-join, sehingga laporan tidak bisa menunjukkan barang yang diambil.
-2. **README W12** masih templat Laravel; belum ada panduan instalasi proyek dan daftar akun uji.
-3. **Berkas contoh viewer identitas belum disertakan.** Seeder menulis path yang benar, tetapi file fisik contoh tidak ada; halaman "Periksa identitas" menampilkan "Berkas tidak tersedia" pada data demo.
-4. **Pengajuan multi-barang bukan gap desain final.** Mockup final menampilkan satu pilihan barang; kemampuan multi-barang hanya muncul di `Use Case dan Struktur Data` versi lama. Struktur `detail_permintaan` sudah mendukung one-to-many, tetapi form multi-barang belum dibuat dan sifatnya opsional.
-5. **Polish visual opsional.** Layout bersama (`layouts.public`/`layouts.panel`) sudah dipakai; detail spacing/warna masih bisa diseragamkan dengan mockup.
+Gap W9 (nama barang), berkas contoh viewer identitas, dan polish visual sudah ditutup pada 29 November 2026. Yang tersisa:
+
+1. **README W12** masih templat Laravel; belum ada panduan instalasi proyek dan daftar akun uji.
+2. **Pengajuan multi-barang bukan gap desain final.** Mockup final menampilkan satu pilihan barang; kemampuan multi-barang hanya muncul di `Use Case dan Struktur Data` versi lama. Struktur `detail_permintaan` sudah mendukung one-to-many, tetapi form multi-barang belum dibuat dan sifatnya opsional.
+3. **Dokumentasi peran.** Checklist resmi masih menulis tiga peran; keputusan dosen dua peran baru berupa arahan di prompt log, belum menjadi dokumen resmi di repo.
 
 ### Risiko Implementasi dan Keamanan
 
-1. **Ekspor laporan di lingkungan sweep.** `Dompdf\Dompdf` dan `Maatwebsite\Excel\Facades\Excel` tidak ada di `vendor/` lokal; keduanya ada di `composer.lock`. Jalankan `composer install` sebelum menilai `LaporanTest`.
+1. **Ekspor laporan.** `Dompdf` dan `Maatwebsite\Excel` sudah terpasang melalui `composer install`; test PDF dan Excel lulus. Di mesin anggota lain, dependensi tetap harus dipasang dengan `composer install`.
 2. **Bukti keputusan dua peran.** Checklist resmi masih menulis tiga peran; keputusan dosen belum berupa dokumen resmi di repo.
 
 ---
@@ -214,8 +222,13 @@ Rincian gap dan risiko ada di bawah ini.
 | 29 Nov 2026 | PR #17 (Dean) di-merge (`8bd33b7`): W6 penuh (status barang/riwayat/pemusnahan/umur) dan W11 data contoh lengkap |
 | 29 Nov 2026 | PR #19 (Ibnu) di-merge (`e4c6eab`): viewer identitas UC-15 + test |
 | 29 Nov 2026 | PR #20 (Atika) di-merge (`a398fd9`): proteksi route Admin, beranda publik, detail barang, cek resi, dan UI pengelolaan permintaan |
-| 29 Nov 2026 | `origin/dev` (`a398fd9`) digabungkan ke working tree `devs/hideokojima`; merge commit dibatalkan, perubahan belum di-commit |
-| 29 Nov 2026 | Perubahan lokal selesai: W5 404/race, hardening sesi/login, dan layout publik/Admin (belum di-commit) |
+| 29 Nov 2026 | PR #21 (Hideo) di-merge (`7a6c561`): W5 404/race, hardening sesi/login, dan layout publik/Admin masuk `dev` |
+| 29 Nov 2026 | `dev`, `devs/hideokojima`, dan `origin/dev` disinkronkan di `7a6c561`; `origin/devs/hideokojima` masih di `4ed5dfb` |
+| 29 Nov 2026 | Iterasi Hideo: nama barang di laporan W9, `DemoBerkasSeeder` 60 file, dan polish UI publik/tabel permintaan; suite 211 passed (999 assertions) |
+| 29 Nov 2026 | Dark mode otomatis + toggle manual dan security hardening (header keamanan, cache berkas privat, sanitasi Excel, validasi resi/gambar, guard pemusnahan/hapus barang, throttle ekspor); suite 221 passed (1045 assertions) |
+| 29 Nov 2026 | Audit keamanan lanjutan: no-store/noindex halaman sensitif, rate limit publik, cap input pencarian, header CORP/X-Download-Options; suite 222 passed (1059 assertions) |
+| 29 Nov 2026 | Branding ikon proyek, helper database SQLite/MySQL, dan pembaruan patch keamanan Symfony; `composer audit`/`npm audit` bersih; suite 224 passed (1070 assertions) |
+| 29 Nov 2026 | Production hardening, CSP nonce, konfirmasi aksi via JS eksternal, dan batas dimensi unggahan; suite 226 passed (1079 assertions) |
 
 ---
 
@@ -229,7 +242,7 @@ Rincian gap dan risiko ada di bawah ini.
 | `Alur dan Fitur Sistem.pdf` | Alur bisnis | Versi lama: hanya Admin berakun; Pengawas ditiadakan |
 | `Laporan Progres Minggu 3 (Final).pdf` + `Diagram Use Case (Final).pdf` | Desain final peran dan use case | 3 aktor: Pengunjung, Admin, Pengawas; 20 use case |
 | `Progres 5.pdf` + mockup | Desain UI final | Beranda pengunjung, panel Admin/Pengawas, daftar/tambah pengguna; form pengajuan satu barang |
-| `README.md` + kode aktual | Kondisi implementasi | README masih default Laravel; `a398fd9` + perubahan lokal memuat W4–W11, hardening, dan layout publik |
+| `README.md` + kode aktual | Kondisi implementasi | README masih default Laravel; `7a6c561` + perubahan lokal memuat W1–W11, W9 nama barang, demo berkas, hardening, dan polish UI |
 
 **Keputusan yang sudah diambil:**
 
@@ -237,23 +250,31 @@ Rincian gap dan risiko ada di bawah ini.
 
 **Kontradiksi/ketidaklengkapan yang masih terbuka:**
 
-1. **Laporan:** W9 sudah memenuhi minimum, tetapi belum menampilkan nama barang.
-2. **README:** checklist W12 mewajibkan README berisi instalasi dan akun uji; README repo masih bawaan Laravel.
-3. **Struktur tabel:** ERD lama memakai tabel `admin` dan kolom `permintaan.nama`; implementasi memakai `users` dengan kolom `role` dan `permintaan.nama_pemohon`.
-4. **Jumlah peran:** checklist resmi 3 peran vs implementasi 2 peran berakun; keputusan dosen baru tercatat sebagai arahan di prompt log, belum sebagai dokumen resmi.
+1. **README:** checklist W12 mewajibkan README berisi instalasi dan akun uji; README repo masih bawaan Laravel.
+2. **Struktur tabel:** ERD lama memakai tabel `admin` dan kolom `permintaan.nama`; implementasi memakai `users` dengan kolom `role` dan `permintaan.nama_pemohon`.
+3. **Jumlah peran:** checklist resmi 3 peran vs implementasi 2 peran berakun; keputusan dosen baru tercatat sebagai arahan di prompt log, belum sebagai dokumen resmi.
 
 ---
 
 ## 8. Catatan Verifikasi Sweep
 
-- `php artisan test` pada working tree setelah W5/hardening/UI: **204 passed, 2 failed (973 assertions)**.
-- Dua kegagalan berasal dari `LaporanTest`: satu karena `Dompdf\Dompdf` tidak ditemukan (PDF), satu karena `Maatwebsite\Excel\Facades\Excel` tidak ditemukan (Excel). Kedua paket ada di `composer.lock` tetapi tidak terpasang di `vendor/` lokal; jalankan `composer install` lalu ulangi suite.
-- `php artisan route:list --path=admin/permintaan -v` menunjukkan `GET admin/permintaan` memakai `web`, `auth`, `active`, dan `role:admin`. `POST /login` memakai `web`, `guest`, dan `throttle:5,1`.
-- Test baru: `KodePermintaanGeneratorTest` (sequence kode), `PengajuanTest` (404 barang tidak tersedia), `EnsureUserIsActiveTest`, `LoginTest` (throttle 429), `PasswordUpdateTest` (sesi lama diputus).
+- `php artisan test` setelah dark mode, hardening, branding, helper database, CSP, dan upload hardening: **226 passed (1079 assertions)**; seluruh suite hijau.
+- CSP nonce diuji: `script-src` tidak memakai `unsafe-inline`, inline script memakai nonce, dan konfirmasi hapus/aktifkan berjalan lewat `resources/js/app.js`.
+- Unggahan KTP/selfie/barang menolak gambar di luar 300–4000 piksel; `.env.production.example` memakai `APP_DEBUG=false`, session encryption, dan secure cookie.
+- `composer audit` dan `npm audit`: **tidak ada advisory** setelah patch Symfony dan pengecekan ulang.
+- `bash -n` untuk `scripts/local/common.sh`, `sqlite.sh`, dan `mysql.sh`: **PASS**; helper SQLite `use`/`seed` sudah diuji dan menghasilkan 3 user, 40 barang, 30 permintaan.
+- QA browser `agent-browser` 0.27.0: `icon.png` 512×512, `favicon.ico`, dan `apple-touch-icon.png` mengembalikan HTTP 200; brand icon termuat di publik/panel/auth; toggle tema siklus sistem → terang → gelap → sistem dan respons `prefers-color-scheme` berfungsi; halaman publik, login, dashboard, dan tabel permintaan terbaca di kedua tema; console browser tanpa error.
+- `composer install` sudah dijalankan sehingga `Dompdf` dan `Maatwebsite\Excel` tersedia; test PDF dan Excel lulus.
+- `php artisan route:list --path=admin/permintaan -v` menunjukkan `GET admin/permintaan` memakai `web`, `auth`, `active`, dan `role:admin`. `POST /login` memakai `web`, `guest`, dan `throttle:5,1`; ekspor laporan PDF/Excel memakai `throttle:10,1`.
+- Rate limit publik: beranda/detail `120/menit`, form pengajuan/berhasil/login `30/menit`, cek resi `10/menit`, dan POST pengajuan/login `5/menit`.
+- Respons halaman sensitif (admin, pengawas, auth, cek resi, halaman berhasil) memakai `Cache-Control: no-store`, `Pragma: no-cache`, dan `X-Robots-Tag: noindex, nofollow, noarchive`.
+- Test baru: `KodePermintaanGeneratorTest` (sequence kode), `PengajuanTest` (404 barang tidak tersedia), `EnsureUserIsActiveTest`, `LoginTest` (throttle 429), `PasswordUpdateTest` (sesi lama diputus), `LaporanTest` (nama barang dan sanitasi formula), dan `DataContohSeederTest` (60 berkas demo, viewer, dashboard, pemusnahan, riwayat).
+- Test hardening tambahan: `SecurityHeadersTest`, `ThemeTest`, `BrandingTest`, `BarangDeleteGuardTest` (usulan pemusnahan), `UmurBarangTest` (barang muda/tidak tersedia), `CekStatusTest` (format resi), dan `BerkasPermintaanTest` (cache `no-store`).
 - Route publik `/` sekarang `beranda` (`BerandaController@index`), ditambah `/barang/{barang}`, `/cek-status`, dan route pemusnahan/umur/riwayat.
 - `PermintaanIndexTest` sudah memakai `actingAs` Admin serta menguji guest redirect dan Pengawas 403.
 - `BarangDeleteGuardTest`, `BerandaTest`, `CekStatusTest`, `BerkasPermintaanTest`, `UmurBarangTest`, `RiwayatPengambilanTest`, dan `PemusnahanTest` sudah tersedia.
-- `vendor/bin/pint --test` untuk 13 berkas yang diubah: **PASS**.
+- `vendor/bin/pint --test` untuk 17 berkas PHP yang diubah pada iterasi ini: **PASS**.
+- `npm run build`: **sukses** (aset Vite dan font Instrument Sans terkompilasi).
 
 ---
 
@@ -263,19 +284,18 @@ Bagian ini adalah urutan eksekusi yang disarankan. Satu langkah diselesaikan dan
 
 ### 9.1 Ringkasan eksekusi
 
-1. **Hideo** — tulis README W12 (instalasi, `.env.example`, `migrate --seed`, akun uji) dan verifikasi akhir. **Review:** seluruh anggota.
-2. **Ibnu** — tambahkan kolom nama barang pada laporan W9 dan verifikasi ekspor PDF/Excel setelah `composer install`. **Review/merge:** Hideo.
-3. **Dean** — QA data demo: sediakan berkas contoh viewer identitas atau pastikan pesan "Berkas tidak tersedia" jelas; verifikasi dashboard/pemusnahan/riwayat end-to-end. **Review/merge:** Hideo.
-4. **Atika** — polish visual opsional halaman publik/Admin agar spacing dan warna lebih dekat ke mockup. **Review/merge:** Hideo.
+1. **Hideo** — tulis README W12 (instalasi, `.env.example`, `migrate --seed`, akun uji). **Review:** seluruh anggota.
+2. **Hideo** — verifikasi akhir: `composer install`, `php artisan test`, `npm run build`, `php artisan route:list`, dan `php artisan migrate:fresh --seed`. **Review:** seluruh anggota.
+3. **Hideo** — setelah README dan verifikasi selesai, merge `dev` ke `main` dan perbarui `origin/devs/hideokojima`.
 
 ### 9.2 PIC per anggota
 
 | Anggota | Pekerjaan berikutnya | Output yang diharapkan |
 | :--- | :--- | :--- |
-| **Atika** | Polish visual opsional halaman publik/Admin | Tampilan lebih dekat ke mockup; tidak memblokir fungsi |
+| **Atika** | — (polish visual selesai) | Tampilan publik/panel konsisten dengan mockup |
 | **Ratu** | — (hardening sesi/login selesai) | Sesi nonaktif berhenti; sesi lain tercabut; login terlindungi |
-| **Ibnu** | Kolom nama barang pada laporan W9, verifikasi ekspor PDF/Excel | Laporan menampilkan barang; ekspor teruji |
-| **Dean** | QA data demo, viewer identitas, dashboard/pemusnahan/riwayat | Data demo siap dipresentasikan |
+| **Ibnu** | — (W9 nama barang selesai) | Laporan dan ekspor memuat barang; test lulus |
+| **Dean** | — (data demo dan QA selesai) | 60 berkas demo tersedia; alur dashboard/pemusnahan/riwayat teruji |
 | **Hideo Kojima** | README W12, review/merge PR, verifikasi akhir `dev`/`main` | W12 memenuhi checklist; branch stabil |
 
 ### 9.3 Detail pekerjaan tersisa
@@ -283,10 +303,7 @@ Bagian ini adalah urutan eksekusi yang disarankan. Satu langkah diselesaikan dan
 | Urutan | Pekerjaan | PIC | Reviewer/Merge | Prasyarat | Selesai bila |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | README W12: instalasi, `.env.example`, `migrate --seed`, akun uji, catatan `composer install` | Hideo | Seluruh anggota | — | README lengkap; akun uji sesuai seeder |
-| 2 | Laporan W9: join `detail_permintaan.barang`, tambahkan kolom nama barang pada tabel/ekspor | Ibnu | Hideo | W5 | Laporan dan ekspor memuat barang; test |
-| 3 | QA data demo: berkas contoh viewer, dashboard/pemusnahan/riwayat end-to-end | Dean | Hideo | W6/W11 | Data demo siap presentasi |
-| 4 | Polish visual halaman publik/Admin (opsional) | Atika | Hideo | — | Spacing/warna lebih dekat ke mockup |
-| 5 | Verifikasi akhir: `composer install`, `php artisan test`, `npm run build`, `route:list`, `migrate:fresh --seed` | Hideo | Seluruh anggota | Semua di atas | Suite hijau; build sukses; data demo lengkap |
+| 2 | Verifikasi akhir: `composer install`, `php artisan test`, `npm run build`, `route:list`, `migrate:fresh --seed` | Hideo | Seluruh anggota | README selesai | Suite 211 test hijau; build sukses; data demo dan 60 berkas lengkap |
 
 ### 9.4 Aturan branch dan merge
 

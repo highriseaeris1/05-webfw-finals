@@ -36,6 +36,7 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
             'Kode Resi',
             'Nomor Permintaan',
             'Nama Pemohon',
+            'Barang',
             'Email',
             'NPM/NIK',
             'Status',
@@ -56,16 +57,31 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
 
         return [
             $this->nomor,
-            $permintaan->kode_resi,
-            $permintaan->nomor_permintaan,
-            $permintaan->nama_pemohon,
-            $permintaan->email,
-            $permintaan->npm_nik,
+            $this->amanUntukExcel($permintaan->kode_resi),
+            $this->amanUntukExcel($permintaan->nomor_permintaan),
+            $this->amanUntukExcel($permintaan->nama_pemohon),
+            $this->amanUntukExcel($permintaan->daftarNamaBarang()),
+            $this->amanUntukExcel($permintaan->email),
+            $this->amanUntukExcel($permintaan->npm_nik),
             $permintaan->status->label(),
             $permintaan->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-',
-            $permintaan->pemroses?->name ?? '-',
+            $this->amanUntukExcel($permintaan->pemroses?->name),
             $permintaan->tanggal_diproses?->format('d/m/Y H:i') ?? '-',
-            $permintaan->alasan_admin ?? '-',
+            $this->amanUntukExcel($permintaan->alasan_admin),
         ];
+    }
+
+    /**
+     * Cegah formula injection saat nilai buatan pengguna dibuka di Excel.
+     */
+    private function amanUntukExcel(?string $nilai): string
+    {
+        $teks = (string) ($nilai ?? '');
+
+        if ($teks === '') {
+            return '-';
+        }
+
+        return preg_match('/^[=+\-@\t\r]/', $teks) === 1 ? "'".$teks : $teks;
     }
 }

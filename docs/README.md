@@ -1,0 +1,53 @@
+# Dokumentasi Proyek Lost and Found Fasilkom UNSIKA
+
+Status dokumen: **Final Release, 29 November 2026**.
+
+Dokumentasi ini adalah acuan aktif untuk kondisi kode saat ini. Seluruh dokumen lama
+(`Workflow.md`, `Pemetaan-Anggota.md`, referensi PDF/XLSX, mockup, dan prompt log historis)
+telah dipindahkan ke [`docs/archive/`](./archive/) dan tetap dilacak Git. Arsip tersebut
+adalah snapshot historis; jangan memakai status di dalamnya sebagai status rilis terbaru.
+
+## Peta dokumentasi
+
+| Dokumen | Isi |
+| :--- | :--- |
+| [01-overview.md](./01-overview.md) | Latar belakang, masalah, tujuan, aktor, ruang lingkup, dan status rilis |
+| [02-features.md](./02-features.md) | Fitur W1–W12, pemetaan UC-01–UC-20, halaman, dan bukti implementasi |
+| [03-business-flows.md](./03-business-flows.md) | Alur pengajuan, verifikasi, status, pengambilan, pemusnahan, dan laporan |
+| [04-architecture.md](./04-architecture.md) | Stack, struktur direktori, request lifecycle, service, model, dan keputusan desain |
+| [05-database.md](./05-database.md) | Skema tabel, relasi, enum, migration, seeder, dan aturan integritas |
+| [06-security-privacy.md](./06-security-privacy.md) | Kontrol keamanan, privasi data, audit trail, dan residual risk |
+| [07-testing-qa.md](./07-testing-qa.md) | Cara test, cakupan test, QA browser, QA Docker, dan checklist manual |
+| [08-deployment.md](./08-deployment.md) | Quick start, SQLite/MySQL helper, Docker, Apache/Nginx, dan release checklist |
+| [09-operations.md](./09-operations.md) | Runbook operasional: seed/clear, backup, log, retensi, dan insiden |
+| [10-team-and-task-mapping.md](./10-team-and-task-mapping.md) | Pemetaan lima anggota, branch, W1–W12, UC, bukti commit, dan riwayat PR |
+| [11-known-gaps.md](./11-known-gaps.md) | Gap dan risiko yang belum ditutup, ditulis jujur tanpa klaim berlebihan |
+| [12-release-notes.md](./12-release-notes.md) | Ringkasan perubahan rilis, hasil verifikasi, dan langkah merge final |
+| [qa/](./qa/) | Bukti screenshot QA browser |
+
+## Bukti verifikasi terakhir
+
+- `php artisan test`: **232 passed (1109 assertions)** pada suite lokal SQLite in-memory.
+- `vendor/bin/pint --test`: **PASS** (145 file, cache framework dikecualikan).
+- `npm run build`: sukses.
+- `composer audit`: tidak ada advisory; `npm audit`: 0 vulnerability.
+- Docker: image berhasil dibangun, stack `app` + MySQL 8.4 berjalan, halaman publik/login
+  merespons HTTP 200, dan seed MySQL menghasilkan 3 user, 40 barang, serta 30 permintaan.
+- QA browser: favicon/ikon, dark mode otomatis + toggle, CSP nonce, dan dialog konfirmasi
+  aksi diverifikasi dengan `agent-browser` 0.27.0.
+
+## Batas klaim
+
+Proyek ini adalah **Final Release untuk demonstrasi akademik**, bukan layanan produksi
+yang sudah diaudit pihak ketiga. Integrasi rilis dilakukan lewat PR 1
+(`devs/hideokojima → dev`) dan PR 2 (`dev → main`) oleh maintainer. Lihat
+[11-known-gaps.md](./11-known-gaps.md) untuk residual risk dan
+[12-release-notes.md](./12-release-notes.md) untuk langkah rilis.
+
+## Arsip
+
+- [docs/archive/README.md](./archive/README.md) — penjelasan arsip dan peta path lama.
+- [docs/archive/Pemetaan-Anggota.md](./archive/Pemetaan-Anggota.md) — pemetaan historis.
+- [docs/archive/Workflow.md](./archive/Workflow.md) — workflow tim sebelum rilis.
+- [docs/archive/references/](./archive/references/) — PDF/XLSX/mockup sumber.
+- [docs/archive/prompt-logs/](./archive/prompt-logs/) — prompt log historis 25–29 November 2026.

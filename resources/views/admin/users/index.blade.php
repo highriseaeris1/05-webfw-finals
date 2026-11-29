@@ -98,7 +98,7 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('admin.users.toggle-status', $managedUser) }}"
-                                                onsubmit="return confirm('Nonaktifkan akun ini?')"
+                                                data-confirm="Nonaktifkan akun ini?"
                                             >
                                                 @csrf
                                                 @method('PATCH')
@@ -114,7 +114,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.users.toggle-status', $managedUser) }}"
-                                            onsubmit="return confirm('Aktifkan akun ini?')"
+                                            data-confirm="Aktifkan akun ini?"
                                         >
                                             @csrf
                                             @method('PATCH')

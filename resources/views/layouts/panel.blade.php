@@ -5,9 +5,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('title', 'Panel | Lost and Found Fasilkom')</title>
 
+        <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('icon.png') }}">
+        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <meta name="theme-color" content="#1F3A5F">
+
+        @include('partials.theme-script')
+
         @fonts
 
-        @vite(['resources/css/app.css'])
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         @stack('styles')
     </head>

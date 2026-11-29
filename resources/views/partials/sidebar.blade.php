@@ -22,9 +22,13 @@
 
 <aside class="flex w-full shrink-0 flex-col gap-6 bg-[#1F3A5F] px-4 py-5 md:min-h-screen md:w-60">
     <div class="flex items-center gap-2.5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2C4A73] text-[11px] font-semibold tracking-wide text-white">
-            LF
-        </div>
+        <img
+            src="{{ asset('icon.png') }}"
+            alt="Logo Lost and Found Fasilkom"
+            width="32"
+            height="32"
+            class="h-8 w-8 rounded-lg object-contain"
+        >
         <div>
             <p class="text-sm font-semibold text-white">Lost and Found</p>
             <p class="text-[11px] text-[#C9D4E5]">{{ $isAdmin ? 'Panel admin' : 'Panel pengawas' }}</p>
@@ -68,6 +72,8 @@
             </svg>
             <span class="truncate">{{ $user->name }}</span>
         </div>
+
+        @include('partials.theme-toggle', ['tone' => 'sidebar'])
 
         <a href="{{ route('password.edit') }}" class="text-xs text-[#C9D4E5] underline underline-offset-2 transition hover:text-white">
             Ubah kata sandi
