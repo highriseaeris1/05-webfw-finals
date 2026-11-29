@@ -164,3 +164,75 @@ Selesai, tanpa commit. Saya mengerjakan tiga iterasi kode dan satu pembaruan dok
 - `storage/app/private/pengajuan/identitas/*.jpg` dan `selfie/*.jpg` (60 berkas demo, gitignored).
 - `vendor/` (hasil `composer install`, gitignored).
 - Tanpa commit dan tanpa push.
+
+## Turn 4
+- **Waktu Sistem**: 2026-11-29 20:59:26 WIB
+- **Branch**: `devs/hideokojima`
+- **Pengguna**: Hideo Kojima
+- **Agent / Harness**: Command Code Desktop
+- **Conversation Room**: room-9c4e2a
+- **Model AI**: Tidak tersedia (harness tidak menampilkan nama model)
+
+### User Prompt (Verbatim)
+> new task:
+> - tambahkan automatic light/dark mode, dengan toggle manual juga
+> - lakukan iterasi bug hunting dan security hardening, lalu jelaskan apa dan mengapa, dan keputusan yang diambil
+>
+> kerja secara efisien, dan berikan saran commit seperti tadi. jangan lakukan commit sendiri
+
+### Assistant Response (Verbatim)
+Selesai, tanpa commit/push. Ada dua kelompok pekerjaan: dark mode dan hardening.
+
+**1. Dark mode otomatis + toggle manual**
+- Tema otomatis mengikuti `prefers-color-scheme` saat belum ada pilihan manual.
+- Toggle manual tiga status: `sistem → terang → gelap → sistem`, disimpan di `localStorage` (`lf-theme`).
+- Skrip kecil di `<head>` memasang kelas `dark` sebelum CSS dimuat untuk mencegah kedipan tema.
+- Toggle tersedia di header publik, sidebar panel, dan halaman auth; label/aria ikut berubah.
+- Override CSS mencakup utility Tailwind lama dan kelas inline halaman publik, sehingga tidak perlu menulis ulang semua view.
+
+**2. Bug hunting yang diperbaiki**
+- **Hapus barang 500 karena FK usulan pemusnahan.** `BarangController@destroy` sebelumnya hanya mengecek `detail_permintaan` dan `riwayat_pengambilan`; jika barang punya `usulan_pemusnahan`, delete melanggar FK. Sekarang relasi itu ikut dicek dan ditolak dengan pesan.
+- **Pengajuan pemusnahan tanpa validasi status/umur.** `PemusnahanService::ajukan` sebelumnya hanya mengecek usulan aktif. Sekarang server menolak barang yang bukan `tersedia` dan barang yang belum melewati batas 3 tahun, sesuai desain pemusnahan barang tua.
+- **Validasi kode resi terlalu longgar.** `CekStatusRequest` hanya membatasi panjang; sekarang memakai regex `LF-YYYYMMDD-0001`, trim, dan normalisasi huruf besar. Controller tetap mengupper-case sebagai lapisan kedua.
+- **Berkas identitas berpotensi di-cache.** `BerkasPermintaanController` sekarang mengirim `Cache-Control: no-store` dan `Pragma: no-cache` untuk KTP/KTM dan selfie.
+
+**3. Security hardening**
+- **Security headers** melalui middleware `SecurityHeaders`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, dan HSTS hanya pada HTTPS.
+- **Sanitasi formula Excel** pada `LaporanPermintaanExport`: nilai yang diawali `=`, `+`, `-`, `@`, tab, atau CR diberi apostrof agar tidak dieksekusi Excel.
+- **Validasi gambar unggahan**: aturan `image` ditambahkan pada KTP/KTM dan selfie, bukan hanya `mimes`.
+- **Throttle ekspor laporan** PDF/Excel `10/menit` untuk mengurangi risiko CPU exhaustion.
+- **Keputusan:** tidak menambah CSP ketat karena view memakai inline script/style dan `@vite`; header lain dipilih agar tidak merusak aplikasi. Tidak ada migration baru; semua perbaikan di lapisan validasi, service, controller, dan respons.
+
+**Verifikasi**
+- `php artisan test`: **221 passed (1045 assertions)**.
+- Pint 17 berkas PHP: **PASS**.
+- `npm run build`: **sukses**.
+- Tidak ada commit/push; README tidak dibuat.
+
+**Saran commit per iterasi**
+1. `feat: tambahkan mode gelap otomatis dan toggle tema`
+2. `fix: perkuat guard hapus barang dan validasi pemusnahan`
+3. `fix: perketat validasi resi dan unggah berkas`
+4. `fix: tambahkan security headers dan sanitasi ekspor`
+5. `docs: catat dark mode dan security hardening`
+
+### Berkas yang Diubah / Aksi
+- `resources/css/app.css` (token dark, override utility dan komponen publik).
+- `resources/views/partials/theme-script.blade.php` (baru: inisialisasi tema dan listener sistem).
+- `resources/views/partials/theme-toggle.blade.php` (baru: tombol tiga status).
+- `resources/views/layouts/app.blade.php`, `panel.blade.php`, `public.blade.php` (memuat skrip tema dan toggle).
+- `resources/views/partials/public-header.blade.php`, `partials/sidebar.blade.php` (penempatan toggle).
+- `app/Http/Controllers/Admin/BarangController.php` (guard `usulanPemusnahan`).
+- `app/Services/PemusnahanService.php`, `app/Exceptions/PemusnahanTidakSahException.php` (validasi status dan umur 3 tahun).
+- `app/Http/Controllers/Admin/BerkasPermintaanController.php` (no-store untuk berkas privat).
+- `app/Http/Requests/StorePengajuanRequest.php` (aturan `image`).
+- `app/Http/Requests/CekStatusRequest.php` (regex dan normalisasi kode resi).
+- `app/Exports/LaporanPermintaanExport.php` (sanitasi formula Excel).
+- `app/Http/Middleware/SecurityHeaders.php` (baru).
+- `bootstrap/app.php` (registrasi middleware security headers).
+- `routes/web.php` (throttle ekspor laporan).
+- `tests/Feature/ThemeTest.php`, `SecurityHeadersTest.php` (baru).
+- `tests/Feature/Admin/BarangDeleteGuardTest.php`, `Admin/BerkasPermintaanTest.php`, `Admin/UmurBarangTest.php`, `CekStatusTest.php`, `Pengawas/LaporanTest.php` (test tambahan).
+- `docs/Pemetaan-Anggota.md` (dark mode, hardening, test count, timeline).
+- `docs/prompt-logs/20261129_201958_hideokojima_room-9c4e2a.md` (Turn 4).
+- Tanpa commit dan tanpa push.
