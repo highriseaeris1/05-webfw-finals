@@ -11,6 +11,8 @@
         </a>
 
         <nav class="flex flex-wrap items-center gap-4 text-[13px]" aria-label="Navigasi publik">
+            @include('partials.theme-toggle')
+
             <a href="{{ route('pengajuan.cek-status') }}" class="font-medium text-[#1F3A5F] no-underline hover:underline">
                 Cek status
             </a>

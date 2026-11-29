@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('title', 'Panel | Lost and Found Fasilkom')</title>
 
+        @include('partials.theme-script')
+
         @fonts
 
         @vite(['resources/css/app.css'])

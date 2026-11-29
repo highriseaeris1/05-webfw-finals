@@ -69,6 +69,8 @@
             <span class="truncate">{{ $user->name }}</span>
         </div>
 
+        @include('partials.theme-toggle', ['tone' => 'sidebar'])
+
         <a href="{{ route('password.edit') }}" class="text-xs text-[#C9D4E5] underline underline-offset-2 transition hover:text-white">
             Ubah kata sandi
         </a>
