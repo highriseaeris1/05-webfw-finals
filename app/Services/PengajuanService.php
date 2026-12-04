@@ -76,6 +76,7 @@ class PengajuanService
                     'status' => StatusPermintaan::Diajukan,
                     'alasan_admin' => null,
                     'tanggal_pengajuan' => now(),
+                    'consent_at' => now(),
                     'diproses_oleh' => null,
                     'tanggal_diproses' => null,
                 ]);

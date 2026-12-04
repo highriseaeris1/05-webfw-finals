@@ -50,7 +50,7 @@ class LaporanPermintaanService
     public function daftar(Carbon $tanggalAwal, Carbon $tanggalAkhir, int $perHalaman = 15): LengthAwarePaginator
     {
         return $this->query($tanggalAwal, $tanggalAkhir)
-            ->with('pemroses')
+            ->with(['pemroses', 'detailPermintaan.barang'])
             ->orderByDesc('tanggal_pengajuan')
             ->orderByDesc('id')
             ->paginate($perHalaman)
@@ -65,7 +65,7 @@ class LaporanPermintaanService
     public function semua(Carbon $tanggalAwal, Carbon $tanggalAkhir): Collection
     {
         return $this->query($tanggalAwal, $tanggalAkhir)
-            ->with('pemroses')
+            ->with(['pemroses', 'detailPermintaan.barang'])
             ->orderByDesc('tanggal_pengajuan')
             ->orderByDesc('id')
             ->get();

@@ -14,11 +14,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder berisi akun dan data demo; jangan pernah dijalankan di produksi.
+        if (app()->environment('production')) {
+            $this->command?->warn('Seeder demo dilewati di lingkungan production.');
+
+            return;
+        }
+
         $this->call([
             UserSeeder::class,
             KategoriSeeder::class,
             BarangSeeder::class,
             PermintaanSeeder::class,
+            DemoBerkasSeeder::class,
         ]);
     }
 }

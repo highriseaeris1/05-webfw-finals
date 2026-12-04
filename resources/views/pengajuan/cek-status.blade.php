@@ -1,19 +1,20 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cek Status Permintaan - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Cek Status Permintaan - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 32px;
+            padding: 0;
             background: #f4f6fa;
             color: #1b2430;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         }
-        .wrap { max-width: 760px; margin: 0 auto; }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
         .back {
             display: inline-block;
             margin-bottom: 16px;
@@ -24,21 +25,21 @@
         }
         .back:hover { text-decoration: underline; }
         h1 { margin: 0 0 6px; font-size: 24px; }
-        .muted { color: #5b6778; font-size: 14px; line-height: 1.6; }
+        .muted { color: #6b7685; font-size: 14px; line-height: 1.6; }
         .card {
             margin-top: 20px;
             padding: 20px;
             background: #ffffff;
             border: 1px solid #dde3ec;
-            border-radius: 12px;
+            border-radius: 14px;
         }
         .search-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-        .search-row label { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6778; }
+        .search-row label { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: #6b7685; }
         .search-row input {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
             font: inherit;
             color: #1b2430;
             background: #ffffff;
@@ -47,13 +48,14 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 16px;
+            padding: 12px 16px;
             border: 1px solid #1f3a5f;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #1f3a5f;
             color: #ffffff;
             font: inherit;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
             text-decoration: none;
         }
@@ -68,16 +70,16 @@
             display: inline-flex;
             align-items: center;
             border-radius: 6px;
-            padding: 3px 9px;
-            font-size: 12px;
-            font-weight: 600;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 500;
         }
         .badge-warning { background: #fff1d6; color: #8a5a00; }
         .badge-info { background: #e5eefb; color: #1f4fa3; }
         .badge-neutral { background: #f4f6fa; color: #6b7685; }
         .badge-danger { background: #fde7e7; color: #b3261e; }
         dl { margin: 16px 0 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-        dt { color: #5b6778; font-size: 12px; }
+        dt { color: #6b7685; font-size: 12px; }
         dd { margin: 3px 0 0; font-size: 14px; }
         .items { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
         .items li { padding: 10px 12px; border-radius: 8px; background: #f4f6fa; font-size: 14px; }
@@ -85,10 +87,13 @@
         .note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #eef2f7; color: #334155; font-size: 13px; line-height: 1.6; }
         .home { display: inline-block; margin-top: 18px; color: #1f3a5f; font-size: 13px; font-weight: 600; text-decoration: none; }
         .home:hover { text-decoration: underline; }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+</style>
+@endpush
+
+@section('content')
+@include('partials.public-header')
+
+<div class="wrap">
         <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
 
         <h1>Cek Status Permintaan</h1>
@@ -172,9 +177,10 @@
                         @endforelse
                     </ul>
 
-                    @if ($permintaan->alasan_admin)
-                        <div class="reason">
-                            <strong>Alasan Admin:</strong> {{ $permintaan->alasan_admin }}
+                    @if ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak)
+                        <div class="note">
+                            Alasan penolakan tidak ditampilkan di halaman publik.
+                            Silakan hubungi Tata Usaha dengan membawa kode resi.
                         </div>
                     @endif
 
@@ -189,7 +195,4 @@
 
         <a class="home" href="{{ url('/') }}">Kembali ke beranda</a>
     </div>
-
-    @include('partials.footer')
-</body>
-</html>
+@endsection

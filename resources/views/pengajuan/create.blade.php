@@ -1,19 +1,20 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ajukan Pengambilan - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Ajukan Pengambilan - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 32px;
+            padding: 0;
             background: #f4f6fa;
             color: #1b2430;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         }
-        .wrap { max-width: 920px; margin: 0 auto; }
+        .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
         .back {
             display: inline-block;
             margin-bottom: 16px;
@@ -24,17 +25,17 @@
         }
         .back:hover { text-decoration: underline; }
         h1 { margin: 0 0 6px; font-size: 24px; }
-        .subtitle { margin: 0 0 24px; color: #5b6778; }
+        .subtitle { margin: 0 0 24px; color: #6b7685; }
         .layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 320px; }
         @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
         .card {
             padding: 20px;
             background: #ffffff;
             border: 1px solid #dde3ec;
-            border-radius: 12px;
+            border-radius: 14px;
         }
         .card h2 { margin: 0 0 8px; font-size: 17px; }
-        .muted { color: #5b6778; font-size: 13px; }
+        .muted { color: #6b7685; font-size: 13px; }
         .alert {
             margin-bottom: 16px;
             padding: 10px 14px;
@@ -44,13 +45,13 @@
         .alert.error { background: #fde7e7; border: 1px solid #f3c1c1; color: #b3261e; }
         .alert.warning { background: #fff1d6; border: 1px solid #f0d49b; color: #8a5a00; }
         .field { margin-bottom: 16px; }
-        .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #5b6778; }
+        .field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #6b7685; }
         .field input,
         .field textarea {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
             font: inherit;
             color: #1b2430;
             background: #ffffff;
@@ -63,23 +64,24 @@
             box-shadow: 0 0 0 3px #dde3ec;
         }
         .error-text { margin: 6px 0 0; color: #b3261e; font-size: 12px; }
-        .help { margin: 6px 0 0; color: #5b6778; font-size: 12px; }
+        .help { margin: 6px 0 0; color: #6b7685; font-size: 12px; }
         .button {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 16px;
+            padding: 12px 16px;
             border: 1px solid #1f3a5f;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #1f3a5f;
             color: #ffffff;
             font: inherit;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
         }
         .button:hover { background: #2c4a73; }
         .summary dl { margin: 0; display: grid; gap: 10px; }
-        .summary dt { color: #5b6778; font-size: 12px; }
+        .summary dt { color: #6b7685; font-size: 12px; }
         .summary dd { margin: 2px 0 0; font-size: 14px; }
         .note {
             margin-top: 16px;
@@ -90,10 +92,32 @@
             font-size: 13px;
             line-height: 1.5;
         }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 4px 0 16px;
+            padding: 12px;
+            border: 1px solid #dde3ec;
+            border-radius: 10px;
+            background: #f4f6fa;
+            color: #5b6778;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .consent input {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            accent-color: #1f3a5f;
+        }
+</style>
+@endpush
+
+@section('content')
+@include('partials.public-header')
+
+<div class="wrap">
         <div style="display: flex; flex-wrap: wrap; gap: 16px;">
             <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
             <a class="back" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
@@ -197,6 +221,25 @@
                             @enderror
                         </div>
 
+                        <div class="consent">
+                            <input
+                                id="persetujuan"
+                                name="persetujuan"
+                                type="checkbox"
+                                value="1"
+                                required
+                                @checked(old('persetujuan'))
+                            >
+                            <label for="persetujuan">
+                                Saya menyetujui KTP/KTM, selfie, dan NIK saya diproses hanya untuk
+                                verifikasi klaim pengambilan barang. Berkas disimpan di penyimpanan
+                                privat dan hanya dapat diakses Admin.
+                            </label>
+                        </div>
+                        @error('persetujuan')
+                            <p class="error-text">{{ $message }}</p>
+                        @enderror
+
                         <button class="button" type="submit">Ajukan pengambilan</button>
                     </form>
                 @endif
@@ -229,7 +272,4 @@
             </aside>
         </div>
     </div>
-
-    @include('partials.footer')
-</body>
-</html>
+@endsection

@@ -51,6 +51,10 @@ class BerkasPermintaanController extends Controller
     {
         abort_unless($this->berkasAda($path), 404, "Berkas {$label} tidak ditemukan.");
 
-        return Storage::disk(self::DISK)->response($path);
+        // Berkas identitas tidak boleh tersimpan di cache browser atau proxy.
+        return Storage::disk(self::DISK)->response($path, basename($path), [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+        ]);
     }
 }

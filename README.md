@@ -1,58 +1,190 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lost and Found Fasilkom UNSIKA
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapat
+mencari barang temuan dan mengajukan pengambilan tanpa akun; Admin mengelola data dan
+memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat laporan.
 
-## About Laravel
+> Status: **Final Release**, 29 November 2026. Dokumentasi lengkap ada di
+> [`docs/README.md`](docs/README.md). Rencana integrasi: PR 1
+> `devs/hideokojima → dev`, lalu PR 2 `dev → main`. Lihat
+> [`docs/12-release-notes.md`](docs/12-release-notes.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Publik (tanpa akun)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Katalog barang tersedia, pencarian, filter kategori, pagination.
+- Detail barang dan status “sudah terambil”.
+- Pengajuan pengambilan dengan nama, email, NPM/NIK, foto KTP/KTM, selfie, dan
+  persetujuan pemrosesan data.
+- Kode resi `LF-YYYYMMDD-NNNN` dan cek status dengan nama pemohon tersamar.
+- Tema terang/gelap otomatis + toggle manual.
 
-## Learning Laravel
+### Admin / Tata Usaha
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Login email/username, logout, ubah kata sandi, proteksi sesi.
+- Dashboard ringkasan nyata.
+- CRUD kategori dan barang, upload foto.
+- Kelola permintaan: cari/filter/pagination, viewer identitas privat, setujui/tolak,
+  tandai diambil.
+- Pemantauan umur barang, usulan pemusnahan, riwayat pengambilan.
+- Kelola pengguna dan proteksi minimal satu Admin aktif.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Pengawas
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Dashboard pemantauan dan kandidat pemusnahan.
+- Persetujuan/penolakan usulan pemusnahan.
+- Riwayat pengambilan.
+- Laporan rekap periode + PDF + Excel (nama barang, sanitasi formula).
 
-## Agentic Development
+## Stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP **8.4.1+**, Laravel 13
+- MySQL 8.4 (produksi/Docker) atau SQLite (lokal/test)
+- Blade, Tailwind CSS 4, Vite 8
+- DomPDF dan Maatwebsite Excel
+- PHPUnit 12
+- Docker (PHP 8.4 + Apache) dan MySQL 8.4
+- GitHub Actions + Dependabot
+
+## Quick start — SQLite
 
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env
+php artisan key:generate
 
-php artisan boost:install
+# Linux: helper database
+./scripts/local/sqlite.sh use
+./scripts/local/sqlite.sh seed
+
+# Alternatif manual
+# touch database/database.sqlite
+# php artisan migrate --seed
+
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://127.0.0.1:8000`.
 
-## Contributing
+## Quick start — MySQL
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Selesaikan dulu `composer install`, `cp .env.example .env`, `php artisan key:generate`,
+`php artisan storage:link`, `npm install`, dan `npm run build` seperti pada SQLite.
+Setelah itu:
 
-## Code of Conduct
+```bash
+./scripts/local/mysql.sh use
+./scripts/local/mysql.sh seed
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Helper menerima parameter: `mysql.sh use [database] [username] [password] [host] [port]`.
+`.env` lama dibackup ke `storage/app/private/env-backups/`.
 
-## Security Vulnerabilities
+## Docker
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.docker.example .env.docker
 
-## License
+# Isi APP_KEY
+php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Wajib isi DB_PASSWORD dan DB_ROOT_PASSWORD di .env.docker
+# Default RUN_SEEDER=false; set true hanya untuk demo lokal
+docker compose --env-file .env.docker build
+docker compose --env-file .env.docker up -d
+```
+
+Buka `http://localhost:8000`. Untuk profil produksi:
+`cp .env.docker.production.example .env.docker` (bukan hanya `--env-file`), isi
+rahasia, gunakan reverse proxy TLS, dan jangan memakai `RUN_SEEDER=true`.
+
+Reset total **menghapus volume database dan storage/KTP**:
+`docker compose --env-file .env.docker down -v`.
+
+## Akun demo
+
+| Email | Username | Peran | Status | Password |
+| :--- | :--- | :--- | :--- | :--- |
+| `admin@contoh.id` | `admin.tu` | Admin | Aktif | `password` |
+| `pengawas@contoh.id` | `pengawas` | Pengawas | Aktif | `password` |
+| `admin2@contoh.id` | `admin2` | Admin | Nonaktif | `password` |
+
+Seeder demo dilewati (warning, exit 0) saat `APP_ENV=production`. Ganti/hapus akun demo sebelum produksi.
+
+## Helper database Linux
+
+```bash
+./scripts/local/sqlite.sh use|seed|clear
+./scripts/local/mysql.sh use|seed|clear
+```
+
+- `use` — set `.env`, backup, buat database, migrasi.
+- `seed` — migrasi + data demo idempotent.
+- `clear` — reset database lokal + hapus `contoh-*.jpg`; butuh konfirmasi atau
+  `--force`. **Destruktif; jangan dijalankan di produksi.**
+
+## Test dan kualitas
+
+```bash
+php artisan test
+vendor/bin/pint --test
+composer audit
+npm audit
+npm run build
+```
+
+Hasil verifikasi terakhir: **232 passed (1109 assertions)**; Pint, build, dan audit
+dependensi bersih. Lihat [`docs/07-testing-qa.md`](docs/07-testing-qa.md).
+
+## Dokumentasi
+
+- [Indeks dokumentasi](docs/README.md)
+- [Overview](docs/01-overview.md)
+- [Fitur & UC](docs/02-features.md)
+- [Alur bisnis](docs/03-business-flows.md)
+- [Arsitektur](docs/04-architecture.md)
+- [Database](docs/05-database.md)
+- [Keamanan & privasi](docs/06-security-privacy.md)
+- [Testing & QA](docs/07-testing-qa.md)
+- [Deployment](docs/08-deployment.md)
+- [Operasional](docs/09-operations.md)
+- [Pemetaan tim](docs/10-team-and-task-mapping.md)
+- [Gap & residual risk](docs/11-known-gaps.md)
+- [Release notes](docs/12-release-notes.md)
+- [Rekomendasi pesan commit dan PR](reqs.txt)
+
+Dokumen historis (Workflow, Pemetaan lama, referensi PDF/XLSX, mockup, prompt log lama)
+ada di [`docs/archive/`](docs/archive/README.md).
+
+## Keamanan dan privasi
+
+- KTP/KTM dan selfie disimpan privat, hanya Admin dapat membuka.
+- Halaman sensitif `no-store` + `noindex`; CSP nonce; security headers; rate limit.
+- Cek resi publik menyamarkan nama pemohon; persetujuan pemrosesan data disimpan.
+- Audit trail akses berkas/ekspor/aksi sensitif tersedia.
+- **Belum** ada enkripsi at-rest KTP, retensi otomatis, MFA, captcha, atau pentest
+  independen. Baca [docs/06-security-privacy.md](docs/06-security-privacy.md).
+
+## Tim
+
+| Anggota | Branch | Peran | Fitur |
+| :--- | :--- | :--- | :--- |
+| Atika | `devs/atika` | Kontributor | W5, W7 |
+| Ratu | `devs/ratu` | Kontributor | W1, W2, W3 |
+| Ibnu | `devs/ibnu` | Kontributor | W9, W10 |
+| Dean | `devs/dean` | Kontributor | W6, W11 |
+| Hideo Kojima | `devs/hideokojima` | Maintainer | W4, W8, W12, rilis |
+
+## Catatan status
+
+- W1–W11 memenuhi syarat minimum dengan catatan **W2/W11 memakai 2 peran berakun**
+  (Admin + Pengawas; 3 akun = 2 Admin + 1 Pengawas). Dasar: arahan dosen yang tercatat
+  di prompt log, sementara checklist resmi masih menulis 3 peran.
+- W12 selesai melalui README dan dokumentasi final ini.
+- Integrasi rilis direncanakan lewat PR 1 (`devs/hideokojima → dev`) dan PR 2
+  (`dev → main`); lihat release notes dan `reqs.txt`.

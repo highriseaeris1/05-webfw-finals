@@ -20,4 +20,9 @@ class PemusnahanTidakSahException extends RuntimeException
     {
         return new self('Barang ini sudah memiliki usulan pemusnahan yang menunggu persetujuan.');
     }
+
+    public static function barangBelumCukupTua(): self
+    {
+        return new self('Barang belum memenuhi batas umur 3 tahun untuk diusulkan pemusnahan.');
+    }
 }

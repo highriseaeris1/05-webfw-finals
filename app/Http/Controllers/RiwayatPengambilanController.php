@@ -14,7 +14,8 @@ class RiwayatPengambilanController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $searchInput = $request->query('q');
+        $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
 
         $riwayat = RiwayatPengambilan::query()
             ->with(['permintaan', 'barang', 'admin'])

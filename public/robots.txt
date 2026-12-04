@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /admin/
+Disallow: /pengawas/
+Disallow: /dashboard
+Disallow: /kata-sandi
+Disallow: /login
+Disallow: /cek-status
+Disallow: /pengajuan/berhasil
+Allow: /

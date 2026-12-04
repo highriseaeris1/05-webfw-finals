@@ -11,11 +11,20 @@ use App\Models\Permintaan;
 use App\Models\RiwayatPengambilan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DataContohSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+        Storage::fake('local');
+    }
 
     public function test_seeder_menghasilkan_akun_kategori_barang_dan_transaksi_lengkap(): void
     {
@@ -36,6 +45,9 @@ class DataContohSeederTest extends TestCase
         $this->assertSame(30, Permintaan::query()->count());
         $this->assertSame(30, DetailPermintaan::query()->count());
         $this->assertSame(12, RiwayatPengambilan::query()->count());
+        $this->assertTrue(Permintaan::query()->get()->every(fn ($item): bool => $item->consent_at !== null));
+        $this->assertCount(30, Storage::disk('local')->files('pengajuan/identitas'));
+        $this->assertCount(30, Storage::disk('local')->files('pengajuan/selfie'));
     }
 
     public function test_sebaran_status_sesuai_kebutuhan_demo(): void
@@ -117,5 +129,52 @@ class DataContohSeederTest extends TestCase
         $this->assertSame(40, Barang::query()->count());
         $this->assertSame(30, DetailPermintaan::query()->count());
         $this->assertSame(12, RiwayatPengambilan::query()->count());
+        $this->assertCount(30, Storage::disk('local')->files('pengajuan/identitas'));
+        $this->assertCount(30, Storage::disk('local')->files('pengajuan/selfie'));
+    }
+
+    public function test_berkas_identitas_hasil_seeder_dapat_dibuka_admin(): void
+    {
+        $this->seed();
+
+        $admin = User::query()->where('email', 'admin@contoh.id')->firstOrFail();
+        $permintaan = Permintaan::query()->orderBy('id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.permintaan.berkas.show', $permintaan))
+            ->assertOk()
+            ->assertSee($permintaan->kode_resi);
+
+        $this->actingAs($admin)
+            ->get(route('admin.permintaan.berkas.identitas', $permintaan))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/jpeg');
+
+        $this->actingAs($admin)
+            ->get(route('admin.permintaan.berkas.selfie', $permintaan))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/jpeg');
+    }
+
+    public function test_data_demo_dapat_dibuka_di_dashboard_admin_dan_riwayat(): void
+    {
+        $this->seed();
+
+        $admin = User::query()->where('email', 'admin@contoh.id')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.umur-barang.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.riwayat.index'))->assertOk();
+    }
+
+    public function test_data_demo_dapat_dibuka_di_dashboard_pengawas_pemusnahan_dan_riwayat(): void
+    {
+        $this->seed();
+
+        $pengawas = User::query()->where('email', 'pengawas@contoh.id')->firstOrFail();
+
+        $this->actingAs($pengawas)->get(route('pengawas.dashboard'))->assertOk();
+        $this->actingAs($pengawas)->get(route('pengawas.pemusnahan.index'))->assertOk();
+        $this->actingAs($pengawas)->get(route('pengawas.riwayat.index'))->assertOk();
     }
 }

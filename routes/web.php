@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\BerkasPermintaanController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PermintaanController;
-use App\Http\Controllers\Admin\PermintaanIdentitasController;
 use App\Http\Controllers\Admin\PermintaanStatusController;
 use App\Http\Controllers\Admin\UmurBarangController;
 use App\Http\Controllers\Admin\UserController;
@@ -19,7 +18,9 @@ use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::get('/', [BerandaController::class, 'index'])
+    ->middleware('throttle:120,1,beranda')
+    ->name('beranda');
 
 /*
 |--------------------------------------------------------------------------
@@ -29,45 +30,50 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 | throttle agar tidak ada pengajuan berulang yang membanjiri server.
 */
 Route::get('/barang/{barang}/ajukan', [PengajuanController::class, 'create'])
+    ->middleware('throttle:30,1,form')
     ->name('pengajuan.create');
 
 Route::post('/barang/{barang}/ajukan', [PengajuanController::class, 'store'])
-    ->middleware('throttle:5,1')
+    ->middleware(['throttle:5,1,ajukan', 'throttle:20,1440,ajukan-hari'])
     ->name('pengajuan.store');
 
 Route::get('/pengajuan/berhasil', [PengajuanController::class, 'berhasil'])
+    ->middleware('throttle:30,1,berhasil')
     ->name('pengajuan.berhasil');
 
 Route::get('/cek-status', [CekStatusController::class, 'index'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:10,1,cek-resi')
     ->name('pengajuan.cek-status');
 
-Route::get('/barang/{barang}', [BerandaController::class, 'show'])->name('beranda.show');
+Route::get('/barang/{barang}', [BerandaController::class, 'show'])
+    ->middleware('throttle:120,1,detail')
+    ->name('beranda.show');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+    Route::get('/login', [LoginController::class, 'create'])
+        ->middleware('throttle:30,1,login-get')
+        ->name('login');
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1,login-post')
+        ->name('login.store');
 });
 
-// TODO (Maintainer / Ratu): Tambahkan middleware EnsureUserIsActive pada grup auth untuk memutus sesi akun yang dinonaktifkan saat masih login.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
-    Route::put('/kata-sandi', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('/kata-sandi', [PasswordController::class, 'update'])
+        ->middleware('throttle:6,1,kata-sandi')
+        ->name('password.update');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
 
 // Area khusus Admin; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'active', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::get('/permintaan', [PermintaanController::class, 'index'])->name('permintaan.index');
-        Route::get('/permintaan/{permintaan}/identitas', [PermintaanIdentitasController::class, 'show'])->name('permintaan.identitas');
-        Route::get('/permintaan/{permintaan}/identitas/{jenis}', [PermintaanIdentitasController::class, 'berkas'])
-            ->whereIn('jenis', ['identitas', 'selfie'])
-            ->name('permintaan.identitas.berkas');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
@@ -96,9 +102,15 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/permintaan/{permintaan}/diambil', [PermintaanStatusController::class, 'tandaiDiambil'])->name('permintaan.diambil');
 
         // Verifikasi identitas pemohon (UC-15); berkas disajikan dari disk privat.
-        Route::get('/permintaan/{permintaan}/berkas', [BerkasPermintaanController::class, 'show'])->name('permintaan.berkas.show');
-        Route::get('/permintaan/{permintaan}/berkas/identitas', [BerkasPermintaanController::class, 'identitas'])->name('permintaan.berkas.identitas');
-        Route::get('/permintaan/{permintaan}/berkas/selfie', [BerkasPermintaanController::class, 'selfie'])->name('permintaan.berkas.selfie');
+        Route::get('/permintaan/{permintaan}/berkas', [BerkasPermintaanController::class, 'show'])
+            ->middleware('throttle:60,1,berkas')
+            ->name('permintaan.berkas.show');
+        Route::get('/permintaan/{permintaan}/berkas/identitas', [BerkasPermintaanController::class, 'identitas'])
+            ->middleware('throttle:60,1,berkas')
+            ->name('permintaan.berkas.identitas');
+        Route::get('/permintaan/{permintaan}/berkas/selfie', [BerkasPermintaanController::class, 'selfie'])
+            ->middleware('throttle:60,1,berkas')
+            ->name('permintaan.berkas.selfie');
 
         // Pemantauan umur barang dan usulan pemusnahan (UC-17/UC-19).
         Route::get('/umur-barang', [UmurBarangController::class, 'index'])->name('umur-barang.index');
@@ -109,7 +121,7 @@ Route::middleware(['auth', 'role:admin'])
     });
 
 // Area khusus Pengawas; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'role:pengawas'])
+Route::middleware(['auth', 'active', 'role:pengawas'])
     ->prefix('pengawas')
     ->name('pengawas.')
     ->group(function () {
@@ -124,6 +136,10 @@ Route::middleware(['auth', 'role:pengawas'])
         Route::get('/riwayat', [RiwayatPengambilanController::class, 'index'])->name('riwayat.index');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-        Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
-        Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
+        Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])
+            ->middleware('throttle:10,1,laporan')
+            ->name('laporan.pdf');
+        Route::get('/laporan/excel', [LaporanController::class, 'excel'])
+            ->middleware('throttle:10,1,laporan')
+            ->name('laporan.excel');
     });

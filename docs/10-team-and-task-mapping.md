@@ -1,0 +1,122 @@
+# 10 — Pemetaan Tim dan Tugas
+
+## Lima anggota resmi
+
+| Anggota | Nama | Branch | OS | Peran | W wajib |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Anggota 1 | **Atika** | `devs/atika` | Windows | Kontributor | W5, W7 |
+| Anggota 2 | **Ratu** | `devs/ratu` | Windows | Kontributor | W1, W2, W3 |
+| Anggota 3 | **Ibnu** | `devs/ibnu` | Windows | Kontributor | W9, W10 |
+| Anggota 4 | **Dean** | `devs/dean` | Windows | Kontributor | W6, W11 |
+| Anggota 5 | **Hideo Kojima** | `devs/hideokojima` | Linux | **Repository Maintainer** | W4, W8 |
+
+W12 (repositori, README, dokumentasi) adalah tanggung jawab bersama; pada rilis ini
+diselesaikan oleh Hideo dengan dokumentasi aktif dan README.
+
+## Kontribusi per anggota
+
+Nama berkas prompt log di bawah berada di `docs/archive/prompt-logs/` kecuali
+disebutkan lain; prompt log sesi rilis baru berada di `docs/prompt-logs/`.
+
+### Atika — W5/W7
+
+- Tabel `permintaan` + `detail_permintaan`, relasi barang, factory, generator kode.
+- Form pengajuan publik, upload KTP/selfie awal (`BerkasPengajuanService`), cek resi.
+- Daftar permintaan Admin: pencarian kode/nama/nama barang, filter status/tanggal,
+  pagination, proteksi route Admin.
+- Beranda publik, detail barang, UI pengelolaan permintaan, viewer identitas integrasi.
+- Prompt log: `docs/archive/prompt-logs/20261125_142935_atika_room-b451619d.md`.
+- Commit/PR utama: `e1f75e5`, `5682670`, `63fd943`, `16232a2`, `97a92d8`, PR #1/#13/#20.
+
+### Ratu — W1/W2/W3
+
+- Login email/username, logout, ubah password, session regeneration.
+- Middleware `role` + `active`, halaman 403, dashboard/menu per peran.
+- CRUD pengguna: daftar, tambah, edit, aktif/nonaktif, minimal satu Admin aktif.
+- Prompt log: `20261126_144739_ratu_room-3f8a2c71.md`,
+  `20261126_160253_ratu_room-966a43be.md`.
+- Commit/PR: `4cfc44b`, `42c2e66`, `be0df1b`, `fd5997e`, `4e8482d`, `b6858a4`,
+  `67c7ddc`, `e12327a`, integrasi `960031e`, PR #3.
+
+### Ibnu — W9/W10
+
+- Laporan Pengawas per periode, PDF (DomPDF), Excel (Maatwebsite), test.
+- Upload foto barang pada CRUD Admin, viewer KTP/selfie Admin (UC-15),
+  validasi dan penyimpanan privat.
+- Koreksi atribusi W2/W7 dan dokumentasi keputusan dua peran.
+- Prompt log: `20261127_142756_ibnu_097926d8.md`.
+- Commit/PR: `9f32662`, `0eb2fe0`, `735d48a`, `18a2a12`, `c9e07e1`, `13f09d7`,
+  `ab081cc`, `468bc54`, PR #4/#10/#12/#19.
+
+### Dean — W6/W11
+
+- Enum status, state machine, `StatusPermintaanService` dengan transaksi + lock.
+- Sinkronisasi status barang, riwayat pengambilan, pemusnahan, umur barang.
+- Seeder 3 akun, 5 kategori, 40 barang, 30 permintaan, detail, riwayat.
+- Prompt log: `20261125_140339_dean_room-38f08569.md`.
+- Commit/PR: `cbc8765`, `d59f86f`, `217ded8`, `51d07f7`, PR #5/#11/#17.
+
+### Hideo Kojima — W4/W8 + maintainer + rilis
+
+- CRUD kategori/barang, dashboard angka nyata per peran.
+- Merge PR, audit pemetaan, W5 404/race, hardening sesi/login, layout, W9 nama barang,
+  `DemoBerkasSeeder`, dark mode, security hardening, CSP, Docker, CI, dokumentasi rilis.
+- Prompt log: `20261127_163321_hideokojima_room-c0399aed.md`,
+  `20261127_165549_hideokojima_room-6343dad7.md`,
+  `20261129_201958_hideokojima_room-9c4e2a.md` (arsip), serta prompt log rilis baru.
+- Commit/PR: `cb2519e`, `4b3480b`, `088ee68`, PR #7/#14/#21, dan commit rilis terkini.
+
+## Pemetaan W ke UC
+
+| W | Fitur | UC terkait | Status |
+| :--- | :--- | :--- | :--- |
+| W1 | Login/logout | UC-07, UC-08, UC-09 | Selesai |
+| W2 | Peran | UC-07, UC-10, proteksi route | Selesai (2 peran berakun) |
+| W3 | Kelola pengguna | UC-11 | Selesai |
+| W4 | Data master | UC-12, UC-13 | Selesai |
+| W5 | Transaksi berelasi | UC-04, UC-05, UC-06 | Selesai |
+| W6 | Status alur | UC-14, UC-16, UC-18, UC-19 | Selesai |
+| W7 | Cari/filter/paginasi | UC-02, UC-14 | Selesai |
+| W8 | Dashboard | UC-10 | Selesai |
+| W9 | Laporan | UC-20 | Selesai |
+| W10 | Unggah berkas | UC-05, UC-15 | Selesai |
+| W11 | Data contoh | Demo semua peran | Selesai dengan catatan (3 akun; 2 peran berakun) |
+| W12 | Repositori/README | — | Selesai (Final Release) |
+
+## Riwayat integrasi
+
+| Tanggal | Peristiwa |
+| :--- | :--- |
+| 25 Nov 2026 | Fondasi repo, referensi, AGENTS/Workflow, mockup, log awal |
+| 26–27 Nov 2026 | W1–W3, W5/W7, W9, W6/W11 awal, W4/W8 |
+| 27 Nov 2026 | PR #1, #3, #4, #5, #6, #7, #10 |
+| 28 Nov 2026 | PR #11 dan koreksi atribusi W2 |
+| 29 Nov 2026 | PR #12, #13, #14, #17, #19, #20, #21 |
+| 29 Nov 2026 | Iterasi W9 nama barang, demo berkas, UI, dark mode, hardening, audit, branding, helper DB, patch Symfony, CSP, upload, Docker/CI, dokumentasi rilis |
+
+Nomor PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit di riwayat; jangan
+mengklaim seluruh nomor PR berurutan lengkap.
+
+## Rencana integrasi Final Release
+
+1. Commit seluruh perubahan rilis di `devs/hideokojima` (lihat `reqs.txt`).
+2. **PR 1:** `devs/hideokojima → dev` — integrasi rilis dan review.
+3. **PR 2:** `dev → main` — promosi final setelah PR 1 hijau.
+4. Tag rilis/dokumentasi demo dilakukan setelah PR 2.
+
+Posisi branch sebelum promosi: `main` di `95ace6f`, `origin/dev` di `7a6c561`, dan
+`devs/hideokojima` 19 commit di depan origin. Agent tidak melakukan commit/push; merge
+dan push hanya dilakukan maintainer.
+
+## Keputusan peran
+
+Checklist resmi masih menulis 3 peran (Admin, Petugas, Pengguna), sedangkan implementasi
+final memakai **2 peran berakun** (Admin, Pengawas) + Pengunjung tanpa akun. Dasar:
+arahan dosen yang tercatat di prompt log Ibnu Turn 8, bukan dokumen primer. Saat
+presentasi, lampirkan bukti arahan tersebut atau jelaskan sebagai penyesuaian desain final.
+
+## Arsip
+
+Pemetaan historis lengkap ada di
+[`docs/archive/Pemetaan-Anggota.md`](./archive/Pemetaan-Anggota.md). Prompt log historis
+ada di [`docs/archive/prompt-logs/`](./archive/prompt-logs/).

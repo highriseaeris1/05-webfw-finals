@@ -11,6 +11,14 @@ class BerandaTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Layout publik memakai @vite; matikan Vite agar test tidak membutuhkan hasil build.
+        $this->withoutVite();
+    }
+
     public function test_beranda_menampilkan_barang_tersedia_dan_sudah_terambil(): void
     {
         Barang::factory()->create(['nama_barang' => 'Proyektor Epson']);

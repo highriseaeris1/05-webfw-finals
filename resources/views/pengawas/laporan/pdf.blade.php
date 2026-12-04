@@ -148,6 +148,7 @@
                 <th style="width: 88px;">Kode resi</th>
                 <th style="width: 68px;">No. permintaan</th>
                 <th style="width: 100px;">Pemohon</th>
+                <th style="width: 100px;">Barang</th>
                 <th style="width: 78px;">NPM/NIK</th>
                 <th style="width: 86px;">Tanggal pengajuan</th>
                 <th style="width: 58px;">Status</th>
@@ -163,6 +164,7 @@
                     <td>{{ $item->kode_resi }}</td>
                     <td>{{ $item->nomor_permintaan }}</td>
                     <td>{{ $item->nama_pemohon }}</td>
+                    <td>{{ $item->daftarNamaBarang() }}</td>
                     <td>{{ $item->npm_nik }}</td>
                     <td>{{ $item->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</td>
                     <td>{{ $item->status->label() }}</td>
@@ -172,7 +174,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td class="empty" colspan="10">Tidak ada permintaan pada periode ini.</td>
+                    <td class="empty" colspan="11">Tidak ada permintaan pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

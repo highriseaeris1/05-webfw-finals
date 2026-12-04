@@ -81,6 +81,30 @@ class UmurBarangTest extends TestCase
         ]);
     }
 
+    public function test_barang_yang_belum_berumur_tiga_tahun_tidak_dapat_diajukan_pemusnahan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $barang = Barang::factory()->tersedia()->berumurTahun(2)->create();
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.umur-barang.ajukan', $barang), ['alasan' => 'Baru dua tahun.']);
+
+        $response->assertSessionHas('error');
+        $this->assertDatabaseCount('usulan_pemusnahan', 0);
+    }
+
+    public function test_barang_tidak_tersedia_tidak_dapat_diajukan_pemusnahan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $barang = Barang::factory()->diajukan()->berumurTahun(4)->create();
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.umur-barang.ajukan', $barang), ['alasan' => 'Sudah tua.']);
+
+        $response->assertSessionHas('error');
+        $this->assertDatabaseCount('usulan_pemusnahan', 0);
+    }
+
     public function test_usulan_ganda_untuk_barang_yang_sama_ditolak(): void
     {
         $admin = User::factory()->admin()->create();

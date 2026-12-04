@@ -82,7 +82,7 @@
                                     <form
                                         method="POST"
                                         action="{{ route('admin.kategori.destroy', $item) }}"
-                                        onsubmit="return confirm('Hapus kategori ini?')"
+                                        data-confirm="Hapus kategori ini?"
                                     >
                                         @csrf
                                         @method('DELETE')

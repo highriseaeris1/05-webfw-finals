@@ -83,10 +83,12 @@ class BerkasPermintaanTest extends TestCase
         $identitas = $this->actingAs($admin)->get(route('admin.permintaan.berkas.identitas', $permintaan));
         $identitas->assertOk();
         $this->assertStringStartsWith('image/', (string) $identitas->headers->get('content-type'));
+        $this->assertStringContainsString('no-store', (string) $identitas->headers->get('cache-control'));
 
         $selfie = $this->actingAs($admin)->get(route('admin.permintaan.berkas.selfie', $permintaan));
         $selfie->assertOk();
         $this->assertStringStartsWith('image/', (string) $selfie->headers->get('content-type'));
+        $this->assertStringContainsString('no-store', (string) $selfie->headers->get('cache-control'));
     }
 
     public function test_berkas_hilang_menampilkan_pesan_dan_404(): void

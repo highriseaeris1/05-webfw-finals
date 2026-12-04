@@ -27,6 +27,7 @@ class Permintaan extends Model
         'status',
         'alasan_admin',
         'tanggal_pengajuan',
+        'consent_at',
         'diproses_oleh',
         'tanggal_diproses',
     ];
@@ -41,6 +42,7 @@ class Permintaan extends Model
         return [
             'status' => StatusPermintaan::class,
             'tanggal_pengajuan' => 'datetime',
+            'consent_at' => 'datetime',
             'tanggal_diproses' => 'datetime',
         ];
     }
@@ -56,6 +58,19 @@ class Permintaan extends Model
     public function detailPermintaan(): HasMany
     {
         return $this->hasMany(DetailPermintaan::class, 'permintaan_id');
+    }
+
+    /**
+     * Rangkum nama barang dari detail permintaan untuk tabel dan ekspor laporan.
+     */
+    public function daftarNamaBarang(): string
+    {
+        $nama = $this->detailPermintaan
+            ->map(fn (DetailPermintaan $detail): ?string => $detail->barang?->nama_barang)
+            ->filter()
+            ->implode(', ');
+
+        return $nama !== '' ? $nama : '-';
     }
 
     public function riwayatPengambilan(): HasMany

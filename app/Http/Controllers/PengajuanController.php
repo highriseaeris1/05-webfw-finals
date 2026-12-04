@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusBarang;
 use App\Http\Requests\StorePengajuanRequest;
 use App\Models\Barang;
 use App\Services\PengajuanService;
@@ -15,6 +16,9 @@ class PengajuanController extends Controller
 
     public function create(Barang $barang): View
     {
+        // Barang yang sudah diajukan/diambil tidak boleh membuka form pengajuan baru.
+        abort_unless($barang->status === StatusBarang::Tersedia, 404);
+
         return view('pengajuan.create', compact('barang'));
     }
 

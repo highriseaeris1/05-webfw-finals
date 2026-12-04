@@ -1,19 +1,20 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pengajuan Berhasil - Lost and Found Fasilkom</title>
-    <style>
-        * { box-sizing: border-box; }
+@extends('layouts.public')
+
+@section('title')
+Pengajuan Berhasil - Lost and Found Fasilkom
+@endsection
+
+@push('styles')
+<style>
+* { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 32px;
+            padding: 0;
             background: #f4f6fa;
             color: #1b2430;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         }
-        .wrap { max-width: 620px; margin: 40px auto; }
+        .wrap { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
         .card {
             padding: 28px;
             background: #ffffff;
@@ -21,7 +22,7 @@
             border-radius: 14px;
         }
         h1 { margin: 0 0 8px; font-size: 24px; }
-        .muted { color: #5b6778; font-size: 14px; line-height: 1.6; }
+        .muted { color: #6b7685; font-size: 14px; line-height: 1.6; }
         .code-box {
             margin: 20px 0;
             padding: 18px;
@@ -54,19 +55,24 @@
             align-items: center;
             justify-content: center;
             margin-top: 20px;
-            padding: 10px 16px;
+            padding: 12px 16px;
             border: 1px solid #1f3a5f;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #1f3a5f;
             color: #ffffff;
             font: inherit;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
             text-decoration: none;
         }
-    </style>
-</head>
-<body>
-    <div class="wrap">
+        .button.secondary { border-color: #dde3ec; background: #ffffff; color: #1f3a5f; }
+</style>
+@endpush
+
+@section('content')
+@include('partials.public-header')
+
+<div class="wrap">
         <div class="card">
             <h1>Pengajuan berhasil dikirim</h1>
             <p class="muted">Pengajuan pengambilan barang sudah dicatat. Admin akan memeriksa data dan identitas yang diunggah.</p>
@@ -94,12 +100,12 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
                 <a class="button" style="margin-top: 0;" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
-                <a class="button" style="margin-top: 0; background: #ffffff; color: #1f3a5f;" href="{{ url('/') }}">Kembali ke beranda</a>
+                <a class="button secondary" style="margin-top: 0;" href="{{ url('/') }}">Kembali ke beranda</a>
             </div>
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             const kode = @json(session('kode_resi'));
 
@@ -122,7 +128,4 @@
             }
         })();
     </script>
-
-    @include('partials.footer')
-</body>
-</html>
+@endsection

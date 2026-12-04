@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Disk privat tidak perlu route /storage; akses hanya lewat controller Admin.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
