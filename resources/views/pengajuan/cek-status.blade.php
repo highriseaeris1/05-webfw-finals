@@ -189,5 +189,7 @@
 
         <a class="home" href="{{ url('/') }}">Kembali ke beranda</a>
     </div>
+
+    @include('partials.footer')
 </body>
 </html>

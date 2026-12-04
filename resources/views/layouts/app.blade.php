@@ -11,5 +11,7 @@
     </head>
     <body class="min-h-screen bg-[#F4F6FA] text-[#1B2430] antialiased">
         @yield('content')
+
+        @include('partials.footer')
     </body>
 </html>
