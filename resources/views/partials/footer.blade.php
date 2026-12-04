@@ -3,7 +3,7 @@
     $identitasKelompok = [
         'nama' => 'Lost & Found',
         'anggota' => [
-            ['nama' => 'ATIKA SARI RAMADHANI', 'npm' => '2410631170013'],
+            ['nama' => 'Atika Sari Ramadhani', 'npm' => '2410631170013'],
             ['nama' => 'Ratu Bilqis Febriyani', 'npm' => '2410631170044'],
             ['nama' => 'Ibnu Rahman Mulmuflihun', 'npm' => '2410631170075'],
             ['nama' => 'Deandra Putra Yuriansyah', 'npm' => '2410631170133'],
