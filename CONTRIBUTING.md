@@ -39,7 +39,7 @@ Buka PR ke `dev` dan minta maintainer meninjau/menggabungkan.
 ## Dokumentasi
 
 - Dokumentasi aktif: [`docs/README.md`](docs/README.md).
-- Prompt log sesi baru: `docs/prompt-logs/`.
+- Semua prompt log (historis dan sesi baru): `docs/prompt-logs/`.
 - Dokumen historis: [`docs/archive/`](docs/archive/README.md).
 - Jangan mengubah arsip kecuali untuk koreksi yang disetujui.
 
