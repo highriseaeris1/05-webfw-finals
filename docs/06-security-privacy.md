@@ -1,7 +1,7 @@
 # 06 — Keamanan dan Privasi
 
 Dokumen ini menjelaskan kontrol yang **benar-benar ada di kode**, batasannya, dan
-residual risk yang tidak boleh diklaim selesai. Audit terakhir: 29 November 2026.
+residual risk yang tidak boleh diklaim selesai. Audit terakhir: 5 Desember 2026.
 
 ## Kontrol yang sudah diterapkan
 
@@ -29,7 +29,8 @@ residual risk yang tidak boleh diklaim selesai. Audit terakhir: 29 November 2026
 - Form Request untuk seluruh input penting; pesan validasi Bahasa Indonesia.
 - KTP/KTM + selfie: `file`, `image`, `mimes:jpg,jpeg,png`, maks 2048 KB,
   dimensi 300–4000 px per sisi.
-- Foto barang: `image`, JPG/PNG/WEBP, maks 2048 KB, dimensi 300–4000 px.
+- Foto barang: **wajib** saat tambah dan wajib saat edit bila barang belum punya foto
+  (atau berkas lama hilang); `image`, JPG/PNG/WEBP, maks 2048 KB, dimensi 300–4000 px.
 - Berkas identitas disimpan di disk privat dengan nama acak; foto barang di disk publik.
 - Transaksi pengajuan membersihkan berkas jika penyimpanan DB gagal.
 - Viewer berkas privat memakai `Cache-Control: no-store`, `Pragma: no-cache`,
@@ -66,6 +67,9 @@ residual risk yang tidak boleh diklaim selesai. Audit terakhir: 29 November 2026
 
 ### Privasi data
 
+- `barang.nama_penemu` dan `barang.lokasi_penemuan` hanya untuk panel admin: tidak
+  dipakai di view/pencarian publik dan disembunyikan dari `toArray()`/JSON lewat
+  `$hidden`. Pencarian publik hanya memakai nama barang, deskripsi, dan kategori.
 - Halaman cek resi publik hanya menampilkan nama pemohon yang **disamarkan**;
   email/NIK tidak ditampilkan.
 - Form pengajuan meminta persetujuan pemrosesan KTP/KTM, selfie, dan NIK;
@@ -109,9 +113,9 @@ menulis audit dilaporkan ke log aplikasi tanpa membatalkan aksi bisnis yang suda
 | KTP/selfie tidak dienkripsi at-rest | Belum | Bergantung permission OS/volume/backup | Enkripsi volume/disk, backup terenkripsi |
 | Retensi PII belum otomatis | Belum | Berkas menumpuk | Kebijakan retensi + command purge terjadwal |
 | IP/user-agent di audit log | Sebagian | Data pribadi tersimpan tanpa retensi | Kebijakan retensi audit + purge |
-| TRUSTED_PROXIES/HOSTS | Manual | Host divalidasi dengan pola anchored/escaped; `X-Forwarded-Host` dari proxy tepercaya dapat menentukan host efektif. `APP_ENV=local` mematikan TrustHosts. | Isi IP/CIDR sempit dan domain nyata; jangan `*`; jangan pakai `APP_ENV=local` di server publik |
-| Docker demo profile | Sebagian | `APP_ENV=local`, HTTP, cookie non-secure, seed demo opsional | Gunakan template Docker production + TLS/reverse proxy |
-| CSP style `unsafe-inline` | Sebagian | Style injection masih mungkin | Migrasi style inline ke file/nonce |
+| TRUSTED_PROXIES/HOSTS | Dikurangi | Template produksi mengisi `TRUSTED_PROXIES` (Docker `172.16.0.0/12`, non-Docker `127.0.0.1`) dan aplikasi menolak boot bila HTTPS produksi tanpa proxy dengan `REMOTE_ADDR` privat. | Sesuaikan CIDR dengan topologi nyata; jangan `*`; jangan pakai `APP_ENV=local` di server publik |
+| Docker demo profile | Sebagian | Profil demo masih `APP_ENV=local`, HTTP, cookie non-secure; profil produksi memakai container non-root, port 8080, cookie secure, dan `RUN_MIGRATIONS=false`. | Gunakan template Docker production + TLS/reverse proxy |
+| CSP style `unsafe-inline` | Sebagian | Style injection masih mungkin; footer identitas juga memakai atribut `style` inline | Migrasi style inline ke file/nonce |
 | Tanpa MFA/lockout per akun | Belum | Brute force terdistribusi | MFA admin, lockout/rate limit per akun |
 | Rate limit berbasis IP | Sebagian | NAT kampus atau proxy dapat mengubah perilaku | Isi `TRUSTED_PROXIES` dengan benar, pertimbangkan limiter per akun |
 | Captcha/honeypot pengajuan | Belum | Spam dapat mengunci stok barang | Captcha/honeypot/kuota harian lebih ketat |
@@ -140,12 +144,16 @@ Kebijakan retensi formal belum ditetapkan. Sebelum produksi, tentukan:
 - [ ] `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`.
 - [ ] `TRUSTED_PROXIES` diisi IP/CIDR nyata, bukan `*`.
 - [ ] `TRUSTED_HOSTS` diisi domain resmi.
-- [ ] Seeder demo dilewati di produksi (`DatabaseSeeder` guard).
-- [ ] Admin pertama dibuat dengan `php artisan admin:create`.
+- [ ] Seeder demo dilewati di produksi (guard ada di setiap seeder demo).
+- [ ] Admin pertama dibuat dengan `php artisan admin:create` (opsi `--password` ditolak
+      di produksi; gunakan prompt).
 - [ ] Password akun demo diganti/dihapus.
 - [ ] Kebijakan retensi `audit_logs` (termasuk IP/UA) ditetapkan.
-- [ ] Permission `storage/` hanya untuk user aplikasi.
-- [ ] Backup volume `app_storage` (berisi KTP) dienkripsi.
+- [ ] Permission `storage/` hanya untuk user aplikasi; container berjalan sebagai
+      `www-data`.
+- [ ] Backup database/volume `app_storage` (berisi KTP) dijalankan otomatis dan
+      dienkripsi.
+- [ ] Halaman error 404/419/429/500/503 memakai layout aplikasi.
 - [ ] `composer audit`, `npm audit`, test, dan build hijau.
 - [ ] Audit akses PII dan retensi disepakati dengan pemilik proses.
 

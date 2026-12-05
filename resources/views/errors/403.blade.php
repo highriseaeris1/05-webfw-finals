@@ -3,7 +3,7 @@
 @section('title', 'Akses Ditolak | Lost and Found Fasilkom')
 
 @section('content')
-    <main class="flex min-h-screen items-center justify-center px-4 py-10">
+    <main class="flex flex-1 items-center justify-center px-4 py-10">
         <div class="w-full max-w-[460px]">
             <div class="mb-6 flex items-center gap-3">
                 <img

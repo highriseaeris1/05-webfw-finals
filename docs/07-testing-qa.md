@@ -20,8 +20,8 @@ Test memakai SQLite in-memory (`phpunit.xml`: `DB_CONNECTION=sqlite`,
 
 ## Hasil terakhir
 
-- `php artisan test`: **232 passed (1109 assertions)**.
-- `vendor/bin/pint --test`: **PASS** (145 file, `bootstrap/cache` dikecualikan).
+- `php artisan test`: **242 passed (1173 assertions)**.
+- `vendor/bin/pint --test`: **PASS** (148 file, `bootstrap/cache` dikecualikan).
 - `npm run build`: sukses.
 - `composer audit`: tidak ada advisory.
 - `npm audit`: 0 vulnerability.
@@ -40,7 +40,7 @@ Test memakai SQLite in-memory (`phpunit.xml`: `DB_CONNECTION=sqlite`,
 | Laporan | `LaporanTest` (PDF, Excel, nama barang, sanitasi formula) |
 | Data contoh | `DataContohSeederTest` (60 file demo, viewer, dashboard, pemusnahan, riwayat) |
 | Keamanan | `SecurityHeadersTest`, `BerkasPermintaanTest`, `AuditLogTest` |
-| UI/tema | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest` |
+| UI/tema | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest`, `FooterIdentitasTest` |
 
 ## QA browser (agent-browser 0.27.0)
 
@@ -60,16 +60,15 @@ Diverifikasi pada server lokal:
 ## QA Docker
 
 - `docker compose --env-file .env.docker build`: sukses (PHP 8.4 + Apache, Node assets).
-- Stack `app` + MySQL 8.4 berjalan; halaman publik dan login HTTP 200.
-- Entrypoint berhasil: package discovery, `storage:link`, config/route/view cache,
-  migrasi, dan seed.
+- Image berjalan sebagai `www-data` dengan port internal 8080; stack `app` + MySQL 8.4
+  berjalan; halaman publik dan login HTTP 200.
+- Entrypoint berhasil: package discovery, `storage:link`, config/route/view cache;
+  migrasi hanya dijalankan bila `RUN_MIGRATIONS=true`.
 - Seed MySQL: 3 user, 40 barang, 30 permintaan, 30 `consent_at`.
 - Viewer identitas 200 dan `audit_logs` terisi setelah akses.
-- Healthcheck compose memakai `/up`, bukan hanya port TCP.
-- Entrypoint melakukan `chown` setelah seed karena seeder berjalan sebagai root;
-  tanpa itu berkas demo root-owned membuat viewer 500.
-- `RUN_SEEDER` default `false`; demo lokal memakai `true` di `.env.docker` yang tidak
-  di-commit.
+- Healthcheck memakai `/up` dan `HEALTHCHECK_HOST`, bukan hanya port TCP.
+- `RUN_SEEDER` default `false`; demo lokal memakai `true` di `.env.docker`.
+- `DB_ROOT_PASSWORD` tidak tersedia di environment container app.
 
 ## QA konfigurasi produksi
 
@@ -84,9 +83,9 @@ Diverifikasi pada server lokal:
 
 ## QA MySQL vs SQLite
 
-Docker membuktikan migrasi + seed berjalan di MySQL 8.4 dan aplikasi merespons. Suite
-PHPUnit tetap SQLite in-memory. Test paralel/race condition khusus MySQL belum dijalankan;
-ini residual risk yang perlu diuji sebelum produksi.
+Docker membuktikan migrasi + seed berjalan di MySQL 8.4 dan aplikasi merespons. CI
+menjalankan suite PHPUnit pada SQLite in-memory **dan** MySQL 8.4. Race condition dengan
+dua proses nyata masih diuji manual; ini residual risk sebelum produksi.
 
 ## Checklist manual yang disarankan
 
@@ -100,12 +99,15 @@ ini residual risk yang perlu diuji sebelum produksi.
 - [ ] Setelah submit, kode resi tampil dan bisa dicek.
 - [ ] Cek resi huruf kecil/spasi tetap diterima.
 - [ ] Nama pemohon di cek resi tampil tersamar.
+- [ ] Footer identitas tampil tepat satu kali di setiap halaman.
+- [ ] Halaman error 404 memakai layout aplikasi.
 
 ### Admin
 
 - [ ] Login email/username; akun nonaktif ditolak.
 - [ ] Dashboard menampilkan angka nyata.
-- [ ] CRUD kategori/barang + upload foto + hapus terkait.
+- [ ] CRUD kategori/barang; foto wajib saat tambah; nama penemu opsional; filter lokasi;
+      hapus terkait.
 - [ ] Daftar permintaan: cari kode/nama/barang, filter status/tanggal, pagination.
 - [ ] Viewer KTP/selfie hanya Admin; tamu redirect; Pengawas 403.
 - [ ] Setujui/tolak/tandai diambil + riwayat.
@@ -127,6 +129,9 @@ ini residual risk yang perlu diuji sebelum produksi.
 - [ ] Header keamanan dan CSP ada di response.
 - [ ] Halaman sensitif `no-store`/`noindex`.
 - [ ] Tidak ada `dd/dump/console.log`.
+- [ ] Container non-root (`www-data`), healthcheck `/up`, dan cap-drop aktif.
+- [ ] Backup otomatis berjalan dan restore drill pernah dilakukan.
+- [ ] Error pages 404/419/429/500/503 tampil dengan layout aplikasi.
 - [ ] `.env`, `vendor`, `node_modules`, storage sensitif tidak tracked.
 - [ ] Docker `down -v` menghapus volume data.
 

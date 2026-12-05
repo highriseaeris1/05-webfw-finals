@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class UpdateBarangRequest extends FormRequest
@@ -29,7 +30,14 @@ class UpdateBarangRequest extends FormRequest
             'tanggal_ditemukan' => ['required', 'date', 'before_or_equal:today'],
             'deskripsi' => ['required', 'string', 'max:2000'],
             'foto' => [
-                Rule::requiredIf(fn (): bool => ! $this->route('barang')?->foto),
+                Rule::requiredIf(function (): bool {
+                    $barang = $this->route('barang');
+
+                    // Foto wajib diunggah bila kolom kosong atau berkas lama sudah tidak ada di disk.
+                    return $barang === null
+                        || $barang->foto === null
+                        || ! Storage::disk('public')->exists($barang->foto);
+                }),
                 'nullable',
                 'file',
                 'image',

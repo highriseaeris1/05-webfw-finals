@@ -12,6 +12,13 @@ class KategoriSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder demo tidak boleh dijalankan langsung di produksi.
+        if (app()->environment('production')) {
+            $this->command?->warn('Seeder demo dilewati di lingkungan production.');
+
+            return;
+        }
+
         $daftar = ['Elektronik', 'Dokumen', 'Kunci', 'Alat tulis', 'Lainnya'];
 
         foreach ($daftar as $nama) {

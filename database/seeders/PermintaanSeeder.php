@@ -18,6 +18,13 @@ class PermintaanSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder demo tidak boleh dijalankan langsung di produksi.
+        if (app()->environment('production')) {
+            $this->command?->warn('Seeder demo dilewati di lingkungan production.');
+
+            return;
+        }
+
         // Data demo deterministik agar seeding tetap berjalan di image tanpa dependency dev (Faker).
         $namaPemohon = [
             'Rina Amelia',

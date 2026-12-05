@@ -4,6 +4,8 @@ Dokumen ini sengaja tidak menutupi kekurangan. Status "final release" berarti pa
 aplikasi siap didemonstrasikan dan didokumentasikan, bukan berarti seluruh risiko
 produksi sudah hilang.
 
+Status dokumen: Final Release, revisi 5 Desember 2026.
+
 ## Gap fungsional/checklist
 
 ### 1. W2/W11: dua peran berakun vs checklist tiga peran
@@ -30,109 +32,91 @@ produksi sudah hilang.
 - Belum ada rincian kuantitas/atribut detail lain karena model `detail_permintaan`
   memang hanya berisi relasi barang.
 
-## Gap rilis dan integrasi
-
-### 4. Promosi `main` belum dieksekusi
-
-- Rilis final dipromosikan melalui PR 1 (`devs/hideokojima → dev`) lalu PR 2
-  (`dev → main`).
-- Posisi sebelum promosi: `main` di `95ace6f`, `origin/dev` di `7a6c561`.
-- Agent tidak menjalankan commit/merge/push; langkah ini dilakukan maintainer setelah
-  commit final dan verifikasi PR.
-
-### 5. Commit/PR final belum dieksekusi
-
-- Sebagian commit lama sudah ada di `devs/hideokojima`, tetapi perubahan working tree
-  sesi rilis (kode/Docker/CI/dokumentasi) harus di-commit lebih dulu.
-- Rekomendasi pesan commit dan urutan PR tersedia di `reqs.txt`.
-- Jangan mengklaim PR 1/PR 2 sudah digabung sebelum benar-benar dijalankan.
-
-### 6. Nomor PR historis tidak lengkap
-
-- Merge commit yang terlihat hanya untuk PR #1, #3–#7, #10–#14, #17, #19–#21.
-- PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit; riwayat integrasi tidak
-  sepenuhnya linier.
-
 ## Gap keamanan/privasi
 
-### 7. Enumerasi kode resi dan data publik
+### 4. Enumerasi kode resi dan data publik
 
 - Kode resi berurutan (`LF-YYYYMMDD-NNNN`) dan halaman cek resi menampilkan nama
   tersamar, status, dan nama barang; alasan admin sekarang tidak ditampilkan mentah.
 - Throttle 10/menit + format regex + noindex membantu, tetapi bukan verifikasi identitas.
 - Mitigasi lanjutan: token acak, verifikasi email/4 digit NIK, atau kurangi detail publik.
 
-### 8. KTP/selfie belum dienkripsi at-rest
+### 5. KTP/selfie belum dienkripsi at-rest
 
 - Berkas disimpan privat dan hanya disajikan lewat controller Admin.
 - Belum ada enkripsi tingkat aplikasi/volume atau backup terenkripsi otomatis.
 - Wajib diatasi jika data nyata dipakai, bukan data demo.
 
-### 9. Retensi PII belum otomatis
+### 6. Retensi PII belum otomatis
 
 - Belum ada scheduler pembersihan KTP/selfie atau kebijakan retensi resmi.
 - Backup volume `app_storage` berisi KTP dan harus diperlakukan sebagai data sensitif.
 
-### 10. Audit log belum immutable
+### 7. Audit log belum immutable
 
 - `audit_logs` mencatat akses/aksi sensitif tanpa nama/NIK/email/isi berkas, tetapi
   menyimpan IP/UA dan admin database masih bisa mengubah/menghapusnya.
 - Belum ada pengiriman ke SIEM atau penyimpanan append-only.
 
-### 11. CSP belum sepenuhnya ketat
+### 8. CSP belum sepenuhnya ketat
 
 - `script-src` sudah nonce tanpa `unsafe-inline`; `style-src` masih `'unsafe-inline'`
   karena style inline lama.
 - Belum ada `upgrade-insecure-requests` atau laporan CSP otomatis.
 
-### 12. Autentikasi belum MFA/lockout per akun
+### 9. Autentikasi belum MFA/lockout per akun
 
 - Throttle login 5/menit berbasis IP; belum ada MFA, lockout per akun, atau captcha.
 - Brute force terdistribusi dan shared IP/NAT tetap menjadi risiko.
 
-### 13. Spam pengajuan publik
+### 10. Spam pengajuan publik
 
 - Throttle 5/menit + 20/hari per IP mengurangi spam, tetapi belum ada captcha/honeypot.
 - Spam tetap dapat mengubah status barang menjadi `diajukan` sampai Admin menolak.
 
-### 14. Upload belum melalui pipeline gambar
+### 11. Upload belum melalui pipeline gambar
 
 - Validasi `image`, MIME, ukuran, dan dimensi sudah ada.
 - Belum ada re-encode, EXIF stripping, malware scanning, atau enkripsi file.
 
-### 15. Rate limit bergantung IP/proxy
+### 12. Rate limit bergantung IP/proxy
 
-- `TRUSTED_PROXIES` harus diisi dengan IP/CIDR nyata. Jika kosong di balik proxy,
-  throttle bisa global; jika `*`, header bisa dipalsukan.
+- Template produksi sudah mengisi `TRUSTED_PROXIES` (Docker `172.16.0.0/12`, non-Docker
+  `127.0.0.1`) dan aplikasi menolak boot bila HTTPS produksi tanpa proxy dengan
+  `REMOTE_ADDR` privat.
+- Residual: CIDR harus disesuaikan dengan topologi nyata; NAT kampus tetap dapat membuat
+  banyak pengguna berbagi IP; `*` tetap dilarang.
 
 ## Gap operasional/deployment
 
-### 16. Docker demo vs produksi
+### 13. Docker: residual hardening
 
-- `.env.docker.example` adalah profil **demo lokal** (`APP_ENV=local`, HTTP,
-  `SESSION_SECURE_COOKIE=false`, `RUN_SEEDER=false`).
-- `.env.docker.production.example` disediakan untuk produksi; **salin menjadi
-  `.env.docker`** (compose mengunci `env_file`), lalu isi secret, reverse proxy TLS,
-  dan review konfigurasi.
-- Stack Docker sudah diuji lokal dengan MySQL 8.4; belum ada WAF, DDoS protection,
-  auto-scaling, atau orkestrasi.
-- `env_file` compose meneruskan semua variabel (termasuk `DB_ROOT_PASSWORD`) ke
-  container app. Untuk produksi, pisahkan env app/db atau gunakan Docker secrets.
-- Container app berjalan sebagai root dan image memuat build tool; hardening lanjutan
-  (non-root, image minimal, limit resource) belum dilakukan.
+- `.env.docker.example` adalah profil **demo lokal**; `.env.docker.production.example`
+  adalah profil produksi dan harus disalin menjadi `.env.docker`.
+- Image berjalan sebagai `www-data`, port internal 8080, healthcheck `/up`, dan
+  config/route/view cache di entrypoint.
+- Migrasi otomatis hanya bila `RUN_MIGRATIONS=true`; produksi default `false` dan
+  dijalankan sebagai langkah rilis terpisah.
+- `DB_ROOT_PASSWORD` di-scrub dari environment container app; container db tetap
+  menerimanya lewat compose.
+- Compose memakai `cap_drop: ALL`, `no-new-privileges`, log rotation, dan
+  `restart: on-failure:3`.
+- Residual: root filesystem belum `read_only`, resource limit (CPU/RAM) belum
+  ditetapkan, dan pembaruan digest image dilakukan manual lewat Dependabot/PR.
 
-### 17. Backup/restore belum otomatis
+### 14. Backup/restore: otomatis, drill manual
 
-- Perintah backup ada di runbook, tetapi belum ada cron/scheduler dan uji restore
-  otomatis.
-- Backup database/volume KTP wajib dienkripsi.
+- Script `scripts/backup/backup.sh` + contoh systemd timer disediakan; retensi default
+  14 hari dan enkripsi `age` opsional.
+- Salinan off-host dan uji restore belum diotomasi; lakukan drill restore bulanan.
+- Backup database/volume KTP wajib dienkripsi dan diperlakukan sebagai data sensitif.
 
-### 18. Monitoring/alerting minimum
+### 15. Monitoring/alerting minimum
 
 - Belum ada APM, SIEM, alert 5xx, alert storage, atau notifikasi anomali.
 - Log dan audit log tersedia, tetapi belum ada pipeline monitoring.
 
-### 19. Belum ada pentest/DAST pihak ketiga
+### 16. Belum ada pentest/DAST pihak ketiga
 
 - Test suite dan review statis bukan pengganti pentest.
 - Jangan mengklaim "aman sepenuhnya" atau "siap produksi tanpa catatan".
@@ -154,3 +138,17 @@ produksi sudah hilang.
 - Trusted proxy/host dibaca dari config sehingga tetap berlaku setelah `config:cache`.
 - Docker image PHP 8.4 + Apache, MySQL 8.4, CI, Dependabot, template Nginx TLS,
   template Docker produksi.
+- Footer identitas kelompok tampil tepat satu kali per halaman; duplikat beranda dihapus
+  dan dikunci `FooterIdentitasTest`.
+- `barang.nama_penemu` opsional; `barang.lokasi_penemuan` + filter admin; foto wajib saat
+  tambah dan wajib saat edit bila belum ada.
+- Rollback migration barang aman; CHECK `barang.status` dipertahankan pada SQLite.
+- Filter admin tidak valid kembali ke daftar bersih dengan pesan; foto hilang di disk
+  mewajibkan unggah ulang.
+- Container non-root (`www-data`), port 8080, healthcheck image, cap-drop,
+  `no-new-privileges`, log rotation, dan `RUN_MIGRATIONS` terpisah.
+- Base image dipin ke digest (PHP, Composer, Node, MySQL) dan dipantau Dependabot.
+- `TRUSTED_PROXIES` default produksi + fail-fast untuk proxy privat; cookie secure
+  default; `QUEUE_CONNECTION=sync`.
+- CI menjalankan suite MySQL 8.4 dan build/smoke test image Docker.
+- Error pages 404/419/429/500/503; backup script + systemd timer contoh.

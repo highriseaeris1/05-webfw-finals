@@ -5,7 +5,7 @@
 - **Nama produk:** Sistem Informasi Lost and Found Fasilkom UNSIKA.
 - **Konteks:** Tugas akhir mata kuliah Framework Pemrograman Web.
 - **Mitra proses:** Tata Usaha (TU) Fasilkom UNSIKA.
-- **Status:** Final Release, 29 November 2026.
+- **Status:** Final Release, revisi 5 Desember 2026.
 - **Bentuk:** aplikasi web Laravel 13 dengan Blade, Tailwind CSS, dan Vite.
 
 ## Masalah yang diselesaikan
@@ -69,6 +69,4 @@ Hal berikut tidak diklaim sebagai fitur rilis:
   dosen yang tercatat di prompt log.
 - W12 (README dan dokumentasi repositori) selesai melalui README final dan dokumentasi
   ini.
-- Integrasi rilis: PR 1 `devs/hideokojima → dev`, lalu PR 2 `dev → main`; dilakukan
-  maintainer setelah commit final.
 - Detail gap dan residual risk ada di [11-known-gaps.md](./11-known-gaps.md).
