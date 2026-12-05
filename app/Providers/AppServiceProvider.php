@@ -33,6 +33,25 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Produksi di balik reverse proxy wajib memercayai proxy agar IP klien dan skema HTTPS benar.
+        if (
+            ! $this->app->runningInConsole()
+            && $this->app->environment('production')
+            && str_starts_with((string) config('app.url'), 'https://')
+            && blank(config('trustedproxy.proxies'))
+        ) {
+            $remoteAddress = (string) request()->server('REMOTE_ADDR');
+            $privateRemote = filter_var(
+                $remoteAddress,
+                FILTER_VALIDATE_IP,
+                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
+            ) === false;
+
+            if ($privateRemote) {
+                throw new RuntimeException('TRUSTED_PROXIES wajib diisi saat produksi berjalan di balik reverse proxy.');
+            }
+        }
+
         // Daftar host dibaca dari config agar tetap berlaku setelah config:cache.
         $hosts = config('trustedhosts.hosts');
         $patterns = is_string($hosts) ? TrustedHostPattern::fromCommaSeparated($hosts) : [];
