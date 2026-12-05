@@ -32,6 +32,14 @@ Status dokumen: Final Release, revisi 5 Desember 2026.
 - Belum ada rincian kuantitas/atribut detail lain karena model `detail_permintaan`
   memang hanya berisi relasi barang.
 
+## Gap historis
+
+### Nomor PR historis tidak lengkap
+
+- Merge commit yang terlihat hanya untuk PR #1, #3–#7, #10–#14, #17, #19–#21.
+- PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit; riwayat integrasi tidak
+  sepenuhnya linier.
+
 ## Gap keamanan/privasi
 
 ### 4. Enumerasi kode resi dan data publik
@@ -84,6 +92,9 @@ Status dokumen: Final Release, revisi 5 Desember 2026.
 - Template produksi sudah mengisi `TRUSTED_PROXIES` (Docker `172.16.0.0/12`, non-Docker
   `127.0.0.1`) dan aplikasi menolak boot bila HTTPS produksi tanpa proxy dengan
   `REMOTE_ADDR` privat.
+- `TrustProxies` aktif dari stack middleware global Laravel dan membaca
+  `config/trustedproxy.php`; di instance produksi saat ini Nginx menimpa `REMOTE_ADDR`
+  dari `CF-Connecting-IP`. Jika pindah dari Cloudflare, sesuaikan konfigurasi ini.
 - Residual: CIDR harus disesuaikan dengan topologi nyata; NAT kampus tetap dapat membuat
   banyak pengguna berbagi IP; `*` tetap dilarang.
 
@@ -108,6 +119,8 @@ Status dokumen: Final Release, revisi 5 Desember 2026.
 
 - Script `scripts/backup/backup.sh` + contoh systemd timer disediakan; retensi default
   14 hari dan enkripsi `age` opsional.
+- Instance produksi saat ini memakai cron backup harian terenkripsi (AES-256) dengan
+  retensi 7 hari; detail ada di log deployment privat.
 - Salinan off-host dan uji restore belum diotomasi; lakukan drill restore bulanan.
 - Backup database/volume KTP wajib dienkripsi dan diperlakukan sebagai data sensitif.
 
@@ -152,3 +165,7 @@ Status dokumen: Final Release, revisi 5 Desember 2026.
   default; `QUEUE_CONNECTION=sync`.
 - CI menjalankan suite MySQL 8.4 dan build/smoke test image Docker.
 - Error pages 404/419/429/500/503; backup script + systemd timer contoh.
+- PR #22/#23 merged; instance produksi live di https://fasilkom-lostfound.my.id.
+- Cloudflare SSL strict, HSTS, Bot Fight Mode, managed WAF, dan blokir crawler AI.
+- Backup harian terenkripsi + auto-renew TLS di instance produksi.
+- Data demo/uji di instance produksi dibersihkan; akun Admin/Pengawas tetap.
