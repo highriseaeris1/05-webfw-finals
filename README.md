@@ -4,10 +4,13 @@ Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapa
 mencari barang temuan dan mengajukan pengambilan tanpa akun; Admin mengelola data dan
 memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat laporan.
 
-> Status: **Final Release**, 29 November 2026. Dokumentasi lengkap ada di
-> [`docs/README.md`](docs/README.md). Rencana integrasi: PR 1
-> `devs/hideokojima → dev`, lalu PR 2 `dev → main`. Lihat
-> [`docs/12-release-notes.md`](docs/12-release-notes.md).
+> Status: **Final Release — revisi 5 Desember 2026**. Dokumentasi lengkap ada di
+> [`docs/README.md`](docs/README.md).
+>
+> **Catatan riwayat repositori:** repositori ini diinisialisasi ulang satu kali pada
+> 5 Desember 2026 setelah insiden privasi pada riwayat lama. Repositori lama
+> (`05-webfw-finals-old`) diarsipkan private dan penomoran PR dimulai ulang. Detail:
+> [`docs/MIGRATION.md`](docs/MIGRATION.md).
 
 ## Fitur
 
@@ -18,13 +21,16 @@ memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat l
 - Pengajuan pengambilan dengan nama, email, NPM/NIK, foto KTP/KTM, selfie, dan
   persetujuan pemrosesan data.
 - Kode resi `LF-YYYYMMDD-NNNN` dan cek status dengan nama pemohon tersamar.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM), tampil tepat satu kali.
 - Tema terang/gelap otomatis + toggle manual.
 
 ### Admin / Tata Usaha
 
 - Login email/username, logout, ubah kata sandi, proteksi sesi.
 - Dashboard ringkasan nyata.
-- CRUD kategori dan barang, upload foto.
+- CRUD kategori dan barang dengan pencarian, filter kategori/status/lokasi, dan
+  pagination; foto wajib saat tambah dan wajib saat edit bila belum ada; nama penemu
+  opsional; lokasi penemuan khusus panel admin.
 - Kelola permintaan: cari/filter/pagination, viewer identitas privat, setujui/tolak,
   tandai diambil.
 - Pemantauan umur barang, usulan pemusnahan, riwayat pengambilan.
@@ -94,12 +100,14 @@ cp .env.docker.example .env.docker
 php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 
 # Wajib isi DB_PASSWORD dan DB_ROOT_PASSWORD di .env.docker
-# Default RUN_SEEDER=false; set true hanya untuk demo lokal
+# Demo lokal: RUN_SEEDER=false; RUN_MIGRATIONS=true
+# Produksi: RUN_SEEDER=false; RUN_MIGRATIONS=false (migrasi lewat langkah rilis)
 docker compose --env-file .env.docker build
 docker compose --env-file .env.docker up -d
 ```
 
-Buka `http://localhost:8000`. Untuk profil produksi:
+Buka `http://localhost:8000`. Container berjalan sebagai `www-data` dengan port internal
+8080. Untuk profil produksi:
 `cp .env.docker.production.example .env.docker` (bukan hanya `--env-file`), isi
 rahasia, gunakan reverse proxy TLS, dan jangan memakai `RUN_SEEDER=true`.
 
@@ -138,8 +146,8 @@ npm audit
 npm run build
 ```
 
-Hasil verifikasi terakhir: **232 passed (1109 assertions)**; Pint, build, dan audit
-dependensi bersih. Lihat [`docs/07-testing-qa.md`](docs/07-testing-qa.md).
+Hasil verifikasi terakhir: **242 passed (1173 assertions)**; Pint 148 file, build, dan
+audit dependensi bersih. Lihat [`docs/07-testing-qa.md`](docs/07-testing-qa.md).
 
 ## Dokumentasi
 
@@ -186,5 +194,3 @@ ada di [`docs/archive/`](docs/archive/README.md).
   (Admin + Pengawas; 3 akun = 2 Admin + 1 Pengawas). Dasar: arahan dosen yang tercatat
   di prompt log, sementara checklist resmi masih menulis 3 peran.
 - W12 selesai melalui README dan dokumentasi final ini.
-- Integrasi rilis direncanakan lewat PR 1 (`devs/hideokojima → dev`) dan PR 2
-  (`dev → main`); lihat release notes dan `reqs.txt`.

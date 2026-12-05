@@ -3,19 +3,14 @@
 ## Rilis
 
 - **Nama:** Lost and Found Fasilkom UNSIKA — Final Release.
-- **Tanggal paket:** 29 November 2026.
+- **Tanggal paket:** 5 Desember 2026 (revisi final).
 - **Branch kerja:** `devs/hideokojima`.
-- **Basis integrasi:** `dev` / `origin/dev` pada `7a6c561` (merge PR #21).
-- **Rencana integrasi:** PR 1 `devs/hideokojima → dev`, lalu PR 2 `dev → main`.
-  Commit/merge/push dilakukan maintainer; agent tidak mengeksekusinya.
 
 ## Ringkasan
 
 Rilis ini menyelesaikan paket aplikasi Lost and Found dari fitur inti sampai kesiapan
 deployment: katalog publik, pengajuan klaim, verifikasi identitas, alur status,
 riwayat, pemusnahan, laporan, dashboard, keamanan, tema, Docker, CI, dan dokumentasi.
-Dokumentasi W12 selesai sebagai bagian Final Release; integrasi ke `dev`/`main`
-dilakukan maintainer lewat PR 1 dan PR 2.
 
 ## Fitur utama
 
@@ -26,16 +21,24 @@ dilakukan maintainer lewat PR 1 dan PR 2.
 - Pengawas: dashboard, pemusnahan, riwayat, laporan PDF/Excel.
 - Auth: login email/username, logout, ubah sandi, sesi aman, akun nonaktif ditolak.
 
-## Perubahan penting pada siklus rilis
+## Perubahan penting
 
+- Revisi modul barang: `nama_penemu` opsional, kolom `lokasi_penemuan` + filter
+  lokasi/datalist khusus admin, foto wajib saat tambah dan wajib saat edit bila belum
+  ada; `nama_penemu`/`lokasi_penemuan` tidak tampil ke pengunjung.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di semua layout
+  publik/panel/auth, tampil tepat satu kali (duplikat beranda dihapus).
 - W9: nama barang dari `detail_permintaan` masuk tabel, PDF, dan Excel.
 - `DemoBerkasSeeder` menyediakan 60 file contoh privat tanpa biner di repo.
 - Dark mode otomatis + toggle tiga status.
 - Security: header, CSP nonce, no-store/noindex, sanitasi formula Excel, validasi
   resi/gambar, guard hapus/pemusnahan, audit log, rate limit.
 - Branding: favicon/icon dari `icon.png`, brand mark di publik/panel/auth.
-- Tooling: helper SQLite/MySQL Linux, Docker PHP 8.4 + MySQL 8.4, CI GitHub Actions,
-  Dependabot, contoh Nginx TLS.
+- Tooling: helper SQLite/MySQL Linux, Docker PHP 8.4 + MySQL 8.4, CI GitHub Actions
+  (SQLite + MySQL + build image), Dependabot, contoh Nginx TLS.
+- Produksi: container non-root port 8080, proxy tepercaya default, cookie secure default,
+  log harian, migrasi terpisah dari start, backup script + systemd timer, error pages
+  404/419/429/500/503.
 - Privasi: nama di cek resi disamarkan, alasan admin tidak ditampilkan publik,
   persetujuan pemrosesan identitas disimpan, audit akses/ekspor tidak memuat
   nama/NIK/email/isi berkas (IP/UA tersimpan untuk audit).
@@ -43,11 +46,12 @@ dilakukan maintainer lewat PR 1 dan PR 2.
 
 ## Verifikasi
 
-- `php artisan test`: **232 passed (1109 assertions)**.
-- Pint: PASS.
+- `php artisan test`: **242 passed (1173 assertions)**.
+- Pint: **PASS (148 file)**.
 - `npm run build`: sukses.
-- Docker build + stack MySQL: sukses; publik/login HTTP 200; seed 3 user, 40 barang,
-  30 permintaan.
+- CI: suite SQLite, suite MySQL 8.4, dan build image Docker.
+- Docker build + stack MySQL: sukses; container non-root port 8080; publik/login
+  HTTP 200; seed 3 user, 40 barang, 30 permintaan.
 - QA browser: ikon/favicon, dark mode, CSP, dan konfirmasi aksi; screenshot di
   [`docs/qa/`](./qa/).
 - `composer audit`/`npm audit`: bersih.
@@ -55,29 +59,24 @@ dilakukan maintainer lewat PR 1 dan PR 2.
 ## Catatan upgrade
 
 - PHP minimum sekarang **8.4.1+**.
-- Migration baru: `consent_at`, `audit_logs`.
-- Seeder demo dilewati dengan warning saat `APP_ENV=production` (exit 0, bukan error).
-- Admin pertama produksi dibuat dengan `php artisan admin:create`.
+- Migration baru: `consent_at`, `audit_logs`, dan
+  `2026_12_04_000001_add_lokasi_penemuan_and_make_nama_penemu_nullable_to_barang_table`.
+- `barang.nama_penemu` sekarang nullable; `barang.lokasi_penemuan` ditambahkan.
+- Seeder demo (semua seeder demo) dilewati dengan warning saat `APP_ENV=production`.
+- Admin pertama produksi dibuat dengan `php artisan admin:create`; opsi `--password`
+  ditolak di produksi, gunakan prompt.
 - `laravel/tinker` sekarang dev-only.
+- Docker: image berjalan sebagai `www-data`, port internal 8080 (host tetap 8000),
+  `RUN_MIGRATIONS=false` untuk produksi; jalankan migrasi sebagai langkah rilis terpisah.
+- Template produksi: `TRUSTED_PROXIES` default (Docker `172.16.0.0/12`, non-Docker
+  `127.0.0.1`), cookie secure default, `LOG_STACK=daily`, `QUEUE_CONNECTION=sync`.
+- Backup: `scripts/backup/backup.sh` + contoh systemd timer; drill restore bulanan.
 - `.env.docker` adalah file lokal; jangan commit. Profil produksi:
-  salin `.env.docker.production.example` menjadi `.env.docker` (compose membaca nama
-  file itu), lalu isi rahasia.
+  salin `.env.docker.production.example` menjadi `.env.docker`, lalu isi rahasia.
 - `RUN_SEEDER` default `false`; demo lokal boleh `true`.
-
-## Langkah rilis (PR 1 dan PR 2)
-
-1. Commit perubahan mengikuti grup di `reqs.txt`.
-2. Push `devs/hideokojima`.
-3. Buka **PR 1**: `devs/hideokojima → dev`; tunggu CI hijau dan review.
-4. Merge PR 1 ke `dev`; verifikasi ulang `dev`.
-5. Buka **PR 2**: `dev → main`; merge setelah PR 1 terverifikasi.
-6. Tag rilis dan lampirkan `docs/12-release-notes.md`.
-
-Perintah di atas hanya panduan maintainer. Agent tidak menjalankan commit, merge,
-atau push.
 
 ## Known issues
 
 Lihat [11-known-gaps.md](./11-known-gaps.md). Yang paling penting: bukti keputusan dua
-peran, verifikasi MySQL penuh/race, CSP style inline, retensi/enkripsi PII, MFA,
-captcha, dan eksekusi PR 2.
+peran, race condition MySQL, CSP style inline, retensi/enkripsi PII, MFA, captcha, dan
+restore drill.
