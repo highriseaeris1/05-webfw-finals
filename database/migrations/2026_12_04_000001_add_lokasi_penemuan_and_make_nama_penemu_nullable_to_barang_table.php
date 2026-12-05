@@ -19,6 +19,8 @@ return new class extends Migration
             // Lokasi hanya dipakai admin; nullable agar data lama tetap valid.
             $table->string('lokasi_penemuan', 150)->nullable()->after('nama_penemu');
         });
+
+        $this->pastikanCheckStatusSqlite();
     }
 
     /**
@@ -36,6 +38,25 @@ return new class extends Migration
         // Hapus kolom terakhir agar rollback tidak meninggalkan skema setengah jadi.
         Schema::table('barang', function (Blueprint $table): void {
             $table->dropColumn('lokasi_penemuan');
+        });
+
+        $this->pastikanCheckStatusSqlite();
+    }
+
+    /**
+     * Laravel membangun ulang tabel SQLite saat change(), sehingga CHECK enum status hilang.
+     * Pasang kembali definisi enum agar constraint status tetap terjaga di lingkungan SQLite.
+     */
+    private function pastikanCheckStatusSqlite(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            return;
+        }
+
+        Schema::table('barang', function (Blueprint $table): void {
+            $table->enum('status', ['tersedia', 'diajukan', 'terambil', 'dimusnahkan'])
+                ->default('tersedia')
+                ->change();
         });
     }
 };
