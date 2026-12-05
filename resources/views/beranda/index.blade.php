@@ -329,8 +329,6 @@ Lost and Found Fasilkom UNSIKA
         </section>
     </main>
 
-    @include('partials.footer')
-
     <script nonce="{{ $cspNonce }}">
         (function () {
             const container = document.getElementById('riwayat-permintaan');
