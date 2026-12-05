@@ -138,6 +138,7 @@ class BarangManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $kategoriLama = Kategori::factory()->create(['nama_kategori' => 'Lainnya']);
         $kategoriBaru = Kategori::factory()->create(['nama_kategori' => 'Kunci']);
+        Storage::disk('public')->put('barang/lama.jpg', 'foto lama');
         $barang = Barang::factory()->diajukan()->create([
             'kategori_id' => $kategoriLama->id,
             'nama_barang' => 'Kunci Motor',
@@ -412,5 +413,50 @@ class BarangManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Barang Filter A')
             ->assertDontSee('Barang Filter B');
+    }
+
+    public function test_edit_barang_dengan_foto_hilang_mewajibkan_unggah_baru(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $kategori = Kategori::factory()->create();
+        $barang = Barang::factory()->create([
+            'kategori_id' => $kategori->id,
+            'foto' => 'barang/hilang.jpg',
+        ]);
+
+        // Kolom foto masih terisi tetapi berkasnya tidak ada: unggah baru wajib.
+        $this->actingAs($admin)
+            ->put(route('admin.barang.update', $barang), $this->dataBarang($kategori->id))
+            ->assertSessionHasErrors('foto');
+
+        $this->actingAs($admin)
+            ->put(route('admin.barang.update', $barang), [
+                ...$this->dataBarang($kategori->id),
+                'foto' => UploadedFile::fake()->image('pengganti.jpg', 800, 600),
+            ])
+            ->assertRedirect(route('admin.barang.index'))
+            ->assertSessionHasNoErrors();
+
+        $barang->refresh();
+
+        $this->assertNotSame('barang/hilang.jpg', $barang->foto);
+        Storage::disk('public')->assertExists($barang->foto);
+    }
+
+    public function test_filter_tidak_valid_diarahkan_ke_daftar_bersih(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.barang.index', ['status' => 'rusak']));
+
+        $response->assertRedirect(route('admin.barang.index'));
+        $response->assertSessionHasErrors('status');
+
+        $this->actingAs($admin)
+            ->followingRedirects()
+            ->get(route('admin.barang.index', ['status' => 'rusak']))
+            ->assertOk()
+            ->assertSee('Status yang dipilih tidak valid.');
     }
 }

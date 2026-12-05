@@ -24,6 +24,12 @@
             </a>
         </header>
 
+        @if ($errors->any())
+            <div class="rounded-xl border border-[#B3261E] bg-[#FDE7E7] px-4 py-3 text-sm text-[#B3261E]" role="alert">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
         <form method="GET" action="{{ route('admin.barang.index') }}" class="grid gap-3 rounded-2xl border border-[#DDE3EC] bg-white p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_160px_180px_auto]">
             <div>
                 <label for="q" class="block text-xs font-medium text-[#6B7685]">Kata kunci</label>
@@ -32,6 +38,7 @@
                     name="q"
                     type="search"
                     value="{{ $filters['q'] }}"
+                    maxlength="100"
                     placeholder="Cari nama barang, penemu, atau ciri"
                     class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
                 >

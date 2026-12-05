@@ -3,6 +3,11 @@
 @section('title', 'Edit Barang | Lost and Found Fasilkom')
 
 @section('content')
+    @php
+        // Cek berkas di disk, bukan hanya kolom, agar foto yang hilang bisa diunggah ulang.
+        $fotoTersedia = $barang->foto !== null && Storage::disk('public')->exists($barang->foto);
+    @endphp
+
     <div class="flex flex-col gap-6">
         <div>
             <a
@@ -113,14 +118,14 @@
                     <div class="sm:col-span-2">
                         <label for="foto" class="block text-xs font-medium text-[#6B7685]">
                             Foto barang
-                            @if (! $barang->foto)
+                            @if (! $fotoTersedia)
                                 <span class="text-[#B3261E]" aria-hidden="true">*</span>
                             @else
                                 <span class="text-[#6B7685]">(opsional)</span>
                             @endif
                         </label>
 
-                        @if ($barang->foto !== null && Storage::disk('public')->exists($barang->foto))
+                        @if ($fotoTersedia)
                             <div class="mt-2 flex items-center gap-3">
                                 <img
                                     src="{{ Storage::url($barang->foto) }}"
@@ -138,7 +143,7 @@
                             name="foto"
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
-                            @if (! $barang->foto) required @endif
+                            @if (! $fotoTersedia) required @endif
                             @error('foto') aria-invalid="true" aria-describedby="foto-help foto-error" @else aria-describedby="foto-help" @enderror
                             class="mt-2 block w-full cursor-pointer rounded-[10px] border border-[#DDE3EC] bg-white text-sm text-[#1B2430] file:mr-3 file:rounded-l-[9px] file:border-0 file:bg-[#F4F6FA] file:px-3 file:py-2.5 file:text-xs file:font-medium file:text-[#1F3A5F] hover:file:bg-[#E8EEF6] @error('foto') border-[#B3261E] focus:border-[#B3261E] @else focus:border-[#1F3A5F] @enderror"
                         >
