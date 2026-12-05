@@ -108,8 +108,23 @@ Commit terkait: `5837087` (revisi modul barang), `7c8a4ee` (footer identitas),
 | 28 Nov 2026 | PR #11 dan koreksi atribusi W2 |
 | 29 Nov 2026 | PR #12, #13, #14, #17, #19, #20, #21 |
 | 29 Nov 2026 | Iterasi W9 nama barang, demo berkas, UI, dark mode, hardening, audit, branding, helper DB, patch Symfony, CSP, upload, Docker/CI, dokumentasi rilis |
+| 30 Nov 2026 | PR #22 dan #23 merged; instance produksi live; data demo/uji produksi dibersihkan; code freeze |
 | 4 Des 2026 | PR #33 (Atika): revisi modul barang dan footer identitas kelompok |
 | 5 Des 2026 | Perbaikan footer/rollback/test, hardening produksi, dan dokumentasi Final Release |
+
+Nomor PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit di riwayat; jangan
+mengklaim seluruh nomor PR berurutan lengkap.
+
+## Integrasi Final Release (selesai)
+
+1. Commit rilis dan perbaikan CI dieksekusi di `devs/hideokojima` (lihat `reqs.txt`).
+2. **PR #22:** `devs/hideokojima → dev` — merged (`957c02c`), CI hijau.
+3. **PR #23:** `dev → main` — merged (`e7a4bc4`), CI hijau.
+4. Commit personal terakhir: `8bbb31a feat: I LOVE YOU I NEED MY SLEEP AND MEDS`.
+5. Code freeze aktif; PR dokumentasi pasca-rilis dilakukan terpisah.
+
+Instance produksi live di https://fasilkom-lostfound.my.id (Cloudflare strict + WAF/bot
+protection). Riwayat commit tidak memuat `CommandCodeBot`.
 
 ## Keputusan peran
 

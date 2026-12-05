@@ -4,8 +4,11 @@ Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapa
 mencari barang temuan dan mengajukan pengambilan tanpa akun; Admin mengelola data dan
 memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat laporan.
 
-> Status: **Final Release — revisi 5 Desember 2026**. Dokumentasi lengkap ada di
-> [`docs/README.md`](docs/README.md).
+> Status: **Final Release — revisi 5 Desember 2026**, **live** di
+> <https://fasilkom-lostfound.my.id>. PR #22 (`devs/hideokojima → dev`) dan
+> PR #23 (`dev → main`) sudah merged; code freeze aktif. Dokumentasi lengkap ada di
+> [`docs/README.md`](docs/README.md), status deployment di
+> [`docs/12-release-notes.md`](docs/12-release-notes.md).
 >
 > **Catatan riwayat repositori:** repositori ini diinisialisasi ulang satu kali pada
 > 5 Desember 2026 setelah insiden privasi pada riwayat lama. Repositori lama
@@ -194,3 +197,7 @@ ada di [`docs/archive/`](docs/archive/README.md).
   (Admin + Pengawas; 3 akun = 2 Admin + 1 Pengawas). Dasar: arahan dosen yang tercatat
   di prompt log, sementara checklist resmi masih menulis 3 peran.
 - W12 selesai melalui README dan dokumentasi final ini.
+- Integrasi rilis selesai lewat PR #22 (`devs/hideokojima → dev`) dan PR #23
+  (`dev → main`); instance produksi live di <https://fasilkom-lostfound.my.id>.
+  Data demo/uji di instance produksi sudah dibersihkan, akun Admin/Pengawas tetap.
+  Code freeze aktif; perubahan berikutnya harus lewat PR.
