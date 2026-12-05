@@ -53,7 +53,7 @@ RUN chmod +x /usr/local/bin/lost-found-entrypoint \
     && mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-FROM node:22-alpine AS assets
+FROM node:25-alpine AS assets
 
 WORKDIR /app
 
