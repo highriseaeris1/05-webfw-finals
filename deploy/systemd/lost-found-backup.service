@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup database dan berkas privat Lost and Found
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/05-webfw-finals
+EnvironmentFile=-/opt/05-webfw-finals/.backup.env
+ExecStart=/opt/05-webfw-finals/scripts/backup/backup.sh
+User=root

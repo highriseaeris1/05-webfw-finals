@@ -25,6 +25,13 @@ class CreateAdminCommand extends Command
         $email = $this->option('email') ?: $this->ask('Email Admin');
         $password = $this->option('password') ?: $this->secret('Kata sandi Admin (minimal 8 karakter)');
 
+        // Di produksi, kata sandi wajib lewat prompt agar tidak tersimpan di riwayat shell.
+        if ($this->option('password') !== null && app()->environment('production')) {
+            $this->error('Opsi --password tidak diizinkan di produksi. Masukkan kata sandi melalui prompt.');
+
+            return self::FAILURE;
+        }
+
         $validator = Validator::make([
             'name' => $name,
             'username' => $username,
