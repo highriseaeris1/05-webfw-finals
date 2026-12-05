@@ -30,62 +30,79 @@
 ### Produksi
 
 ```bash
-php artisan migrate --force
-php artisan admin:create      # buat Admin pertama secara interaktif
-# php artisan db:seed --force  # JANGAN; di production seeder demo dilewati dengan warning (exit 0)
+# 1. Backup dulu
+./scripts/backup/backup.sh
+
+# 2. Migrasi rilis sekali saja
+php artisan migrate --force --isolated
+
+# 3. Admin pertama (interaktif; --password ditolak di produksi)
+php artisan admin:create
+
+# 4. Cache rilis
+php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
+
+Di Docker, `RUN_MIGRATIONS=false` untuk produksi; jalankan migrasi lewat langkah rilis
+(contoh: `docker compose --env-file .env.docker exec app php artisan migrate --force --isolated`).
+Semua seeder demo (`User`, `Kategori`, `Barang`, `Permintaan`, `DemoBerkas`) punya guard
+`APP_ENV=production`; jangan tetap menjalankannya di produksi.
 
 Akun Admin produksi dibuat lewat `admin:create`, bukan dari data demo.
 
 ## Backup dan restore
 
-### SQLite
+Backup otomatis untuk stack Docker:
 
+```bash
+./scripts/backup/backup.sh
+```
+
+- Script menjalankan `mysqldump --single-transaction --routines --triggers` di container
+  `db`, mengarsipkan `storage/app/private`, retensi 14 hari, dan enkripsi `age` bila
+  `BACKUP_AGE_RECIPIENT` diisi.
+- Contoh systemd: `deploy/systemd/lost-found-backup.service` dan `.timer` (harian 02:00).
+- Simpan salinan terenkripsi di lokasi off-host; jangan hanya mengandalkan volume host.
+- Drill restore minimal sebulan sekali.
+
+### Restore (Docker)
+
+```bash
+# Hentikan traffic, lalu restore database
+gunzip -c /var/backups/lost-found/lost-found-db-<stamp>.sql.gz \
+  | docker compose --env-file .env.docker exec -T db \
+      sh -c 'exec mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'
+
+# Restore berkas privat
+docker compose --env-file .env.docker exec -T app \
+  tar -C /var/www/html/storage/app -xzf - \
+  < /var/backups/lost-found/lost-found-storage-<stamp>.tar.gz
+```
+
+Verifikasi login, katalog, pengajuan, viewer identitas, dan laporan sebelum membuka
+traffic. Backup berisi KTP/selfie dan metadata PII; wajib dienkripsi.
+
+### Manual (cadangan)
+
+SQLite:
 ```bash
 sqlite3 database/database.sqlite ".backup 'backup-$(date +%F).sqlite'"
 ```
 
-### MySQL
-
+MySQL (memakai env container db, bukan variabel shell kosong):
 ```bash
-mysqldump --single-transaction --routines --triggers --no-tablespaces \
-  --default-character-set=utf8mb4 \
-  -u "$DB_USERNAME" -p "$DB_DATABASE" > "backup-$(date +%F).sql"
-```
-
-### Berkas privat
-
-```bash
-# Kecualikan env-backups yang berisi APP_KEY/kredensial.
-tar --exclude='storage/app/private/env-backups' \
-  -czf "storage-$(date +%F).tar.gz" storage/app/private storage/app/public
-```
-
-### Docker
-
-```bash
-# Database
 docker compose --env-file .env.docker exec db sh -c \
-  'mysqldump --single-transaction --routines --triggers --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+  'mysqldump --single-transaction --routines --triggers --no-tablespaces \
+   -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
   > "backup-$(date +%F).sql"
-
-# Volume storage (KTP/selfie)
-docker run --rm \
-  -v lost-found_app_storage:/data:ro \
-  -v "$PWD":/backup \
-  alpine tar -czf "/backup/storage-$(date +%F).tar.gz" -C /data .
 ```
-
-- Backup `storage/app/private` berisi KTP/selfie → **wajib dienkripsi** dan aksesnya dibatasi.
-- `storage/app/private/env-backups` berisi salinan `.env`/APP_KEY; jangan ikutkan ke backup
-  yang tidak terenkripsi.
-- Uji restore di lingkungan terpisah minimal sekali sebelum demo/rilis.
-- Jangan menyimpan backup di dalam `public/` atau folder yang disajikan web server.
 
 ## Log dan monitoring
 
-- Log Laravel: `storage/logs/laravel.log`; rotasi dengan logrotate.
-  Di Docker, file ini berada di volume `app_storage`, **bukan** di `docker compose logs`.
+- Log Laravel: `LOG_STACK=daily` (retensi `LOG_DAILY_DAYS=14`) menulis
+  `storage/logs/laravel-YYYY-MM-DD.log`; di Docker file berada di volume `app_storage`,
+  **bukan** di `docker compose logs`. Compose juga membatasi log Docker
+  (`max-size=10m`, `max-file=3`).
 - Log web server: akses/error Apache/Nginx
   (`docker compose --env-file .env.docker logs app` untuk Apache).
 - Audit trail aplikasi: tabel `audit_logs` (bukan pengganti SIEM).
@@ -148,7 +165,8 @@ npm run build
 ```
 
 - Dependabot mingguan aktif di `.github/dependabot.yml`.
-- CI menjalankan test/audit/build di setiap push/PR.
+- CI menjalankan test/audit/build pada SQLite dan MySQL 8.4 serta build/smoke test image
+  Docker di setiap push/PR.
 - Patch keamanan dependency harus melalui PR dan test ulang.
 - Tag rilis dilakukan setelah `main` menerima merge `dev` dan checklist
   [08-deployment.md](./08-deployment.md) selesai.

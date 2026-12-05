@@ -123,7 +123,20 @@ pemusnahan tidak dapat dihapus. Barang `dimusnahkan` tetap tersimpan sebagai ars
 - Akses berkas privat oleh tamu/Pengawas: redirect/403.
 - Akun nonaktif dengan sesi berjalan: diputus dan diarahkan login.
 
-## 9. Hal yang belum menjadi alur final
+## 9. Alur Admin: mencatat barang temuan
+
+1. Admin membuka `/admin/barang` lalu menekan **Tambah Barang**.
+2. Form mewajibkan kategori, nama barang, **lokasi penemuan**, tanggal ditemukan,
+   deskripsi, dan **foto** (JPG/PNG/WEBP, maks 2 MB, 300–4000 px).
+3. Nama penemu **opsional** untuk penyerahan anonim.
+4. Server menyimpan foto ke disk publik (`storage/app/public/barang`) dan membuat barang
+   dengan status `tersedia`.
+5. Saat edit, foto wajib diunggah ulang hanya bila barang belum punya foto atau berkas
+   lama hilang; data lain dapat diperbarui tanpa mengubah status.
+6. `nama_penemu` dan `lokasi_penemuan` hanya tampil di panel admin; pengunjung tidak
+   melihatnya, dan lokasi tersedia sebagai filter admin.
+
+## 10. Hal yang belum menjadi alur final
 
 - Pengajuan multi-barang dalam satu form.
 - Batas waktu pengambilan otomatis setelah persetujuan.

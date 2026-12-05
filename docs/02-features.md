@@ -15,7 +15,7 @@
 | W9 | Laporan | Selesai | `Pengawas\LaporanController`, `LaporanPermintaanService`, `LaporanPermintaanExport`, DomPDF/Maatwebsite | `LaporanTest` |
 | W10 | Unggah berkas | Selesai | `BerkasPengajuanService`, `Admin\BerkasPermintaanController`, upload foto barang | `BerkasPermintaanTest`, `PengajuanTest`, `BarangManagementTest` |
 | W11 | Data contoh | Selesai dengan catatan (3 akun; 2 peran berakun) | `UserSeeder`, `KategoriSeeder`, `BarangSeeder`, `PermintaanSeeder`, `DemoBerkasSeeder` | `DataContohSeederTest` |
-| W12 | Repositori dan README | Selesai (Final Release) | README root, dokumentasi `docs/01`–`docs/12`, CI, Docker | Dokumentasi ini |
+| W12 | Repositori dan README | Selesai (Final Release, revisi 5 Desember 2026) | README root, dokumentasi `docs/01`–`docs/12`, CI, Docker | Dokumentasi ini |
 
 > Catatan W2/W11: checklist resmi menulis 3 peran, sedangkan implementasi memakai
 > **Admin + Pengawas** sebagai dua peran berakun dan Pengunjung tanpa akun. Keputusan ini
@@ -61,12 +61,17 @@
 - Kode resi `LF-YYYYMMDD-NNNN` dan nomor `REQ-NNNN`.
 - Cek status dengan kode resi; nama pemohon ditampilkan tersamar.
 - Tema terang/gelap otomatis dan toggle manual.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di bagian bawah setiap
+  halaman, tampil tepat satu kali.
 
 ### Admin
 
 - Dashboard ringkasan barang, permintaan, umur barang, kategori, dan akun.
-- CRUD kategori dan barang dengan pencarian/filter/pagination.
-- Upload foto barang (disk publik), validasi gambar dan dimensi.
+- CRUD kategori dan barang dengan pencarian (nama barang/penemu/deskripsi), filter
+  kategori/status/**lokasi penemuan (datalist)**, dan pagination 10.
+- Foto barang **wajib** saat menambah barang dan wajib saat edit hanya bila barang belum
+  punya foto (kolom DB tetap nullable); nama penemu **opsional**; lokasi penemuan wajib
+  saat tambah dan opsional saat edit. Validasi gambar/dimensi 300–4000 px, maks 2 MB.
 - Daftar permintaan dengan pencarian kode resi/nama/nama barang, filter status/tanggal,
   pagination, dan aksi status.
 - Viewer identitas privat (KTP/KTM dan selfie) dengan `no-store`.
@@ -92,4 +97,5 @@ Dibuat oleh `database/seeders/UserSeeder.php`:
 | `admin2@contoh.id` | `admin2` | Admin | Nonaktif | `password` |
 
 Password demo **hanya untuk lokal/demo**. Jangan menjalankan seeder demo di produksi;
-`DatabaseSeeder` sekarang menolak berjalan saat `APP_ENV=production`.
+seluruh seeder demo (`User`, `Kategori`, `Barang`, `Permintaan`, `DemoBerkas`) menolak
+berjalan saat `APP_ENV=production`.

@@ -14,6 +14,13 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder demo tidak boleh dijalankan langsung di produksi.
+        if (app()->environment('production')) {
+            $this->command?->warn('Seeder demo dilewati di lingkungan production.');
+
+            return;
+        }
+
         $accounts = [
             [
                 'email' => 'admin@contoh.id',

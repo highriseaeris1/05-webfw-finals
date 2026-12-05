@@ -25,11 +25,21 @@ class Barang extends Model
         'kategori_id',
         'nama_barang',
         'nama_penemu',
+        'lokasi_penemuan',
         'tanggal_ditemukan',
         'deskripsi',
         'foto',
         'status',
         'created_at',
+    ];
+
+    /**
+     * Nama penemu dan lokasi penemuan hanya untuk panel admin.
+     * Jangan tampilkan di halaman publik atau kirim lewat respons JSON/API.
+     */
+    protected $hidden = [
+        'nama_penemu',
+        'lokasi_penemuan',
     ];
 
     /**

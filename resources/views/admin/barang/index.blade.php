@@ -8,7 +8,7 @@
             <div>
                 <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Kelola barang temuan</h1>
                 <p class="mt-1 text-[13px] text-[#6B7685]">
-                    @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '')
+                    @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '' || $filters['lokasi'] !== '')
                         Menampilkan {{ $barang->total() }} barang sesuai filter.
                     @else
                         {{ $totalBarang }} barang temuan tercatat di Tata Usaha.
@@ -24,7 +24,13 @@
             </a>
         </header>
 
-        <form method="GET" action="{{ route('admin.barang.index') }}" class="grid gap-3 rounded-2xl border border-[#DDE3EC] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_200px_180px_auto]">
+        @if ($errors->any())
+            <div class="rounded-xl border border-[#B3261E] bg-[#FDE7E7] px-4 py-3 text-sm text-[#B3261E]" role="alert">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <form method="GET" action="{{ route('admin.barang.index') }}" class="grid gap-3 rounded-2xl border border-[#DDE3EC] bg-white p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_160px_180px_auto]">
             <div>
                 <label for="q" class="block text-xs font-medium text-[#6B7685]">Kata kunci</label>
                 <input
@@ -32,6 +38,7 @@
                     name="q"
                     type="search"
                     value="{{ $filters['q'] }}"
+                    maxlength="100"
                     placeholder="Cari nama barang, penemu, atau ciri"
                     class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
                 >
@@ -69,7 +76,26 @@
                 </select>
             </div>
 
-            <div class="flex items-end gap-2">
+            <div>
+                <label for="lokasi" class="block text-xs font-medium text-[#6B7685]">Lokasi penemuan</label>
+                <input
+                    id="lokasi"
+                    name="lokasi"
+                    type="search"
+                    list="lokasi-options"
+                    value="{{ $filters['lokasi'] }}"
+                    maxlength="150"
+                    placeholder="Cari lokasi..."
+                    class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                >
+                <datalist id="lokasi-options">
+                    @foreach ($daftarLokasi as $lokasiTersedia)
+                        <option value="{{ $lokasiTersedia }}"></option>
+                    @endforeach
+                </datalist>
+            </div>
+
+            <div class="flex items-end gap-2 sm:col-span-2 xl:col-span-1">
                 <button
                     type="submit"
                     class="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
@@ -77,7 +103,7 @@
                     Filter
                 </button>
 
-                @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '')
+                @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '' || $filters['lokasi'] !== '')
                     <a
                         href="{{ route('admin.barang.index') }}"
                         class="inline-flex h-[40px] items-center justify-center rounded-[10px] border border-[#DDE3EC] bg-white px-4 text-sm font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA]"
@@ -95,6 +121,7 @@
                         <th scope="col" class="px-5 py-2.5">Barang</th>
                         <th scope="col" class="px-5 py-2.5">Kategori</th>
                         <th scope="col" class="px-5 py-2.5">Penemu</th>
+                        <th scope="col" class="px-5 py-2.5">Lokasi</th>
                         <th scope="col" class="px-5 py-2.5">Tanggal ditemukan</th>
                         <th scope="col" class="px-5 py-2.5">Status</th>
                         <th scope="col" class="px-5 py-2.5">Aksi</th>
@@ -124,7 +151,8 @@
                                 </div>
                             </td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->kategori?->nama_kategori ?? '—' }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nama_penemu }}</td>
+                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nama_penemu ?? '-' }}</td>
+                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->lokasi_penemuan ?? '-' }}</td>
                             <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->tanggal_ditemukan->format('d M Y') }}</td>
                             <td class="px-5 py-3.5">
                                 <x-badge :variant="$item->status->badgeVariant()">{{ $item->status->label() }}</x-badge>
@@ -161,7 +189,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-sm text-[#6B7685]">
+                            <td colspan="7" class="px-5 py-8 text-center text-sm text-[#6B7685]">
                                 Belum ada barang temuan yang tercatat atau cocok dengan filter.
                             </td>
                         </tr>

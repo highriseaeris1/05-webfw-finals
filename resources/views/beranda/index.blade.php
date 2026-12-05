@@ -329,10 +329,6 @@ Lost and Found Fasilkom UNSIKA
         </section>
     </main>
 
-    <footer class="container">
-        Lost and Found Fasilkom UNSIKA &middot; Barang temuan dikelola Tata Usaha.
-    </footer>
-
     <script nonce="{{ $cspNonce }}">
         (function () {
             const container = document.getElementById('riwayat-permintaan');

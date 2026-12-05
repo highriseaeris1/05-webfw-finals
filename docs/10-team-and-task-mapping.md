@@ -15,8 +15,8 @@ diselesaikan oleh Hideo dengan dokumentasi aktif dan README.
 
 ## Kontribusi per anggota
 
-Nama berkas prompt log di bawah berada di `docs/archive/prompt-logs/` kecuali
-disebutkan lain; prompt log sesi rilis baru berada di `docs/prompt-logs/`.
+Seluruh berkas prompt log di bawah berada di `docs/prompt-logs/`; tidak ada prompt log
+yang disimpan di `docs/archive/`.
 
 ### Atika — W5/W7
 
@@ -25,8 +25,23 @@ disebutkan lain; prompt log sesi rilis baru berada di `docs/prompt-logs/`.
 - Daftar permintaan Admin: pencarian kode/nama/nama barang, filter status/tanggal,
   pagination, proteksi route Admin.
 - Beranda publik, detail barang, UI pengelolaan permintaan, viewer identitas integrasi.
-- Prompt log: `docs/archive/prompt-logs/20261125_142935_atika_room-b451619d.md`.
+- Prompt log: `docs/prompt-logs/20261125_142935_atika_room-b451619d.md`.
 - Commit/PR utama: `e1f75e5`, `5682670`, `63fd943`, `16232a2`, `97a92d8`, PR #1/#13/#20.
+
+#### Checklist permintaan pihak TU (Desember 2026)
+
+Checklist ini berasal dari permintaan pihak Tata Usaha (TU), bukan revisi dosen.
+
+| No | Item | Status | Implementasi/bukti |
+| :--- | :--- | :--- | :--- |
+| 1 | Nama anggota, NPM, dan nama kelompok pada footer website | Selesai — 4 anggota (Atika, Ratu, Ibnu, Deandra). **Hideo Kojima sengaja tidak dicantumkan**; daftar 4 anggota dipertahankan sesuai keputusan maintainer. | `resources/views/partials/footer.blade.php`; `tests/Feature/FooterIdentitasTest.php` |
+| 2 | Foto barang wajib saat admin menambah barang | Selesai — wajib saat tambah; wajib saat edit hanya bila barang belum punya foto; kolom basis data tetap nullable. | `StoreBarangRequest`, `UpdateBarangRequest`, `BarangController`; `BarangManagementTest` |
+| 3 | Nama penemu opsional | Selesai — nullable di basis data dan form; tampil `-` bila kosong. | Migration `2026_12_04_000001_...`; `StoreBarangRequest`, `UpdateBarangRequest`; `BarangManagementTest` |
+| 4 | Nama penemu disembunyikan dari pengunjung | Selesai — tidak dipakai di view/pencarian publik dan disembunyikan dari serialisasi. | `Barang::$hidden`; test privasi `BarangManagementTest` |
+| 5 | Filter lokasi penemuan untuk admin, tidak tampil ke pengunjung | Selesai — filter dan datalist khusus admin; rute admin-only. | `IndexBarangRequest`, `BarangController@index`, `admin/barang/index.blade.php`; `BarangManagementTest` |
+
+Commit terkait: `5837087` (revisi modul barang), `7c8a4ee` (footer identitas),
+`8ba942b` (perbaikan nama pada footer).
 
 ### Ratu — W1/W2/W3
 
@@ -94,6 +109,8 @@ disebutkan lain; prompt log sesi rilis baru berada di `docs/prompt-logs/`.
 | 29 Nov 2026 | PR #12, #13, #14, #17, #19, #20, #21 |
 | 29 Nov 2026 | Iterasi W9 nama barang, demo berkas, UI, dark mode, hardening, audit, branding, helper DB, patch Symfony, CSP, upload, Docker/CI, dokumentasi rilis |
 | 30 Nov 2026 | PR #22 dan #23 merged; instance produksi live; data demo/uji produksi dibersihkan; code freeze |
+| 4 Des 2026 | PR #33 (Atika): revisi modul barang dan footer identitas kelompok |
+| 5 Des 2026 | Perbaikan footer/rollback/test, hardening produksi, dan dokumentasi Final Release |
 
 Nomor PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit di riwayat; jangan
 mengklaim seluruh nomor PR berurutan lengkap.
@@ -119,5 +136,5 @@ presentasi, lampirkan bukti arahan tersebut atau jelaskan sebagai penyesuaian de
 ## Arsip
 
 Pemetaan historis lengkap ada di
-[`docs/archive/Pemetaan-Anggota.md`](./archive/Pemetaan-Anggota.md). Prompt log historis
-ada di [`docs/archive/prompt-logs/`](./archive/prompt-logs/).
+[`docs/archive/Pemetaan-Anggota.md`](./archive/Pemetaan-Anggota.md). Seluruh prompt log
+historis ada di [`docs/prompt-logs/`](./prompt-logs/).

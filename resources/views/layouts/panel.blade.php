@@ -18,8 +18,8 @@
 
         @stack('styles')
     </head>
-    <body class="min-h-screen bg-[#F4F6FA] text-[#1B2430] antialiased">
-        <div class="flex min-h-screen flex-col md:flex-row">
+    <body class="flex min-h-screen flex-col bg-[#F4F6FA] text-[#1B2430] antialiased">
+        <div class="flex flex-1 flex-col md:flex-row">
             @include('partials.sidebar')
 
             <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">
@@ -28,5 +28,7 @@
                 @yield('content')
             </main>
         </div>
+
+        @include('partials.footer')
     </body>
 </html>
