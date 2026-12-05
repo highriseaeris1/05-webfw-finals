@@ -11,23 +11,34 @@ services:
         environment:
             DB_HOST: db
             DB_PORT: 3306
+            # Jangan pernah membocorkan kredensial root MySQL ke kontainer aplikasi.
+            DB_ROOT_PASSWORD: ""
+            HEALTHCHECK_HOST: "${HEALTHCHECK_HOST:-localhost}"
         ports:
-            - "127.0.0.1:8000:80"
+            - "127.0.0.1:8000:8080"
         volumes:
             - app_storage:/var/www/html/storage
         depends_on:
             db:
                 condition: service_healthy
         healthcheck:
-            test: ["CMD-SHELL", "curl -fsS -H \"Host: $${TRUSTED_HOSTS%%,*}\" http://127.0.0.1/up || exit 1"]
+            test: ["CMD-SHELL", "curl -fsS -H \"Host: $${HEALTHCHECK_HOST:-localhost}\" http://127.0.0.1:8080/up || exit 1"]
             interval: 10s
             timeout: 5s
             retries: 12
             start_period: 20s
-        restart: unless-stopped
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
+        logging:
+            options:
+                max-size: "10m"
+                max-file: "3"
+        restart: on-failure:3
 
     db:
-        image: mysql:8.4
+        image: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
         environment:
             MYSQL_DATABASE: ${DB_DATABASE:-lost_and_found}
             MYSQL_USER: ${DB_USERNAME:-lost_found}
@@ -40,6 +51,10 @@ services:
             interval: 5s
             timeout: 5s
             retries: 20
+        logging:
+            options:
+                max-size: "10m"
+                max-file: "3"
         restart: unless-stopped
 
 volumes:

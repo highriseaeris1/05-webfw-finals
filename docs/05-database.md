@@ -46,7 +46,8 @@ Tambahan dari `2026_11_26_000001_add_account_fields_to_users_table`:
 | `id` | bigint | PK |
 | `kategori_id` | FK | `kategori.id`, `restrictOnDelete` |
 | `nama_barang` | string(100) | wajib |
-| `nama_penemu` | string(100) | wajib |
+| `nama_penemu` | string(100) | nullable — penemu boleh anonim/tidak dicatat |
+| `lokasi_penemuan` | string(150) | nullable di DB; wajib diisi saat tambah barang, opsional saat edit; hanya panel admin |
 | `tanggal_ditemukan` | date | wajib |
 | `deskripsi` | text | wajib |
 | `foto` | string(255) | nullable, path disk publik |
@@ -192,8 +193,14 @@ Urutan:
 9. `2026_11_29_000006_create_kode_permintaan_sequences_table`
 10. `2026_11_29_000007_add_consent_to_permintaan_table`
 11. `2026_11_29_000008_create_audit_logs_table`
+12. `2026_12_04_000001_add_lokasi_penemuan_and_make_nama_penemu_nullable_to_barang_table`
 
 Jangan mengubah migration yang sudah masuk `dev`; buat migration baru untuk perubahan.
+
+Rollback migration `2026_12_04_000001` bersifat destruktif: `lokasi_penemuan` dihapus dan
+`nama_penemu` NULL diubah menjadi `''` sebelum kolom dikembalikan ke NOT NULL. Kode yang
+masih memakai `lokasi_penemuan` harus ikut di-revert; rollback hanya untuk lingkungan dev,
+bukan produksi.
 
 ## Seeder dan data demo
 
@@ -201,7 +208,8 @@ Jangan mengubah migration yang sudah masuk `dev`; buat migration baru untuk peru
 
 - `UserSeeder` — 3 akun (2 Admin + 1 Pengawas; satu Admin nonaktif).
 - `KategoriSeeder` — 5 kategori.
-- `BarangSeeder` — 40 barang dengan variasi umur.
+- `BarangSeeder` — 40 barang dengan variasi umur; **belum mengisi `lokasi_penemuan`**,
+  jadi filter/datalist lokasi kosong sampai data diedit lewat panel admin.
 - `PermintaanSeeder` — 30 transaksi + detail + riwayat; data deterministik
   (tidak memakai Faker agar image produksi tanpa dev-dependency tetap bisa seed).
 - `DemoBerkasSeeder` — 60 JPEG contoh (30 KTP/KTM + 30 selfie) di disk privat.
@@ -217,3 +225,5 @@ lokal/demo, bukan produksi.
 - Ditambah `usulan_pemusnahan`, `kode_permintaan_sequences`, `audit_logs`, dan
   `consent_at`.
 - `barang.status` mendapat status `dimusnahkan`.
+- `barang` mendapat `lokasi_penemuan` (string 150, nullable) di luar kamus data awal,
+  dan `nama_penemu` dilonggarkan menjadi nullable.

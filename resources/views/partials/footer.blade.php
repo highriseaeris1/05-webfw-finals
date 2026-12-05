@@ -13,7 +13,7 @@
 
 <footer
     aria-label="Identitas kelompok"
-    style="margin-top: 32px; padding: 20px 16px; border-top: 1px solid #dde3ec; background: #ffffff; color: #5b6778; font-size: 12px; line-height: 1.6; text-align: center;"
+    style="margin-top: auto; padding: 32px 16px 20px; border-top: 1px solid #dde3ec; background: #ffffff; color: #5b6778; font-size: 12px; line-height: 1.6; text-align: center;"
 >
     <div style="max-width: 1120px; margin: 0 auto;">
         <p style="margin: 0 0 8px; color: #1b2430; font-size: 13px;">

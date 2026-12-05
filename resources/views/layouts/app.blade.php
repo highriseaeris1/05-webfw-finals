@@ -16,7 +16,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#F4F6FA] text-[#1B2430] antialiased">
+    <body class="flex min-h-screen flex-col bg-[#F4F6FA] text-[#1B2430] antialiased">
         <div class="fixed right-4 top-4 z-50">
             @include('partials.theme-toggle')
         </div>

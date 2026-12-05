@@ -92,7 +92,7 @@ Struktur *branch* resmi pada repositori ini adalah sebagai berikut:
 
 Sebelum merancang fitur, melaporkan progres, atau menulis kode, agent **wajib** memuat konteks proyek dari 6 sumber utama berikut:
 1. **Panduan Alur Kerja Tim** pada `docs/10-team-and-task-mapping.md` dan `docs/08-deployment.md` (arsip historis: `docs/archive/Workflow.md`).
-2. **Seluruh Prompt Log** pada `docs/prompt-logs/` dan `docs/archive/prompt-logs/` (baca seluruh berkas `.md` secara kronologis untuk memahami keputusan teknis, kendala, dan pekerjaan anggota lain).
+2. **Seluruh Prompt Log** pada `docs/prompt-logs/` (baca seluruh berkas `.md` secara kronologis untuk memahami keputusan teknis, kendala, dan pekerjaan anggota lain; seluruh log historis juga ada di sini).
 3. **Riwayat Commit dan Branch Lain**: jalankan `git log --oneline -n 30 --all --graph` serta `git branch -a` untuk mengetahui status terkini proyek lintas anggota.
 4. **Dokumen Referensi Sistem** pada `docs/archive/references/`: baca seluruh dokumen spesifikasi dan referensi proyek di direktori tersebut sebagai acuan utama aturan bisnis, struktur data, dan daftar spesifikasi.
 5. **Berkas Contoh dan Acuan Pola** pada `docs/archive/examples/`: baca seluruh contoh kode, format, atau templat di direktori tersebut sebagai referensi gaya dan implementasi tim (bersifat acuan *read-only*; jangan mengubah atau menghapus berkas di dalamnya kecuali diminta secara eksplisit).
@@ -105,7 +105,7 @@ Sebelum merancang fitur, melaporkan progres, atau menulis kode, agent **wajib** 
 Setiap *conversation turn* (satu pasang permintaan pengguna dan satu respons agent, termasuk pada mode tanya-jawab) **wajib dicatat secara penuh (verbatim)** tanpa diringkas dan tanpa memotong blok kode sebagai konteks tim serta rekam jejak audit AI.
 
 ### Lokasi dan Konvensi Penamaan Berkas
-- Direktori penyimpanan: `docs/prompt-logs/` (prompt log historis sebelum 29 November 2026 ada di `docs/archive/prompt-logs/`)
+- Direktori penyimpanan: `docs/prompt-logs/` (seluruh prompt log, termasuk historis, disimpan di sini; tidak ada prompt log di `docs/archive/`)
 - Format nama berkas: `YYYYMMDD_HHMMSS_<namaanggota>_<idconversation>.md`
   - **Dilarang menggunakan tanda titik dua (`:`)** atau karakter yang tidak didukung sistem berkas Windows.
   - `<namaanggota>` wajib menggunakan huruf kecil sesuai daftar resmi: `dean`, `ibnu`, `atika`, `ratu`, atau `hideokojima`.

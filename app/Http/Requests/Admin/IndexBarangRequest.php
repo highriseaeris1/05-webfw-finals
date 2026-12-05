@@ -47,6 +47,14 @@ class IndexBarangRequest extends FormRequest
     }
 
     /**
+     * Kembalikan filter tidak valid ke daftar bersih agar tidak terjadi redirect berulang.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return route('admin.barang.index');
+    }
+
+    /**
      * @return array<string, string>
      */
     public function messages(): array

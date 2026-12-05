@@ -1,12 +1,18 @@
 # Changelog
 
-## [Final Release] — 2026-11-29
+## [Final Release] — 2026-12-05
 
 ### Added
 
 - Katalog publik, pengajuan pengambilan, cek resi, dark mode otomatis + toggle.
 - Dashboard Admin/Pengawas, laporan PDF/Excel, riwayat, pemusnahan, umur barang.
 - Viewer identitas privat dan upload foto barang.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di semua layout
+  publik/panel/auth, tampil tepat satu kali per halaman.
+- Kolom `barang.lokasi_penemuan` + filter lokasi (datalist) khusus admin.
+- Halaman error 404/419/429/500/503 dengan layout aplikasi.
+- Script backup database + storage (`scripts/backup/backup.sh`), contoh systemd timer,
+  dan CI MySQL 8.4 + smoke test image Docker.
 - `DemoBerkasSeeder` 60 file contoh; data seed deterministik.
 - Audit log akses/aksi sensitif; consent pemrosesan data; nama cek resi disamarkan.
 - CSP nonce, security headers, rate limit, sanitasi formula Excel.
@@ -17,8 +23,15 @@
 ### Changed
 
 - PHP minimum menjadi 8.4.1 (selaras Symfony 8).
+- `barang.nama_penemu` menjadi **opsional** (nullable); foto barang **wajib** saat tambah
+  dan wajib saat edit hanya bila barang belum punya foto.
+- `lokasi_penemuan` wajib saat tambah, opsional saat edit, dan tidak tampil ke pengunjung.
 - `laravel/tinker` pindah ke `require-dev`.
-- Seeder demo dilewati di production (warning, exit 0).
+- Seeder demo dilewati di production pada setiap seeder demo, bukan hanya `DatabaseSeeder`.
+- Docker berjalan sebagai `www-data`, port internal 8080, healthcheck image, cap-drop,
+  log rotation, dan `RUN_MIGRATIONS` terpisah dari start produksi.
+- Template produksi memakai `TRUSTED_PROXIES` default, cookie secure default, dan
+  `LOG_STACK=daily`; `QUEUE_CONNECTION=sync` sampai ada worker.
 - Tema, favicon/icon, dan brand mark diseragamkan.
 - Timezone default `Asia/Jakarta`.
 
@@ -28,11 +41,17 @@
 - Guard hapus barang atas usulan pemusnahan.
 - Validasi status/umur pengajuan pemusnahan.
 - Format kode resi, cache berkas privat, formula injection Excel.
-- Duplikasi viewer identitas lama dihapus.
+- Duplikasi viewer identitas lama dan view default Laravel dihapus.
+- Footer ganda di beranda dihapus dan dikunci `FooterIdentitasTest`.
+- Rollback migration barang aman (backfill NULL → NOT NULL → drop kolom terakhir).
+- Constraint CHECK `barang.status` dipertahankan pada rebuild tabel SQLite.
+- Filter admin yang tidak valid kembali ke daftar bersih dan menampilkan pesan.
+- Foto yang hilang di disk mewajibkan unggah ulang saat edit.
 - Seed Docker tanpa Faker.
 
 ### Verification
 
-- 232 test lulus (1109 assertions), Pint, build, composer/npm audit bersih.
+- 242 test lulus (1173 assertions), Pint 148 file, build, composer/npm audit bersih.
+- CI menjalankan suite SQLite dan MySQL 8.4, plus build image Docker.
 - Docker MySQL: 3 user, 40 barang, 30 permintaan; publik/login HTTP 200.
 - Lihat [docs/12-release-notes.md](docs/12-release-notes.md).

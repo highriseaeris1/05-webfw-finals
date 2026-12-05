@@ -32,7 +32,7 @@ app/
                          DashboardSummaryService, LaporanPermintaanService, AuditLogger
   Providers/             AppServiceProvider (HTTPS URL, trusted hosts, audit auth)
 database/
-  migrations/            10 migration domain + tabel framework Laravel
+  migrations/            11 migration domain + tabel framework Laravel
   seeders/               User, Kategori, Barang, Permintaan, DemoBerkas
   factories/             factory data uji
 resources/
@@ -106,6 +106,8 @@ User 1───* AuditLog
 ## Frontend dan tema
 
 - Layout bersama: `layouts/public`, `layouts/panel`, `layouts/app`.
+- Footer identitas kelompok: `partials/footer.blade.php` (`Lost & Found` + 4 anggota/NPM),
+  di-include tepat satu kali oleh ketiga layout; jangan include ulang di view halaman.
 - `public-header`, `sidebar`, dan komponen badge dipakai ulang.
 - Dark mode otomatis mengikuti `prefers-color-scheme`; toggle manual tiga status
   (`sistem → terang → gelap`) disimpan di `localStorage` (`lf-theme`).
@@ -134,6 +136,4 @@ User 1───* AuditLog
 - `style-src 'unsafe-inline'` pada CSP.
 - Pengajuan multi-barang belum ada di UI.
 - Beberapa view publik masih memakai blok `<style>` inline.
-- Integrasi final dilakukan lewat PR 1 (`devs/hideokojima → dev`) dan PR 2
-  (`dev → main`); lihat `docs/12-release-notes.md`.
 - Retensi/enkripsi at-rest KTP/selfie belum diotomatiskan.
