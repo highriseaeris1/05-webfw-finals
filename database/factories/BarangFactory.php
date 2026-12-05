@@ -23,6 +23,13 @@ class BarangFactory extends Factory
             'kategori_id' => Kategori::factory(),
             'nama_barang' => ucfirst(fake()->words(2, true)),
             'nama_penemu' => fake()->name(),
+            'lokasi_penemuan' => fake()->randomElement([
+                'Lobi Gedung A',
+                'Ruang Baca',
+                'Kantin Fasilkom',
+                'Perpustakaan',
+                'Area Parkir',
+            ]),
             'tanggal_ditemukan' => fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d'),
             'deskripsi' => fake()->sentence(8),
             'foto' => null,

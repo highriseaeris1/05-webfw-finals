@@ -32,6 +32,7 @@ class BarangManagementTest extends TestCase
             'kategori_id' => $kategoriId,
             'nama_barang' => 'Charger Laptop',
             'nama_penemu' => 'Raka Pratama',
+            'lokasi_penemuan' => 'Lobi Gedung A',
             'tanggal_ditemukan' => now()->toDateString(),
             'deskripsi' => 'Warna hitam, ditemukan di ruang lab.',
         ], $overrides);
@@ -98,12 +99,10 @@ class BarangManagementTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.barang.store'), [
-                'kategori_id' => $kategori->id,
-                'nama_barang' => 'Flashdisk Sandisk 32GB',
-                'nama_penemu' => 'Raka Pratama',
-                'tanggal_ditemukan' => now()->toDateString(),
-                'deskripsi' => 'Warna hitam merah di ruang lab 2.',
-                'foto' => '',
+                ...$this->dataBarang($kategori->id, [
+                    'nama_barang' => 'Flashdisk Sandisk 32GB',
+                ]),
+                'foto' => UploadedFile::fake()->image('flashdisk.jpg', 800, 600),
             ])
             ->assertRedirect(route('admin.barang.index'))
             ->assertSessionHas('status', 'Barang temuan berhasil ditambahkan.');
@@ -112,7 +111,6 @@ class BarangManagementTest extends TestCase
             'kategori_id' => $kategori->id,
             'nama_barang' => 'Flashdisk Sandisk 32GB',
             'status' => StatusBarang::Tersedia->value,
-            'foto' => null,
         ]);
 
         // Tanggal di masa depan dan kolom wajib kosong harus gagal validasi.
@@ -121,15 +119,17 @@ class BarangManagementTest extends TestCase
                 'kategori_id' => '',
                 'nama_barang' => '',
                 'nama_penemu' => '',
+                'lokasi_penemuan' => '',
                 'tanggal_ditemukan' => now()->addDay()->toDateString(),
                 'deskripsi' => '',
             ])
             ->assertSessionHasErrors([
                 'kategori_id',
                 'nama_barang',
-                'nama_penemu',
+                'lokasi_penemuan',
                 'tanggal_ditemukan',
                 'deskripsi',
+                'foto',
             ]);
     }
 
@@ -141,6 +141,7 @@ class BarangManagementTest extends TestCase
         $barang = Barang::factory()->diajukan()->create([
             'kategori_id' => $kategoriLama->id,
             'nama_barang' => 'Kunci Motor',
+            'foto' => 'barang/lama.jpg',
         ]);
 
         $this->actingAs($admin)
@@ -148,6 +149,7 @@ class BarangManagementTest extends TestCase
                 'kategori_id' => $kategoriBaru->id,
                 'nama_barang' => 'Kunci Motor Honda',
                 'nama_penemu' => 'Bagas',
+                'lokasi_penemuan' => 'Lobi Gedung B',
                 'tanggal_ditemukan' => now()->subDay()->toDateString(),
                 'deskripsi' => 'Gantungan kulit warna cokelat.',
                 'status' => StatusBarang::Terambil->value,
@@ -158,6 +160,7 @@ class BarangManagementTest extends TestCase
         $barang->refresh();
         $this->assertSame($kategoriBaru->id, $barang->kategori_id);
         $this->assertSame('Kunci Motor Honda', $barang->nama_barang);
+        $this->assertSame('Lobi Gedung B', $barang->lokasi_penemuan);
         $this->assertSame(StatusBarang::Diajukan, $barang->status);
     }
 
@@ -310,5 +313,104 @@ class BarangManagementTest extends TestCase
             ->assertSessionHas('status', 'Data barang berhasil dihapus.');
 
         Storage::disk('public')->assertMissing('barang/hapus.jpg');
+    }
+
+    public function test_admin_tidak_dapat_menambah_barang_tanpa_foto(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $kategori = Kategori::factory()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.barang.store'), $this->dataBarang($kategori->id))
+            ->assertSessionHasErrors('foto');
+
+        $this->assertDatabaseCount('barang', 0);
+    }
+
+    public function test_admin_dapat_menambah_barang_tanpa_nama_penemu(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $kategori = Kategori::factory()->create();
+        $data = $this->dataBarang($kategori->id);
+        unset($data['nama_penemu']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.barang.store'), [
+                ...$data,
+                'foto' => UploadedFile::fake()->image('tanpa-penemu.jpg', 800, 600),
+            ])
+            ->assertRedirect(route('admin.barang.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('barang', [
+            'nama_barang' => 'Charger Laptop',
+            'nama_penemu' => null,
+            'lokasi_penemuan' => 'Lobi Gedung A',
+        ]);
+    }
+
+    public function test_halaman_publik_tidak_menampilkan_nama_penemu_dan_lokasi_penemuan(): void
+    {
+        $barang = Barang::factory()->tersedia()->create([
+            'nama_barang' => 'Barang Uji Privasi',
+            'nama_penemu' => 'Penemu Rahasia Uji',
+            'lokasi_penemuan' => 'Lokasi Rahasia Uji',
+        ]);
+
+        foreach ([
+            route('beranda'),
+            route('beranda.show', $barang),
+            route('pengajuan.create', $barang),
+        ] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertDontSee('Penemu Rahasia Uji')
+                ->assertDontSee('Lokasi Rahasia Uji');
+        }
+    }
+
+    public function test_admin_melihat_nama_penemu_dan_lokasi_penemuan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Barang::factory()->create([
+            'nama_barang' => 'Barang Terlihat Admin',
+            'nama_penemu' => 'Penemu Terlihat Admin',
+            'lokasi_penemuan' => 'Lokasi Terlihat Admin',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.barang.index'))
+            ->assertOk()
+            ->assertSee('Penemu Terlihat Admin')
+            ->assertSee('Lokasi Terlihat Admin');
+    }
+
+    public function test_filter_lokasi_admin_dan_akses_ditolak(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pengawas = User::factory()->pengawas()->create();
+
+        Barang::factory()->create([
+            'nama_barang' => 'Barang Filter A',
+            'lokasi_penemuan' => 'Lobi Filter A',
+        ]);
+        Barang::factory()->create([
+            'nama_barang' => 'Barang Filter B',
+            'lokasi_penemuan' => 'Lobi Filter B',
+        ]);
+
+        $url = route('admin.barang.index', ['lokasi' => 'Lobi Filter A']);
+
+        $this->get($url)->assertRedirect(route('login'));
+
+        $this->actingAs($pengawas)
+            ->get($url)
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get($url)
+            ->assertOk()
+            ->assertSee('Barang Filter A')
+            ->assertDontSee('Barang Filter B');
     }
 }

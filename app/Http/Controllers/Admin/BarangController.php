@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\StatusBarang;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\IndexBarangRequest;
 use App\Http\Requests\Admin\StoreBarangRequest;
 use App\Http\Requests\Admin\UpdateBarangRequest;
 use App\Models\Barang;
 use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -18,39 +18,47 @@ use Throwable;
 class BarangController extends Controller
 {
     /**
-     * Tampilkan daftar barang temuan dengan pencarian serta filter kategori dan status.
+     * Tampilkan daftar barang temuan dengan pencarian serta filter kategori, status, dan lokasi.
      */
-    public function index(Request $request): View
+    public function index(IndexBarangRequest $request): View
     {
-        $searchInput = $request->query('q');
-        $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
-        $kategoriId = $request->query('kategori_id');
-        $statusInput = $request->query('status');
-        $statusInput = is_string($statusInput) ? trim($statusInput) : '';
+        $filters = $request->validated();
 
-        $statusValid = StatusBarang::tryFrom($statusInput)?->value ?? '';
-        $kategoriValid = is_numeric($kategoriId) ? (int) $kategoriId : null;
+        $search = mb_substr((string) ($filters['q'] ?? ''), 0, 100);
+        $kategoriId = isset($filters['kategori_id']) ? (int) $filters['kategori_id'] : null;
+        $status = $filters['status'] ?? '';
+        $lokasi = $filters['lokasi'] ?? '';
 
         $barang = Barang::query()
             ->with('kategori')
             ->when($search !== '', function ($query) use ($search): void {
-                // Kelompokkan pencarian teks agar tidak mengganggu filter kategori atau status.
+                // Kelompokkan pencarian teks agar tidak mengganggu filter kategori, status, atau lokasi.
                 $query->where(function ($query) use ($search): void {
                     $query->where('nama_barang', 'like', "%{$search}%")
                         ->orWhere('nama_penemu', 'like', "%{$search}%")
                         ->orWhere('deskripsi', 'like', "%{$search}%");
                 });
             })
-            ->when($kategoriValid !== null, function ($query) use ($kategoriValid): void {
-                $query->where('kategori_id', $kategoriValid);
+            ->when($kategoriId !== null, function ($query) use ($kategoriId): void {
+                $query->where('kategori_id', $kategoriId);
             })
-            ->when($statusValid !== '', function ($query) use ($statusValid): void {
-                $query->where('status', $statusValid);
+            ->when($status !== '', function ($query) use ($status): void {
+                $query->where('status', $status);
+            })
+            ->when($lokasi !== '', function ($query) use ($lokasi): void {
+                $query->where('lokasi_penemuan', 'like', "%{$lokasi}%");
             })
             ->latest('tanggal_ditemukan')
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
+
+        $daftarLokasi = Barang::query()
+            ->whereNotNull('lokasi_penemuan')
+            ->where('lokasi_penemuan', '<>', '')
+            ->distinct()
+            ->orderBy('lokasi_penemuan')
+            ->pluck('lokasi_penemuan');
 
         return view('admin.barang.index', [
             'barang' => $barang,
@@ -58,9 +66,11 @@ class BarangController extends Controller
             'daftarStatus' => StatusBarang::cases(),
             'filters' => [
                 'q' => $search,
-                'kategori_id' => $kategoriValid,
-                'status' => $statusValid,
+                'kategori_id' => $kategoriId,
+                'status' => $status,
+                'lokasi' => $lokasi,
             ],
+            'daftarLokasi' => $daftarLokasi,
             'totalBarang' => Barang::count(),
         ]);
     }

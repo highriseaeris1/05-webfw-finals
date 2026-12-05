@@ -151,7 +151,4 @@
         </div>
     </main>
 
-    <footer class="container">
-        Lost and Found Fasilkom UNSIKA &middot; Barang temuan dikelola Tata Usaha.
-    </footer>
 @endsection
