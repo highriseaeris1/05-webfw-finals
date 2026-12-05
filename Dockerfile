@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM php:8.4-apache AS app
+FROM php:8.6-apache AS app
 
 ARG DEBIAN_FRONTEND=noninteractive
 
