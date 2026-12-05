@@ -14,6 +14,13 @@ class BarangSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder demo tidak boleh dijalankan langsung di produksi.
+        if (app()->environment('production')) {
+            $this->command?->warn('Seeder demo dilewati di lingkungan production.');
+
+            return;
+        }
+
         $template = [
             'Elektronik' => ['Charger laptop', 'Earphone', 'Flashdisk', 'Power bank', 'Mouse', 'Keyboard', 'Kabel data', 'Headset'],
             'Dokumen' => ['KTM', 'KTP', 'Buku catatan', 'Fotokopi KHS', 'Map plastik', 'Surat keterangan', 'Struk pembayaran', 'Kartu ujian'],
