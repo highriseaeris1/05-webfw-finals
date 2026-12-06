@@ -150,3 +150,90 @@ html.dark .field textarea:focus {
     border-color: #93c5fd !important;
     box-shadow: 0 0 0 3px #334155 !important;
 }
+
+/* Footer identitas kelompok: warna dipusatkan di sini agar tema terang/gelap konsisten. */
+.footer-identitas {
+    border-top: 1px solid #dde3ec;
+    background-color: #ffffff;
+    color: #6b7685;
+}
+
+/* Layout memakai class sendiri agar tidak bentrok dengan .grid milik view beranda. */
+.footer-identitas__inner {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.footer-identitas__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+@media (min-width: 40rem) {
+    .footer-identitas__inner {
+        padding-inline: 2rem;
+    }
+
+    .footer-identitas__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 48rem) {
+    .footer-identitas__inner {
+        grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+        align-items: center;
+    }
+
+    .footer-identitas__list {
+        text-align: left;
+    }
+}
+
+@media (min-width: 80rem) {
+    .footer-identitas__list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.footer-identitas__label,
+.footer-identitas__npm {
+    color: #6b7685;
+}
+
+.footer-identitas__name {
+    color: #1b2430;
+}
+
+.footer-identitas__card {
+    border: 1px solid #dde3ec;
+    background-color: #f8fafc;
+}
+
+html.dark .footer-identitas {
+    border-color: #334155;
+    background-color: #111827;
+    color: #94a3b8;
+}
+
+html.dark .footer-identitas__label,
+html.dark .footer-identitas__npm {
+    color: #94a3b8;
+}
+
+html.dark .footer-identitas__name {
+    color: #e5e7eb;
+}
+
+html.dark .footer-identitas__card {
+    border-color: #334155;
+    background-color: #172033;
+}

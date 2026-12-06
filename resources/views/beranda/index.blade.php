@@ -173,7 +173,6 @@ Lost and Found Fasilkom UNSIKA
             font-size: 12px;
             text-decoration: none;
         }
-        footer { padding: 24px 0 36px; color: #6b7685; font-size: 12px; text-align: center; }
         .alert { margin-top: 14px; padding: 10px 14px; border-radius: 9px; background: #fde7e7; color: #b3261e; font-size: 13px; }
 </style>
 @endpush

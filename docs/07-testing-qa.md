@@ -20,7 +20,7 @@ Test memakai SQLite in-memory (`phpunit.xml`: `DB_CONNECTION=sqlite`,
 
 ## Hasil terakhir
 
-- `php artisan test`: **242 passed (1173 assertions)**.
+- `php artisan test`: **244 passed (1182 assertions)**.
 - `vendor/bin/pint --test`: **PASS** (148 file, `bootstrap/cache` dikecualikan).
 - `npm run build`: sukses.
 - `composer audit`: tidak ada advisory.
@@ -99,7 +99,7 @@ dua proses nyata masih diuji manual; ini residual risk sebelum produksi.
 - [ ] Setelah submit, kode resi tampil dan bisa dicek.
 - [ ] Cek resi huruf kecil/spasi tetap diterima.
 - [ ] Nama pemohon di cek resi tampil tersamar.
-- [ ] Footer identitas tampil tepat satu kali di setiap halaman.
+- [ ] Footer identitas tampil tepat satu kali di halaman publik/auth dan tidak muncul di panel admin/pengawas.
 - [ ] Halaman error 404 memakai layout aplikasi.
 
 ### Admin

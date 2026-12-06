@@ -11,19 +11,27 @@
     ];
 @endphp
 
-<footer
-    aria-label="Identitas kelompok"
-    style="margin-top: auto; padding: 32px 16px 20px; border-top: 1px solid #dde3ec; background: #ffffff; color: #5b6778; font-size: 12px; line-height: 1.6; text-align: center;"
->
-    <div style="max-width: 1120px; margin: 0 auto;">
-        <p style="margin: 0 0 8px; color: #1b2430; font-size: 13px;">
-            Nama kelompok: <strong>{{ $identitasKelompok['nama'] }}</strong>
-        </p>
+<footer aria-label="Identitas kelompok" class="footer-identitas mt-auto">
+    <div class="footer-identitas__inner">
+        <div class="footer-identitas__identity text-center md:text-left">
+            <p class="footer-identitas__label text-[11px] font-semibold uppercase tracking-[0.18em]">
+                Kelompok
+            </p>
+            <p class="footer-identitas__name mt-1 text-[15px] font-semibold">
+                {{ $identitasKelompok['nama'] }}
+            </p>
+        </div>
 
-        <p style="margin: 0; font-weight: 600;">Anggota:</p>
-        <ul style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 8px 0 0; padding: 0; list-style: none;">
+        <ul class="footer-identitas__list">
             @foreach ($identitasKelompok['anggota'] as $anggota)
-                <li>{{ $anggota['nama'] }} - {{ $anggota['npm'] }}</li>
+                <li class="footer-identitas__card rounded-lg px-3 py-2">
+                    <span class="footer-identitas__name block text-[12.5px] font-medium">
+                        {{ $anggota['nama'] }}
+                    </span>
+                    <span class="footer-identitas__npm mt-0.5 block text-[11px] tabular-nums">
+                        {{ $anggota['npm'] }}
+                    </span>
+                </li>
             @endforeach
         </ul>
     </div>
