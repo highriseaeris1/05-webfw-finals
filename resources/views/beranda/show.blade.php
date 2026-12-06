@@ -81,7 +81,6 @@
         .button.secondary { border-color: #dde3ec; background: #ffffff; color: #1f3a5f; }
         .notice { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #fff1d6; color: #8a5a00; font-size: 13px; line-height: 1.6; }
         .note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #eef2f7; color: #334155; font-size: 13px; line-height: 1.6; }
-        footer { padding: 24px 0 36px; color: #6b7685; font-size: 12px; text-align: center; }
 </style>
 @endpush
 
