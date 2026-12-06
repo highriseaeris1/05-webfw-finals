@@ -4,7 +4,7 @@ Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapa
 mencari barang temuan dan mengajukan pengambilan tanpa akun; Admin mengelola data dan
 memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat laporan.
 
-> Status: **Final Release — revisi 5 Desember 2026**. Dokumentasi lengkap ada di
+> Status: **Final Release — revisi 6 Desember 2026**. Dokumentasi lengkap ada di
 > [`docs/README.md`](docs/README.md).
 >
 > **Catatan riwayat repositori:** repositori ini diinisialisasi ulang satu kali pada
@@ -21,7 +21,8 @@ memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat l
 - Pengajuan pengambilan dengan nama, email, NPM/NIK, foto KTP/KTM, selfie, dan
   persetujuan pemrosesan data.
 - Kode resi `LF-YYYYMMDD-NNNN` dan cek status dengan nama pemohon tersamar.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM), tampil tepat satu kali.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di halaman publik dan auth,
+  tampil tepat satu kali; panel admin/pengawas tidak memuat footer.
 - Tema terang/gelap otomatis + toggle manual.
 
 ### Admin / Tata Usaha
@@ -146,7 +147,7 @@ npm audit
 npm run build
 ```
 
-Hasil verifikasi terakhir: **242 passed (1173 assertions)**; Pint 148 file, build, dan
+Hasil verifikasi terakhir: **244 passed (1182 assertions)**; Pint 148 file, build, dan
 audit dependensi bersih. Lihat [`docs/07-testing-qa.md`](docs/07-testing-qa.md).
 
 ## Dokumentasi

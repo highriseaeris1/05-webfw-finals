@@ -5,7 +5,7 @@
 - **Nama produk:** Sistem Informasi Lost and Found Fasilkom UNSIKA.
 - **Konteks:** Tugas akhir mata kuliah Framework Pemrograman Web.
 - **Mitra proses:** Tata Usaha (TU) Fasilkom UNSIKA.
-- **Status:** Final Release, revisi 5 Desember 2026.
+- **Status:** Final Release, revisi 6 Desember 2026.
 - **Bentuk:** aplikasi web Laravel 13 dengan Blade, Tailwind CSS, dan Vite.
 
 ## Masalah yang diselesaikan

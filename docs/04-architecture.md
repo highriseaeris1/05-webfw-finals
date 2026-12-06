@@ -107,7 +107,8 @@ User 1───* AuditLog
 
 - Layout bersama: `layouts/public`, `layouts/panel`, `layouts/app`.
 - Footer identitas kelompok: `partials/footer.blade.php` (`Lost & Found` + 4 anggota/NPM),
-  di-include tepat satu kali oleh ketiga layout; jangan include ulang di view halaman.
+  hanya di-include oleh `layouts/public` dan `layouts/app`; `layouts/panel`
+  (admin/pengawas) sengaja tanpa footer. Jangan include ulang di view halaman.
 - `public-header`, `sidebar`, dan komponen badge dipakai ulang.
 - Dark mode otomatis mengikuti `prefers-color-scheme`; toggle manual tiga status
   (`sistem → terang → gelap`) disimpan di `localStorage` (`lf-theme`).

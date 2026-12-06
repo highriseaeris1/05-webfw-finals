@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — 2026-12-06
+
+### Changed
+
+- Footer identitas kelompok didesain ulang (dua kolom + kartu anggota) dan hanya dimuat
+  di halaman publik/auth; panel admin/pengawas tidak lagi menampilkan footer.
+
+### Fixed
+
+- Footer identitas kini mengikuti tema terang/gelap. Warna dipindah dari inline style ke
+  `resources/css/app.css` dengan aturan `html.dark .footer-identitas`.
+
 ## [Final Release] — 2026-12-05
 
 ### Added

@@ -1,6 +1,6 @@
 # Dokumentasi Proyek Lost and Found Fasilkom UNSIKA
 
-Status dokumen: **Final Release, revisi 5 Desember 2026**.
+Status dokumen: **Final Release, revisi 6 Desember 2026**.
 
 Dokumentasi ini adalah acuan aktif untuk kondisi kode saat ini. Seluruh dokumen lama
 (`Workflow.md`, `Pemetaan-Anggota.md`, referensi PDF/XLSX, dan mockup) telah dipindahkan
@@ -30,7 +30,7 @@ tidak diarsipkan; semuanya berada di [`docs/prompt-logs/`](./prompt-logs/).
 
 ## Bukti verifikasi terakhir
 
-- `php artisan test`: **242 passed (1173 assertions)** pada suite lokal SQLite in-memory;
+- `php artisan test`: **244 passed (1182 assertions)** pada suite lokal SQLite in-memory;
   CI juga menjalankan suite yang sama pada MySQL 8.4.
 - `vendor/bin/pint --test`: **PASS** (148 file, cache framework dikecualikan).
 - `npm run build`: sukses.

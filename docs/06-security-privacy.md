@@ -115,7 +115,7 @@ menulis audit dilaporkan ke log aplikasi tanpa membatalkan aksi bisnis yang suda
 | IP/user-agent di audit log | Sebagian | Data pribadi tersimpan tanpa retensi | Kebijakan retensi audit + purge |
 | TRUSTED_PROXIES/HOSTS | Dikurangi | Template produksi mengisi `TRUSTED_PROXIES` (Docker `172.16.0.0/12`, non-Docker `127.0.0.1`) dan aplikasi menolak boot bila HTTPS produksi tanpa proxy dengan `REMOTE_ADDR` privat. | Sesuaikan CIDR dengan topologi nyata; jangan `*`; jangan pakai `APP_ENV=local` di server publik |
 | Docker demo profile | Sebagian | Profil demo masih `APP_ENV=local`, HTTP, cookie non-secure; profil produksi memakai container non-root, port 8080, cookie secure, dan `RUN_MIGRATIONS=false`. | Gunakan template Docker production + TLS/reverse proxy |
-| CSP style `unsafe-inline` | Sebagian | Style injection masih mungkin; footer identitas juga memakai atribut `style` inline | Migrasi style inline ke file/nonce |
+| CSP style `unsafe-inline` | Sebagian | Style injection masih mungkin; beberapa view publik (beranda/pengajuan) masih memakai blok `<style>`/atribut `style` inline | Migrasi style inline ke file/nonce |
 | Tanpa MFA/lockout per akun | Belum | Brute force terdistribusi | MFA admin, lockout/rate limit per akun |
 | Rate limit berbasis IP | Sebagian | NAT kampus atau proxy dapat mengubah perilaku | Isi `TRUSTED_PROXIES` dengan benar, pertimbangkan limiter per akun |
 | Captcha/honeypot pengajuan | Belum | Spam dapat mengunci stok barang | Captcha/honeypot/kuota harian lebih ketat |
