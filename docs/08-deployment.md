@@ -184,6 +184,8 @@ Wajib:
 - [ ] Login Admin/Pengawas, buka dashboard, viewer identitas, dan ekspor laporan.
 - [ ] HTTPS/HSTS/cookie secure aktif.
 - [ ] Rilis diverifikasi dan catatan rilis diperbarui.
+- [x] `main` menerima merge dari `dev` melalui PR #23 (selesai).
+- [ ] Tag rilis dan catatan rilis disimpan.
 
 ## Troubleshooting
 

@@ -5,7 +5,8 @@
 - **Nama produk:** Sistem Informasi Lost and Found Fasilkom UNSIKA.
 - **Konteks:** Tugas akhir mata kuliah Framework Pemrograman Web.
 - **Mitra proses:** Tata Usaha (TU) Fasilkom UNSIKA.
-- **Status:** Final Release, revisi 6 Desember 2026.
+- **Status:** Final Release, revisi 6 Desember 2026 — live di
+  https://fasilkom-lostfound.my.id (PR #22/#23 merged; code freeze).
 - **Bentuk:** aplikasi web Laravel 13 dengan Blade, Tailwind CSS, dan Vite.
 
 ## Masalah yang diselesaikan
@@ -69,4 +70,7 @@ Hal berikut tidak diklaim sebagai fitur rilis:
   dosen yang tercatat di prompt log.
 - W12 (README dan dokumentasi repositori) selesai melalui README final dan dokumentasi
   ini.
+- Integrasi rilis selesai: PR #22 (`devs/hideokojima → dev`) dan PR #23 (`dev → main`)
+  sudah merged; instance produksi live di https://fasilkom-lostfound.my.id. Code freeze
+  aktif setelahnya.
 - Detail gap dan residual risk ada di [11-known-gaps.md](./11-known-gaps.md).

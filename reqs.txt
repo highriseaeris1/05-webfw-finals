@@ -3,18 +3,20 @@ Lost and Found Fasilkom UNSIKA
 Tanggal: 29 November 2026
 Branch: devs/hideokojima
 
-STATUS
-- Final Release sudah disiapkan di working tree.
-- Tidak ada commit atau push yang dijalankan oleh agent.
-- Jalankan seluruh perintah di bawah secara manual setelah review.
-- Branch devs/hideokojima akan di-merge ke dev melalui PR 1, lalu dev ke main melalui PR 2.
+STATUS EKSEKUSI (diperbarui 30 November 2026)
+- Final Release sudah dieksekusi: commit, push, PR #22, PR #23, lalu code freeze.
+- PR 1 (devs/hideokojima -> dev) sudah merged sebagai PR #22.
+- PR 2 (dev -> main) sudah merged sebagai PR #23; main = e7a4bc4 (sebelum PR docs pasca-rilis).
+- Data demo/uji di instance produksi sudah dibersihkan; akun tetap.
+- File ini disimpan sebagai rekomendasi historis; judul PR aktual memakai
+  "Final release: merge ...".
 
-URUTAN PR
+URUTAN PR (historis)
 PR 1 : devs/hideokojima -> dev
-Judul: release: integrasikan Final Release Lost and Found
+Judul aktual: Final release: merge devs/hideokojima to dev
 
 PR 2 : dev -> main
-Judul: release: promosikan Final Release ke main
+Judul aktual: Final release: merge dev to main
 
 SARAN PESAN COMMIT
 ============================================================
@@ -181,4 +183,4 @@ VERIFIKASI SEBELUM PR 1
 CATATAN
 - Jangan commit data KTP/selfie, database lokal, atau backup.
 - Ganti akun demo dan isi rahasia produksi sebelum deploy.
-- PR 1 dan PR 2 hanya boleh digabung setelah CI hijau dan review maintainer.
+- PR #22 dan PR #23 sudah digabung setelah CI hijau; code freeze aktif.
