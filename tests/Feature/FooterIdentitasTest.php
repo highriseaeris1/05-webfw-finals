@@ -37,14 +37,26 @@ class FooterIdentitasTest extends TestCase
         }
     }
 
-    public function test_footer_identitas_tampil_sekali_di_panel_dan_halaman_403(): void
+    public function test_footer_identitas_tidak_tampil_di_panel_admin_dan_pengawas(): void
     {
         $admin = User::factory()->admin()->create();
+        $pengawas = User::factory()->pengawas()->create();
 
-        $this->assertFooterTampilSekali(
+        $halaman = [
+            $this->actingAs($admin)->get(route('admin.dashboard')),
             $this->actingAs($admin)->get(route('admin.barang.index')),
-        );
+            $this->actingAs($pengawas)->get(route('pengawas.dashboard')),
+            $this->actingAs($pengawas)->get(route('pengawas.laporan.index')),
+        ];
 
+        foreach ($halaman as $response) {
+            $response->assertOk();
+            $response->assertDontSee('aria-label="Identitas kelompok"', false);
+        }
+    }
+
+    public function test_footer_identitas_tampil_di_halaman_403(): void
+    {
         $pengawas = User::factory()->pengawas()->create();
 
         $this->assertFooterTampilSekali(
@@ -58,6 +70,7 @@ class FooterIdentitasTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk()
+            ->assertSee('footer-identitas', false)
             ->assertSee('Lost & Found')
             ->assertSee('Atika Sari Ramadhani')
             ->assertSee('2410631170013')
@@ -67,6 +80,14 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('2410631170075')
             ->assertSee('Deandra Putra Yuriansyah')
             ->assertSee('2410631170133');
+    }
+
+    public function test_footer_identitas_punya_aturan_mode_gelap(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertStringContainsString('.footer-identitas', $css);
+        $this->assertStringContainsString('html.dark .footer-identitas', $css);
     }
 
     private function assertFooterTampilSekali(TestResponse $response, int $status = 200): void

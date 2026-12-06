@@ -15,7 +15,7 @@
 | W9 | Laporan | Selesai | `Pengawas\LaporanController`, `LaporanPermintaanService`, `LaporanPermintaanExport`, DomPDF/Maatwebsite | `LaporanTest` |
 | W10 | Unggah berkas | Selesai | `BerkasPengajuanService`, `Admin\BerkasPermintaanController`, upload foto barang | `BerkasPermintaanTest`, `PengajuanTest`, `BarangManagementTest` |
 | W11 | Data contoh | Selesai dengan catatan (3 akun; 2 peran berakun) | `UserSeeder`, `KategoriSeeder`, `BarangSeeder`, `PermintaanSeeder`, `DemoBerkasSeeder` | `DataContohSeederTest` |
-| W12 | Repositori dan README | Selesai (Final Release, revisi 5 Desember 2026) | README root, dokumentasi `docs/01`–`docs/12`, CI, Docker | Dokumentasi ini |
+| W12 | Repositori dan README | Selesai (Final Release, revisi 6 Desember 2026) | README root, dokumentasi `docs/01`–`docs/12`, CI, Docker | Dokumentasi ini |
 
 > Catatan W2/W11: checklist resmi menulis 3 peran, sedangkan implementasi memakai
 > **Admin + Pengawas** sebagai dua peran berakun dan Pengunjung tanpa akun. Keputusan ini
@@ -61,8 +61,8 @@
 - Kode resi `LF-YYYYMMDD-NNNN` dan nomor `REQ-NNNN`.
 - Cek status dengan kode resi; nama pemohon ditampilkan tersamar.
 - Tema terang/gelap otomatis dan toggle manual.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di bagian bawah setiap
-  halaman, tampil tepat satu kali.
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di halaman publik dan auth,
+  tampil tepat satu kali; panel admin/pengawas tidak memuat footer.
 
 ### Admin
 

@@ -4,7 +4,7 @@ Dokumen ini sengaja tidak menutupi kekurangan. Status "final release" berarti pa
 aplikasi siap didemonstrasikan dan didokumentasikan, bukan berarti seluruh risiko
 produksi sudah hilang.
 
-Status dokumen: Final Release, revisi 5 Desember 2026.
+Status dokumen: Final Release, revisi 6 Desember 2026.
 
 ## Gap fungsional/checklist
 
@@ -151,8 +151,9 @@ Status dokumen: Final Release, revisi 5 Desember 2026.
 - Trusted proxy/host dibaca dari config sehingga tetap berlaku setelah `config:cache`.
 - Docker image PHP 8.4 + Apache, MySQL 8.4, CI, Dependabot, template Nginx TLS,
   template Docker produksi.
-- Footer identitas kelompok tampil tepat satu kali per halaman; duplikat beranda dihapus
-  dan dikunci `FooterIdentitasTest`.
+- Footer identitas kelompok hanya di halaman publik dan auth, tampil tepat satu kali,
+  mendukung tema terang/gelap, dan tidak dimuat di panel admin/pengawas; dikunci
+  `FooterIdentitasTest`.
 - `barang.nama_penemu` opsional; `barang.lokasi_penemuan` + filter admin; foto wajib saat
   tambah dan wajib saat edit bila belum ada.
 - Rollback migration barang aman; CHECK `barang.status` dipertahankan pada SQLite.

@@ -3,7 +3,8 @@
 ## Rilis
 
 - **Nama:** Lost and Found Fasilkom UNSIKA — Final Release.
-- **Tanggal paket:** 5 Desember 2026 (revisi final); deployment produksi 30 November 2026.
+- **Tanggal paket:** 5 Desember 2026 (revisi 6 Desember 2026: footer, mode gelap,
+  audit dokumentasi); deployment produksi 30 November 2026.
 - **Status:** **live** di https://fasilkom-lostfound.my.id.
 - **Branch kerja:** `devs/hideokojima`.
 - **Basis integrasi:** `dev` / `origin/dev` pada `7a6c561` (merge PR #21).
@@ -32,8 +33,9 @@ selesai lewat PR #22 dan #23, lalu instance produksi di-deploy dan diverifikasi.
 - Revisi modul barang: `nama_penemu` opsional, kolom `lokasi_penemuan` + filter
   lokasi/datalist khusus admin, foto wajib saat tambah dan wajib saat edit bila belum
   ada; `nama_penemu`/`lokasi_penemuan` tidak tampil ke pengunjung.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di semua layout
-  publik/panel/auth, tampil tepat satu kali (duplikat beranda dihapus).
+- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) didesain ulang dan hanya
+  tampil di halaman publik/auth; panel admin/pengawas tidak memuat footer. Dukungan mode
+  gelap dipindahkan ke `resources/css/app.css` (`html.dark .footer-identitas`).
 - W9: nama barang dari `detail_permintaan` masuk tabel, PDF, dan Excel.
 - `DemoBerkasSeeder` menyediakan 60 file contoh privat tanpa biner di repo.
 - Dark mode otomatis + toggle tiga status.
@@ -63,7 +65,7 @@ selesai lewat PR #22 dan #23, lalu instance produksi di-deploy dan diverifikasi.
 
 ## Verifikasi
 
-- `php artisan test`: **242 passed (1173 assertions)**.
+- `php artisan test`: **244 passed (1182 assertions)**.
 - Pint: **PASS (148 file)**.
 - CI GitHub Actions: hijau pada PR #22 dan PR #23.
 - `npm run build`: sukses.

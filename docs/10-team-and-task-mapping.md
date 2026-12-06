@@ -28,17 +28,14 @@ yang disimpan di `docs/archive/`.
 - Prompt log: `docs/prompt-logs/20261125_142935_atika_room-b451619d.md`.
 - Commit/PR utama: `e1f75e5`, `5682670`, `63fd943`, `16232a2`, `97a92d8`, PR #1/#13/#20.
 
-#### Checklist permintaan pihak TU (Desember 2026)
+#### Permintaan pihak TU (Desember 2026)
 
-Checklist ini berasal dari permintaan pihak Tata Usaha (TU), bukan revisi dosen.
-
-| No | Item | Status | Implementasi/bukti |
-| :--- | :--- | :--- | :--- |
-| 1 | Nama anggota, NPM, dan nama kelompok pada footer website | Selesai — 4 anggota (Atika, Ratu, Ibnu, Deandra). **Hideo Kojima sengaja tidak dicantumkan**; daftar 4 anggota dipertahankan sesuai keputusan maintainer. | `resources/views/partials/footer.blade.php`; `tests/Feature/FooterIdentitasTest.php` |
-| 2 | Foto barang wajib saat admin menambah barang | Selesai — wajib saat tambah; wajib saat edit hanya bila barang belum punya foto; kolom basis data tetap nullable. | `StoreBarangRequest`, `UpdateBarangRequest`, `BarangController`; `BarangManagementTest` |
-| 3 | Nama penemu opsional | Selesai — nullable di basis data dan form; tampil `-` bila kosong. | Migration `2026_12_04_000001_...`; `StoreBarangRequest`, `UpdateBarangRequest`; `BarangManagementTest` |
-| 4 | Nama penemu disembunyikan dari pengunjung | Selesai — tidak dipakai di view/pencarian publik dan disembunyikan dari serialisasi. | `Barang::$hidden`; test privasi `BarangManagementTest` |
-| 5 | Filter lokasi penemuan untuk admin, tidak tampil ke pengunjung | Selesai — filter dan datalist khusus admin; rute admin-only. | `IndexBarangRequest`, `BarangController@index`, `admin/barang/index.blade.php`; `BarangManagementTest` |
+Permintaan Tata Usaha (bukan revisi dosen) sudah dipenuhi seluruhnya: identitas kelompok
+di footer website (4 anggota; Hideo Kojima sengaja tidak dicantumkan), foto barang wajib
+saat tambah, nama penemu opsional dan disembunyikan dari pengunjung, serta filter lokasi
+penemuan khusus admin. Bukti: `resources/views/partials/footer.blade.php` dan
+`tests/Feature/FooterIdentitasTest.php`; `StoreBarangRequest`, `UpdateBarangRequest`,
+`Barang::$hidden`, dan `BarangManagementTest`.
 
 Commit terkait: `5837087` (revisi modul barang), `7c8a4ee` (footer identitas),
 `8ba942b` (perbaikan nama pada footer).
@@ -111,6 +108,7 @@ Commit terkait: `5837087` (revisi modul barang), `7c8a4ee` (footer identitas),
 | 30 Nov 2026 | PR #22 dan #23 merged; instance produksi live; data demo/uji produksi dibersihkan; code freeze |
 | 4 Des 2026 | PR #33 (Atika): revisi modul barang dan footer identitas kelompok |
 | 5 Des 2026 | Perbaikan footer/rollback/test, hardening produksi, dan dokumentasi Final Release |
+| 6 Des 2026 | Redesain footer identitas, perbaikan mode gelap, footer dipindah dari panel admin/pengawas, dan audit dokumentasi |
 
 Nomor PR #2, #8, #9, #15, #16, #18 tidak memiliki merge commit di riwayat; jangan
 mengklaim seluruh nomor PR berurutan lengkap.
