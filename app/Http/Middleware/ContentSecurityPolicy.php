@@ -22,13 +22,12 @@ class ContentSecurityPolicy
 
         $response = $next($request);
 
-        // Origin Vite hanya diperlukan saat server pengembangan berjalan.
-        $devHttp = app()->environment('local')
-            ? ' http://localhost:5173 http://127.0.0.1:5173'
-            : '';
-        $devWs = app()->environment('local')
-            ? ' ws://localhost:5173 ws://127.0.0.1:5173'
-            : '';
+        // Origin Vite dibaca dari berkas "hot" agar CSP tetap cocok ketika port
+        // pengembangan berubah, bukan bergantung pada nilai yang ditulis manual.
+        $devOrigin = app()->environment('local') ? $this->devOrigin() : null;
+
+        $devHttp = $devOrigin === null ? '' : " {$devOrigin}";
+        $devWs = $devOrigin === null ? '' : ' '.preg_replace('/^http/', 'ws', $devOrigin);
 
         $policy = "default-src 'self'; "
             ."script-src 'self' 'nonce-{$nonce}'{$devHttp}{$devWs}; "
@@ -41,5 +40,21 @@ class ContentSecurityPolicy
         $response->headers->set('Content-Security-Policy', $policy);
 
         return $response;
+    }
+
+    /**
+     * Origin server pengembangan Vite yang sedang aktif, bila ada.
+     */
+    protected function devOrigin(): ?string
+    {
+        $hotFile = Vite::hotFile();
+
+        if (! is_file($hotFile)) {
+            return null;
+        }
+
+        $origin = rtrim(trim((string) file_get_contents($hotFile)), '/');
+
+        return $origin === '' ? null : $origin;
     }
 }
