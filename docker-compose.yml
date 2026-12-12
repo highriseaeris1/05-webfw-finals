@@ -38,7 +38,7 @@ services:
         restart: on-failure:3
 
     db:
-        image: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+        image: mysql:26.10@sha256:93c94e990e630c23f5ad4858b2c0484db7679c931b5cde924783c0cdc312223e
         environment:
             MYSQL_DATABASE: ${DB_DATABASE:-lost_and_found}
             MYSQL_USER: ${DB_USERNAME:-lost_found}
