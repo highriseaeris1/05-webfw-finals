@@ -96,7 +96,9 @@
         </section>
 
         <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <div class="flex flex-col gap-6">
+            {{-- min-w-0 wajib: tanpa ini tabel di dalamnya memaksa lebar kolom
+                 melebihi viewport ponsel sehingga halaman ikut bergeser. --}}
+            <div class="flex min-w-0 flex-col gap-6">
                 <section class="flex flex-col gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.disposal_candidates_title') }}</h2>
@@ -172,7 +174,7 @@
                 </section>
             </div>
 
-            <aside class="lf-card h-fit p-5">
+            <aside class="lf-card h-fit min-w-0 p-5">
                 <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.report_title') }}</h2>
                 <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.report_intro') }}</p>
 
