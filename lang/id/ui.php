@@ -136,7 +136,6 @@ return [
     ],
 
     'about' => [
-        'eyebrow' => 'Tentang aplikasi',
         'title' => 'Tentang Aplikasi',
         'intro' => 'Sistem barang temuan Fasilkom UNSIKA.',
         'version_label' => 'Versi',
@@ -145,7 +144,6 @@ return [
         'stack' => 'Laravel, MySQL, dan Vite',
         'manager_label' => 'Pengelola',
         'body' => 'Katalog barang temuan Fasilkom. Pengunjung mengajukan pengambilan tanpa akun dan melacaknya dengan kode resi.',
-        'privacy' => 'Berkas identitas hanya untuk verifikasi Admin.',
     ],
 
     'faq' => [

@@ -136,7 +136,6 @@ return [
     ],
 
     'about' => [
-        'eyebrow' => 'About the app',
         'title' => 'About App',
         'intro' => 'The Fasilkom UNSIKA found-item system.',
         'version_label' => 'Version',
@@ -145,7 +144,6 @@ return [
         'stack' => 'Laravel, MySQL, and Vite',
         'manager_label' => 'Managed by',
         'body' => 'The Fasilkom found-item catalogue. Visitors claim items without an account and track them with a receipt code.',
-        'privacy' => 'Identity files are for Admin verification only.',
     ],
 
     'faq' => [
