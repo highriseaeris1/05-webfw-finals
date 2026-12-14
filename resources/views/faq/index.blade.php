@@ -9,7 +9,6 @@
 
 <main class="lf-container lf-faq-page">
     <header class="lf-faq-page__head">
-        <p class="lf-meta-label">{{ __('ui.faq.title') }}</p>
         <h1 class="lf-faq-page__title">{{ __('ui.faq.heading') }}</h1>
         <p class="lf-faq-page__lead">{{ __('ui.faq.intro') }}</p>
 
