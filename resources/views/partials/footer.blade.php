@@ -1,44 +1,9 @@
 <footer aria-label="{{ __('ui.footer.aria_label') }}" class="footer-identitas mt-auto">
     <div class="footer-identitas__inner">
         <div class="footer-identitas__brand">
-            <div class="footer-identitas__crestset" role="img" aria-label="Lambang Universitas Singaperbangsa Karawang dan Fakultas Ilmu Komputer">
-                <img
-                    src="{{ asset('images/unsika-badge-dark.png') }}"
-                    class="lf-unsika-badge lf-unsika-badge--dark"
-                    alt=""
-                    width="32"
-                    height="32"
-                    loading="lazy"
-                >
-                <img
-                    src="{{ asset('images/unsika-badge-light.png') }}"
-                    class="lf-unsika-badge lf-unsika-badge--light"
-                    alt=""
-                    aria-hidden="true"
-                    width="32"
-                    height="32"
-                    loading="lazy"
-                >
-                <img
-                    src="{{ asset('images/fasilkom-badge-dark.png') }}"
-                    class="lf-fasilkom-badge lf-fasilkom-badge--dark"
-                    alt=""
-                    width="32"
-                    height="32"
-                    loading="lazy"
-                >
-                <img
-                    src="{{ asset('images/fasilkom-badge-light.png') }}"
-                    class="lf-fasilkom-badge lf-fasilkom-badge--light"
-                    alt=""
-                    aria-hidden="true"
-                    width="32"
-                    height="32"
-                    loading="lazy"
-                >
-            </div>
+            <span class="footer-identitas__wordmark-logo">UNSIKA</span>
             <span class="footer-identitas__wordstack">
-                <span class="footer-identitas__wordmark">Fasilkom UNSIKA</span>
+                <span class="footer-identitas__wordmark">Fasilkom</span>
                 <span class="footer-identitas__wordsub">Universitas Singaperbangsa Karawang</span>
             </span>
         </div>

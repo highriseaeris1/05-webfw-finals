@@ -41,7 +41,7 @@ lang/
   id/                    ui.php, enums.php, messages.php, validation.php (default)
   en/                    ui.php, enums.php, messages.php, validation.php
 public/
-  images/                unsika-badge-dark.png, unsika-badge-light.png, fasilkom-badge-dark.png, fasilkom-badge-light.png
+  images/                (kosong; lambang footer berupa teks, bukan berkas gambar)
 resources/
   css/app.css            Token tema Warm Architectural Paper & Deep Warm Charcoal + komponen .lf-*
   js/app.js              Konfirmasi aksi, dialog, popover fallback, salin resi, localStorage lf_riwayat
@@ -137,11 +137,9 @@ User 1---* AuditLog
   modal `#visitor-guide-dialog` (`[data-dialog-open]`, `[data-dialog-close]`), fallback
   popover `#team-members-popover`, tombol salin `[data-copy-text]`, serta penyimpanan dan
   rendering riwayat resi `localStorage` (`lf_riwayat`, maksimal 10 kode).
-- **Footer:** `partials/footer.blade.php` menampilkan lambang UNSIKA dan lambang Fasilkom
-  adaptif terang/gelap (`public/images/unsika-badge-dark.png`,
-  `public/images/unsika-badge-light.png`, `public/images/fasilkom-badge-dark.png`,
-  `public/images/fasilkom-badge-light.png`) bersama teks bertumpuk
-  `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
+- **Footer:** `partials/footer.blade.php` menampilkan kata lambang `UNSIKA`
+  (`.footer-identitas__wordmark-logo`, mengikuti warna teks tema aktif) bersama teks
+  bertumpuk `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
   resmi UNSIKA dan Fasilkom, serta popover `Tim Pengembang` / `Development Team` dengan baris kohort
   `Angkatan 2024` / `Class of 2024`.
 - **Lokalisasi:** `partials/locale-toggle.blade.php` mengirim `POST /locale` dengan token
