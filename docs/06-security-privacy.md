@@ -37,6 +37,13 @@ residual risk yang belum ditutup. Pembaruan terakhir: 14 Desember 2026.
   berkas lama hilang; `image`, JPG/PNG/WEBP, maksimal 2048 KB, dimensi 300 sampai 4000 px.
 - Berkas identitas disimpan di disk privat dengan nama acak; foto barang di disk publik.
 - Transaksi pengajuan menghapus berkas privat bila penyimpanan database gagal.
+- Arsip impor/ekspor ZIP hanya untuk Admin (`role:admin`): arsip ditolak bila
+  mengandung traversal (`..`), jalur absolut, pemisah Windows, berkas tak terduga
+  di luar `foto/` dan `berkas/`, lebih dari 25 berkas, berkas > 5 MB, total > 50 MB,
+  rasio kompresi tidak wajar (indikasi zip bomb), atau sidik jari SHA-256 manifest
+  tidak cocok. Isi gambar diverifikasi dengan magic bytes (JPEG/PNG/WebP) dan
+  disimpan dengan nama acak kriptografis di disk privat; tulisan database terjadi
+  dalam satu transaksi setelah seluruh arsip lolos validasi.
 - Viewer berkas privat mengirim header `Cache-Control: no-store`, `Pragma: no-cache`, dan
   `X-Content-Type-Options: nosniff`.
 

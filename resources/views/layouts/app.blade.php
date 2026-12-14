@@ -17,11 +17,13 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="flex min-h-screen flex-col bg-[var(--surface-page)] text-[var(--text-primary)] antialiased">
-        <div class="fixed right-4 top-4 z-50 flex items-center gap-1">
-            @include('partials.locale-toggle')
+        @if (! request()->is('login'))
+            <div class="fixed right-4 top-4 z-50 flex items-center gap-1">
+                @include('partials.locale-toggle')
 
-            @include('partials.theme-toggle')
-        </div>
+                @include('partials.theme-toggle')
+            </div>
+        @endif
 
         @yield('content')
 

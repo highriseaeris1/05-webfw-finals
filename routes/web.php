@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ArsipDataController;
 use App\Http\Controllers\Admin\BarangController;
 use App\Http\Controllers\Admin\BerkasPermintaanController;
 use App\Http\Controllers\Admin\KategoriController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
@@ -56,6 +58,11 @@ Route::get('/tim-pengembang', [TimPengembangController::class, 'index'])
     ->middleware('throttle:120,1,beranda')
     ->name('tim-pengembang');
 
+// Halaman tanya jawab publik; teksnya murni dari berkas bahasa.
+Route::get('/faq', [FaqController::class, 'index'])
+    ->middleware('throttle:120,1,beranda')
+    ->name('faq');
+
 Route::get('/barang/{barang}', [BerandaController::class, 'show'])
     ->middleware('throttle:120,1,detail')
     ->name('beranda.show');
@@ -91,6 +98,15 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+        // Impor dan ekspor arsip data ZIP (khusus Admin).
+        Route::get('/arsip', [ArsipDataController::class, 'index'])->name('arsip.index');
+        Route::get('/arsip/ekspor', [ArsipDataController::class, 'ekspor'])
+            ->middleware('throttle:10,1,arsip-ekspor')
+            ->name('arsip.ekspor');
+        Route::post('/arsip/impor', [ArsipDataController::class, 'impor'])
+            ->middleware('throttle:10,1,arsip-impor')
+            ->name('arsip.impor');
 
         // Pengelolaan data master kategori dan barang temuan (W4).
         Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');

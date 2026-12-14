@@ -10,12 +10,12 @@
 | **Ibnu Rahman Mulmuflihun** | `2410631170075` | `devs/ibnu` | Windows | Kontributor | W9, W10 |
 | **Deandra Putra Yuriansyah** | `2410631170133` | `devs/dean` | Windows | Kontributor | W6, W11 |
 
-Daftar identitas yang sama ditampilkan pada popover `Tim Pengembang` / `Development Team`
-(`#team-members-popover`, baris kohort `Angkatan 2024` / `Class of 2024`) di footer halaman
-publik dan autentikasi: entri unggulan pada
-baris pertama menampilkan **Team Watcher** dengan avatar GitHub live berlabel
-`Profil GitHub` / `GitHub profile` (tautan menuju `github.com/highriseaeris1`), diikuti
-empat kontributor beserta NPM masing-masing.
+Daftar identitas yang sama ditampilkan pada halaman `Tim Pengembang` / `Development Team`
+(`/tim-pengembang`, baris kohort `Angkatan 2024` / `Class of 2024`) yang ditautkan dari
+footer halaman publik dan autentikasi: baris pertama adalah pemelihara Repository Maintainer
+dengan nama tampilan dan avatar GitHub live berlabel `Link GitHub` / `GitHub link`
+(tautan menuju `github.com/highriseaeris1`), diikuti empat kontributor beserta NPM
+masing-masing; avatar dan tautan semuanya diambil dinamis dari GitHub API.
 
 ## Ringkasan kontribusi fungsional
 

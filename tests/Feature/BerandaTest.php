@@ -90,7 +90,15 @@ class BerandaTest extends TestCase
         $response->assertOk();
         $response->assertSee('Kunci Motor');
         $response->assertSee('sudah diambil');
-        $response->assertDontSee('Ajukan pengambilan');
+        // Tombol "Ajukan pengambilan" boleh muncul hanya di dalam dialog panduan
+        // (mockup pratinjau), bukan sebagai aksi di halaman detail barang.
+        $html = (string) $response->getContent();
+        $mulai = strpos($html, '<dialog id="visitor-guide-dialog"');
+        $selesai = strpos($html, '</dialog>');
+        $konten = ($mulai === false || $selesai === false)
+            ? $html
+            : substr($html, 0, $mulai) . substr($html, $selesai + strlen('</dialog>'));
+        $this->assertStringNotContainsString('Ajukan pengambilan', $konten);
     }
 
     public function test_detail_barang_dimusnahkan_404(): void

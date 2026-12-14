@@ -13,54 +13,53 @@
         <h1 class="lf-team-page__title">{{ __('ui.team.heading') }}</h1>
     </header>
 
-    {{-- Entri pemelihara tampil sebagai kartu utama tanpa jabatan apa pun. --}}
-    <a
-        href="https://github.com/highriseaeris1"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-avatar-pop
-        class="lf-team-watcher"
-    >
-        <img
-            src="https://avatars.githubusercontent.com/u/289398232?s=96&amp;v=4"
-            alt="Team Watcher"
-            width="56"
-            height="56"
-            loading="lazy"
-            class="lf-team-watcher__avatar"
-        >
-        <span class="lf-team-watcher__body">
-            <span class="lf-team-watcher__name">Team Watcher</span>
-            <span class="lf-team-watcher__meta">{{ __('ui.team.github_profile') }}</span>
-        </span>
-        <svg class="lf-team-watcher__go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 3H3v10h10v-3.5M9.5 2.5H13v3.5M13 2.5 7.5 8" />
-        </svg>
-        <span class="sr-only">({{ __('ui.team.open_in_new_tab') }})</span>
-    </a>
-
-    <section aria-labelledby="team-members-heading">
-        <h2 id="team-members-heading" class="lf-team-page__section-title">{{ __('ui.team.members_heading') }}</h2>
-
+    <section aria-label="{{ __('ui.team.members_heading') }}">
         <ul class="lf-team-members">
-            <li class="lf-team-member">
-                <span class="lf-team-member__name">Atika Sari Ramadhani</span>
-                <span class="lf-team-member__npm">2410631170013</span>
+            <li>
+                <a
+                    href="{{ $maintainer['url'] }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="lf-team-member lf-team-member--link"
+                >
+                    <span class="lf-team-member__avatar" aria-hidden="true">
+                        <img
+                            src="{{ $maintainer['avatar'] }}"
+                            alt=""
+                            width="40"
+                            height="40"
+                            loading="lazy"
+                            class="lf-team-member__avatar-img"
+                        >
+                    </span>
+                    <span class="lf-team-member__name">{{ $maintainer['name'] }}</span>
+                    <span class="lf-team-member__github">{{ __('ui.team.github_link') }}</span>
+                </a>
             </li>
-            <li class="lf-team-member">
-                <span class="lf-team-member__name">Ratu Bilqis Febriyani</span>
-                <span class="lf-team-member__npm">2410631170044</span>
-            </li>
-            <li class="lf-team-member">
-                <span class="lf-team-member__name">Ibnu Rahman Mulmuflihun</span>
-                <span class="lf-team-member__npm">2410631170075</span>
-            </li>
-            <li class="lf-team-member">
-                <span class="lf-team-member__name">Deandra Putra Yuriansyah</span>
-                <span class="lf-team-member__npm">2410631170133</span>
-            </li>
+            @foreach ($members as $member)
+                <li>
+                    <a
+                        href="{{ $member['url'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="lf-team-member lf-team-member--link"
+                    >
+                        <span class="lf-team-member__avatar" aria-hidden="true">
+                            <img
+                                src="{{ $member['avatar'] }}"
+                                alt=""
+                                width="40"
+                                height="40"
+                                loading="lazy"
+                                class="lf-team-member__avatar-img"
+                            >
+                        </span>
+                        <span class="lf-team-member__name">{{ $member['nama'] }}</span>
+                        <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
+                    </a>
+                </li>
+            @endforeach
         </ul>
     </section>
-
 </main>
 @endsection

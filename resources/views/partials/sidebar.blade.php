@@ -13,6 +13,7 @@
         'pengguna' => 'M6 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2 0 3.5 1 3.5 2.5V12H2.5v-1C2.5 9.5 4 8.5 6 8.5Zm4.6-.4a2.5 2.5 0 0 0 0-4.6M11 8.6c1.2.3 2 1.1 2 2.4v1',
         'pemusnahan' => 'M3.5 4h9M6.5 4V2.5h3V4M4.5 4l.5 9.5h6L11.5 4M6.5 6.5v4M9.5 6.5v4',
         'laporan' => 'M4 13.5v-4M8 13.5v-8M12 13.5V2.5',
+        'arsip' => 'M2.5 5.5h11v8h-11zM2.5 5.5 5 2.5h6l2.5 3M5.5 8.5h5M5.5 11h3',
     ];
 
     $menu = $isAdmin
@@ -24,6 +25,7 @@
             ['label' => __('ui.nav.umur_barang'), 'route' => 'admin.umur-barang.index', 'active' => 'admin.umur-barang.*', 'icon' => 'umur'],
             ['label' => __('ui.nav.riwayat'), 'route' => 'admin.riwayat.index', 'icon' => 'riwayat'],
             ['label' => __('ui.nav.pengguna'), 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'pengguna'],
+            ['label' => __('ui.nav.arsip_data'), 'route' => 'admin.arsip.index', 'active' => 'admin.arsip.*', 'icon' => 'arsip'],
         ]
         : [
             ['label' => __('ui.nav.dashboard'), 'route' => 'pengawas.dashboard', 'icon' => 'dashboard'],
@@ -40,7 +42,7 @@
             alt="Logo Lost and Found Fasilkom"
             width="32"
             height="32"
-            class="h-8 w-8 rounded-lg object-contain"
+            class="lf-sidebar__brand-icon h-8 w-8 rounded-lg object-contain"
         >
         <div class="lf-sidebar__brand-text min-w-0">
             <p class="text-sm font-semibold text-[var(--text-primary)]">Lost and Found</p>
@@ -54,7 +56,7 @@
         </svg>
     </button>
 
-    <nav class="flex flex-1 flex-col gap-1" aria-label="{{ $isAdmin ? __('ui.nav.admin_menu') : __('ui.nav.supervisor_menu') }}">
+    <nav class="lf-sidebar__nav flex flex-1 flex-col gap-1" aria-label="{{ $isAdmin ? __('ui.nav.admin_menu') : __('ui.nav.supervisor_menu') }}">
         @foreach ($menu as $item)
             @php
                 $active = isset($item['route']) && request()->routeIs($item['active'] ?? $item['route']);
@@ -91,20 +93,20 @@
     </nav>
 
     <div class="lf-sidebar__footer-extra mt-auto flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
-        <div class="flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+        <div class="lf-sidebar__user flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
             <svg class="h-4 w-4 shrink-0 text-[var(--text-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2.2 0 4 1.1 4 3v1H4v-1c0-1.9 1.8-3 4-3Z" />
             </svg>
             <span class="truncate">{{ $user->name }}</span>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="lf-sidebar__controls">
             @include('partials.locale-toggle')
 
             @include('partials.theme-toggle')
         </div>
 
-        <div class="flex flex-col gap-1.5 pt-1">
+        <div class="lf-sidebar__links">
             <a href="{{ route('password.edit') }}" class="text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)]">
                 {{ __('ui.nav.change_password') }}
             </a>
