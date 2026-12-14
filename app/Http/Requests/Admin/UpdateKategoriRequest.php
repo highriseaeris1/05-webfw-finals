@@ -41,27 +41,4 @@ class UpdateKategoriRequest extends FormRequest
                 : $this->input('nama_kategori'),
         ]);
     }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'nama_kategori.required' => 'Nama kategori wajib diisi.',
-            'nama_kategori.string' => 'Nama kategori tidak valid.',
-            'nama_kategori.max' => 'Nama kategori maksimal :max karakter.',
-            'nama_kategori.unique' => 'Nama kategori sudah terdaftar.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'nama_kategori' => 'nama kategori',
-        ];
-    }
 }

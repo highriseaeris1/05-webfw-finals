@@ -1,12 +1,13 @@
-<script nonce="{{ $cspNonce }}">
+{{-- Halaman error dirender sebelum middleware CSP berjalan sehingga nonce belum ada; atributnya hanya dicetak bila nilainya tersedia. --}}
+<script{!! empty($cspNonce) ? '' : ' nonce="'.e($cspNonce).'"' !!}>
     (function () {
         const key = 'lf-theme';
         const root = document.documentElement;
         const media = window.matchMedia('(prefers-color-scheme: dark)');
         const labels = {
-            system: 'Tema: sistem',
-            light: 'Tema: terang',
-            dark: 'Tema: gelap',
+            system: @json(__('ui.theme.system')),
+            light: @json(__('ui.theme.light')),
+            dark: @json(__('ui.theme.dark')),
         };
 
         const baca = () => {
@@ -35,6 +36,11 @@
                 if (label) {
                     label.textContent = labels[tema];
                 }
+
+                // Hanya ikon keadaan aktif yang tampil; dua lainnya disembunyikan.
+                tombol.querySelectorAll('[data-theme-icon]').forEach((ikon) => {
+                    ikon.classList.toggle('hidden', ikon.getAttribute('data-theme-icon') !== tema);
+                });
             });
         };
 

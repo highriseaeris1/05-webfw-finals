@@ -1,275 +1,173 @@
 @extends('layouts.public')
 
 @section('title')
-Ajukan Pengambilan - Lost and Found Fasilkom
+{{ __('ui.pengajuan.title_suffix') }}
 @endsection
-
-@push('styles')
-<style>
-* { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f4f6fa;
-            color: #1b2430;
-            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        }
-        .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
-        .back {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: #1f3a5f;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .back:hover { text-decoration: underline; }
-        h1 { margin: 0 0 6px; font-size: 24px; }
-        .subtitle { margin: 0 0 24px; color: #6b7685; }
-        .layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 320px; }
-        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-        .card {
-            padding: 20px;
-            background: #ffffff;
-            border: 1px solid #dde3ec;
-            border-radius: 14px;
-        }
-        .card h2 { margin: 0 0 8px; font-size: 17px; }
-        .muted { color: #6b7685; font-size: 13px; }
-        .alert {
-            margin-bottom: 16px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 14px;
-        }
-        .alert.error { background: #fde7e7; border: 1px solid #f3c1c1; color: #b3261e; }
-        .alert.warning { background: #fff1d6; border: 1px solid #f0d49b; color: #8a5a00; }
-        .field { margin-bottom: 16px; }
-        .field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #6b7685; }
-        .field input,
-        .field textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #dde3ec;
-            border-radius: 10px;
-            font: inherit;
-            color: #1b2430;
-            background: #ffffff;
-        }
-        .field input[type="file"] { padding: 8px; }
-        .field input:focus,
-        .field textarea:focus {
-            outline: none;
-            border-color: #1f3a5f;
-            box-shadow: 0 0 0 3px #dde3ec;
-        }
-        .error-text { margin: 6px 0 0; color: #b3261e; font-size: 12px; }
-        .help { margin: 6px 0 0; color: #6b7685; font-size: 12px; }
-        .button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 16px;
-            border: 1px solid #1f3a5f;
-            border-radius: 10px;
-            background: #1f3a5f;
-            color: #ffffff;
-            font: inherit;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-        .button:hover { background: #2c4a73; }
-        .summary dl { margin: 0; display: grid; gap: 10px; }
-        .summary dt { color: #6b7685; font-size: 12px; }
-        .summary dd { margin: 2px 0 0; font-size: 14px; }
-        .note {
-            margin-top: 16px;
-            padding: 12px;
-            border-radius: 8px;
-            background: #eef2f7;
-            color: #334155;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .consent {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            margin: 4px 0 16px;
-            padding: 12px;
-            border: 1px solid #dde3ec;
-            border-radius: 10px;
-            background: #f4f6fa;
-            color: #5b6778;
-            font-size: 12px;
-            line-height: 1.5;
-        }
-        .consent input {
-            width: 16px;
-            height: 16px;
-            margin-top: 2px;
-            accent-color: #1f3a5f;
-        }
-</style>
-@endpush
 
 @section('content')
 @include('partials.public-header')
 
-<div class="wrap">
-        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
-            <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
-            <a class="back" href="{{ route('pengajuan.cek-status') }}">Cek status permintaan</a>
-        </div>
-
-        <h1>Ajukan Pengambilan Barang</h1>
-        <p class="subtitle">Isi data diri dan unggah identitas. Tidak perlu login.</p>
-
-        @if ($errors->has('barang'))
-            <div class="alert error" role="alert">{{ $errors->first('barang') }}</div>
-        @endif
-
-        <div class="layout">
-            <section class="card">
-                <h2>Data pemohon</h2>
-                <p class="muted">Kolom bertanda wajib harus diisi. Kode resi akan muncul setelah pengajuan berhasil.</p>
-
-                @if ($barang->status !== \App\Enums\StatusBarang::Tersedia)
-                    <div class="alert warning" role="alert">
-                        Barang ini sedang tidak tersedia untuk diajukan.
-                    </div>
-                @else
-                    <form method="POST" action="{{ route('pengajuan.store', $barang) }}" enctype="multipart/form-data" style="margin-top: 16px;">
-                        @csrf
-
-                        <div class="field">
-                            <label for="nama_pemohon">Nama pemohon</label>
-                            <input
-                                id="nama_pemohon"
-                                name="nama_pemohon"
-                                type="text"
-                                value="{{ old('nama_pemohon') }}"
-                                maxlength="100"
-                                required
-                                placeholder="Nama sesuai KTP atau KTM"
-                            >
-                            @error('nama_pemohon')
-                                <p class="error-text">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="field">
-                            <label for="email">Email</label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                value="{{ old('email') }}"
-                                maxlength="100"
-                                required
-                                placeholder="nama@email.com"
-                            >
-                            @error('email')
-                                <p class="error-text">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="field">
-                            <label for="npm_nik">NPM atau NIK</label>
-                            <input
-                                id="npm_nik"
-                                name="npm_nik"
-                                type="text"
-                                value="{{ old('npm_nik') }}"
-                                maxlength="20"
-                                required
-                                placeholder="Nomor induk mahasiswa atau NIK"
-                            >
-                            @error('npm_nik')
-                                <p class="error-text">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="field">
-                            <label for="foto_identitas">Foto KTP atau KTM</label>
-                            <input
-                                id="foto_identitas"
-                                name="foto_identitas"
-                                type="file"
-                                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                                required
-                            >
-                            <p class="help">Format JPG, JPEG, atau PNG. Maksimal 2048 KB.</p>
-                            @error('foto_identitas')
-                                <p class="error-text">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="field">
-                            <label for="foto_selfie">Foto selfie</label>
-                            <input
-                                id="foto_selfie"
-                                name="foto_selfie"
-                                type="file"
-                                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                                required
-                            >
-                            <p class="help">Format JPG, JPEG, atau PNG. Maksimal 2048 KB.</p>
-                            @error('foto_selfie')
-                                <p class="error-text">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="consent">
-                            <input
-                                id="persetujuan"
-                                name="persetujuan"
-                                type="checkbox"
-                                value="1"
-                                required
-                                @checked(old('persetujuan'))
-                            >
-                            <label for="persetujuan">
-                                Saya menyetujui KTP/KTM, selfie, dan NIK saya diproses hanya untuk
-                                verifikasi klaim pengambilan barang. Berkas disimpan di penyimpanan
-                                privat dan hanya dapat diakses Admin.
-                            </label>
-                        </div>
-                        @error('persetujuan')
-                            <p class="error-text">{{ $message }}</p>
-                        @enderror
-
-                        <button class="button" type="submit">Ajukan pengambilan</button>
-                    </form>
-                @endif
-            </section>
-
-            <aside class="card summary">
-                <h2>Barang yang diajukan</h2>
-                <dl>
-                    <div>
-                        <dt>Nama barang</dt>
-                        <dd>{{ $barang->nama_barang }}</dd>
-                    </div>
-                    <div>
-                        <dt>Kategori</dt>
-                        <dd>{{ $barang->kategori?->nama_kategori ?? '-' }}</dd>
-                    </div>
-                    <div>
-                        <dt>Tanggal ditemukan</dt>
-                        <dd>{{ $barang->tanggal_ditemukan?->format('d/m/Y') ?? '-' }}</dd>
-                    </div>
-                    <div>
-                        <dt>Ciri-ciri</dt>
-                        <dd>{{ $barang->deskripsi }}</dd>
-                    </div>
-                </dl>
-
-                <div class="note">
-                    Simpan kode resi yang muncul setelah pengajuan. Kode itu dipakai untuk mengecek status pengambilan.
-                </div>
-            </aside>
-        </div>
+<main class="lf-container py-8 pb-10">
+    <div class="mb-4 flex flex-wrap gap-4">
+        <a class="lf-link text-[13px]" href="{{ url('/') }}">&larr; {{ __('ui.pengajuan.back_home') }}</a>
+        <a class="lf-link text-[13px]" href="{{ route('pengajuan.cek-status') }}">{{ __('ui.pengajuan.track_link') }}</a>
     </div>
+
+    <h1 class="mb-1.5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.pengajuan.title') }}</h1>
+    <p class="mb-6 text-sm text-[var(--text-muted)]">{{ __('ui.pengajuan.intro') }}</p>
+
+    @if ($errors->has('barang'))
+        <div class="lf-alert lf-alert-error mb-4" role="alert">{{ $errors->first('barang') }}</div>
+    @endif
+
+    <div class="lf-form-layout">
+        <section class="lf-card p-5">
+            <h2 class="mb-2 text-[17px] font-semibold text-[var(--text-primary)]">{{ __('ui.pengajuan.applicant_data') }}</h2>
+            <p class="m-0 text-[13px] text-[var(--text-muted)]">{{ __('ui.pengajuan.required_note') }}</p>
+
+            @if ($barang->status !== \App\Enums\StatusBarang::Tersedia)
+                <div class="lf-alert lf-alert-warning mt-4" role="alert">
+                    {{ __('ui.barang.unavailable_notice') }}
+                </div>
+            @else
+                <form class="mt-4" method="POST" action="{{ route('pengajuan.store', $barang) }}" enctype="multipart/form-data">
+                    @csrf
+
+                    <div class="lf-field">
+                        <label for="nama_pemohon">{{ __('ui.pengajuan.name') }}</label>
+                        <input
+                            class="lf-input @error('nama_pemohon') lf-input-error @enderror"
+                            id="nama_pemohon"
+                            name="nama_pemohon"
+                            type="text"
+                            value="{{ old('nama_pemohon') }}"
+                            maxlength="100"
+                            required
+                            placeholder="{{ __('ui.pengajuan.name_placeholder') }}"
+                            @error('nama_pemohon') aria-invalid="true" aria-describedby="nama-pemohon-error" @enderror
+                        >
+                        @error('nama_pemohon')
+                            <p id="nama-pemohon-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-field">
+                        <label for="email">{{ __('ui.pengajuan.email') }}</label>
+                        <input
+                            class="lf-input @error('email') lf-input-error @enderror"
+                            id="email"
+                            name="email"
+                            type="email"
+                            value="{{ old('email') }}"
+                            maxlength="100"
+                            required
+                            placeholder="nama@email.com"
+                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                        >
+                        @error('email')
+                            <p id="email-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-field">
+                        <label for="npm_nik">{{ __('ui.pengajuan.id_number') }}</label>
+                        <input
+                            class="lf-input @error('npm_nik') lf-input-error @enderror"
+                            id="npm_nik"
+                            name="npm_nik"
+                            type="text"
+                            value="{{ old('npm_nik') }}"
+                            maxlength="20"
+                            required
+                            placeholder="{{ __('ui.pengajuan.id_number_placeholder') }}"
+                            @error('npm_nik') aria-invalid="true" aria-describedby="npm-nik-error" @enderror
+                        >
+                        @error('npm_nik')
+                            <p id="npm-nik-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-field">
+                        <label for="foto_identitas">{{ __('ui.pengajuan.id_photo') }}</label>
+                        <input
+                            class="lf-input @error('foto_identitas') lf-input-error @enderror"
+                            id="foto_identitas"
+                            name="foto_identitas"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            required
+                            @error('foto_identitas') aria-invalid="true" aria-describedby="foto-identitas-error" @enderror
+                        >
+                        <p class="mt-1.5 text-xs text-[var(--text-muted)]">{{ __('ui.pengajuan.id_photo_help') }}</p>
+                        @error('foto_identitas')
+                            <p id="foto-identitas-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-field">
+                        <label for="foto_selfie">{{ __('ui.pengajuan.selfie_photo') }}</label>
+                        <input
+                            class="lf-input @error('foto_selfie') lf-input-error @enderror"
+                            id="foto_selfie"
+                            name="foto_selfie"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            required
+                            @error('foto_selfie') aria-invalid="true" aria-describedby="foto-selfie-error" @enderror
+                        >
+                        <p class="mt-1.5 text-xs text-[var(--text-muted)]">{{ __('ui.pengajuan.selfie_photo_help') }}</p>
+                        @error('foto_selfie')
+                            <p id="foto-selfie-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-consent">
+                        <input
+                            class="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                            id="persetujuan"
+                            name="persetujuan"
+                            type="checkbox"
+                            value="1"
+                            required
+                            @checked(old('persetujuan'))
+                        >
+                        <label class="font-normal" for="persetujuan">
+                            {{ __('ui.pengajuan.consent') }}
+                        </label>
+                    </div>
+                    @error('persetujuan')
+                        <p class="lf-error-text mb-4">{{ $message }}</p>
+                    @enderror
+
+                    <button class="lf-btn mt-4" type="submit">{{ __('ui.pengajuan.submit') }}</button>
+                </form>
+            @endif
+        </section>
+
+        <aside class="lf-card p-5">
+            <h2 class="mb-3 text-[17px] font-semibold text-[var(--text-primary)]">{{ __('ui.pengajuan.summary_title') }}</h2>
+            <dl class="lf-definition-grid">
+                <dt>{{ __('ui.pengajuan.item_name') }}</dt>
+                <dd>{{ $barang->nama_barang }}</dd>
+                <dt>{{ __('ui.pengajuan.category') }}</dt>
+                <dd>{{ $barang->kategori?->nama_kategori ?? '-' }}</dd>
+                <dt>{{ __('ui.pengajuan.found_date') }}</dt>
+                <dd>{{ $barang->tanggal_ditemukan?->format('d/m/Y') ?? '-' }}</dd>
+                <dt>{{ __('ui.pengajuan.characteristics') }}</dt>
+                <dd>{{ $barang->deskripsi }}</dd>
+            </dl>
+
+            {{-- Satu pemicu tenang ke dialog panduan agar rincian langkah tidak berulang. --}}
+            <div class="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                <button class="lf-btn lf-btn-secondary lf-btn-sm" type="button" data-dialog-open="visitor-guide-dialog">
+                    {{ __('ui.pengajuan.guide_link_hint') }}
+                </button>
+            </div>
+
+            <div class="lf-alert mt-4">
+                {{ __('ui.pengajuan.receipt_notice') }}
+            </div>
+        </aside>
+    </div>
+</main>
 @endsection

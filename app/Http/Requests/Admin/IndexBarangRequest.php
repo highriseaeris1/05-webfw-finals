@@ -60,26 +60,13 @@ class IndexBarangRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'q.string' => 'Kata kunci pencarian harus berupa teks.',
-            'q.max' => 'Kata kunci pencarian maksimal 100 karakter.',
-            'kategori_id.integer' => 'Kategori yang dipilih tidak valid.',
-            'kategori_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
+            'q.string' => __('validation.string', ['attribute' => __('validation.attributes.q')]),
+            'q.max' => __('validation.max.string', ['attribute' => __('validation.attributes.q'), 'max' => 100]),
+            'kategori_id.integer' => __('validation.integer', ['attribute' => __('validation.attributes.kategori_id')]),
+            'kategori_id.exists' => __('validation.exists', ['attribute' => __('validation.attributes.kategori_id')]),
             'status.in' => 'Status yang dipilih tidak valid.',
-            'lokasi.string' => 'Lokasi penemuan tidak valid.',
-            'lokasi.max' => 'Lokasi penemuan maksimal 150 karakter.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'q' => 'kata kunci',
-            'kategori_id' => 'kategori',
-            'status' => 'status',
-            'lokasi' => 'lokasi penemuan',
+            'lokasi.string' => __('validation.string', ['attribute' => __('validation.attributes.lokasi')]),
+            'lokasi.max' => __('validation.max.string', ['attribute' => __('validation.attributes.lokasi'), 'max' => 150]),
         ];
     }
 }

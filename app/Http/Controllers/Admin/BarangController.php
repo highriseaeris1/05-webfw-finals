@@ -113,7 +113,7 @@ class BarangController extends Controller
 
         return redirect()
             ->route('admin.barang.index')
-            ->with('status', 'Barang temuan berhasil ditambahkan.');
+            ->with('status', __('messages.flash.barang_created'));
     }
 
     /**
@@ -159,7 +159,7 @@ class BarangController extends Controller
 
         return redirect()
             ->route('admin.barang.index')
-            ->with('status', 'Data barang berhasil diperbarui.');
+            ->with('status', __('messages.flash.barang_updated'));
     }
 
     /**
@@ -195,13 +195,13 @@ class BarangController extends Controller
         if ($hasil === 'status-terkunci') {
             return redirect()
                 ->route('admin.barang.index')
-                ->with('error', 'Barang yang sedang diajukan, sudah diambil, atau dimusnahkan tidak dapat dihapus.');
+                ->with('error', __('messages.flash.barang_delete_active_error'));
         }
 
         if ($hasil === 'punya-riwayat') {
             return redirect()
                 ->route('admin.barang.index')
-                ->with('error', 'Barang yang pernah tercatat pada permintaan, riwayat pengambilan, atau usulan pemusnahan tidak dapat dihapus.');
+                ->with('error', __('messages.flash.barang_delete_history_error'));
         }
 
         if ($barang->foto !== null) {
@@ -210,6 +210,6 @@ class BarangController extends Controller
 
         return redirect()
             ->route('admin.barang.index')
-            ->with('status', 'Data barang berhasil dihapus.');
+            ->with('status', __('messages.flash.barang_deleted'));
     }
 }

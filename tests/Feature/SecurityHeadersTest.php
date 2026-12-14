@@ -46,6 +46,22 @@ class SecurityHeadersTest extends TestCase
         $panel->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
+    public function test_csp_mengizinkan_avatar_github_hanya_untuk_gambar(): void
+    {
+        $policy = (string) $this->get('/')->assertOk()->headers->get('content-security-policy');
+
+        preg_match('/img-src ([^;]+);/', $policy, $imgSrc);
+        $this->assertNotEmpty($imgSrc[1] ?? null);
+        $this->assertStringContainsString('https://avatars.githubusercontent.com', $imgSrc[1]);
+
+        // Allowlist avatar tidak boleh bocor ke direktif lain (script/style/connect).
+        foreach (['script-src', 'style-src', 'connect-src', 'default-src'] as $direktif) {
+            if (preg_match('/'.$direktif.' ([^;]+);/', $policy, $nilai)) {
+                $this->assertStringNotContainsString('avatars.githubusercontent.com', $nilai[1]);
+            }
+        }
+    }
+
     public function test_csp_memakai_nonce_dan_tidak_mengizinkan_inline_script(): void
     {
         $response = $this->get('/')->assertOk();

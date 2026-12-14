@@ -9,8 +9,10 @@ class TransisiStatusTidakSahException extends RuntimeException
 {
     public static function untuk(string $kodeResi, StatusPermintaan $asal, StatusPermintaan $tujuan): self
     {
-        return new self(
-            "Permintaan {$kodeResi} berstatus {$asal->label()} tidak dapat diubah menjadi {$tujuan->label()}."
-        );
+        return new self(__('messages.error.invalid_transition', [
+            'kode' => $kodeResi,
+            'asal' => $asal->label(),
+            'tujuan' => $tujuan->label(),
+        ]));
     }
 }

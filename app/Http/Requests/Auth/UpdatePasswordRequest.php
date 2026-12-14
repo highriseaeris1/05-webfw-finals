@@ -37,26 +37,12 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'current_password.required' => 'Kata sandi lama wajib diisi.',
-            'current_password.string' => 'Kata sandi lama tidak valid.',
-            'current_password.current_password' => 'Kata sandi lama tidak sesuai.',
+            'current_password.string' => __('validation.string', ['attribute' => __('validation.attributes.current_password')]),
+            'current_password.current_password' => __('validation.current_password'),
             'password.required' => 'Kata sandi baru wajib diisi.',
-            'password.string' => 'Kata sandi baru tidak valid.',
+            'password.string' => __('validation.string', ['attribute' => __('validation.attributes.password')]),
             'password.min' => 'Kata sandi baru minimal :min karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-        ];
-    }
-
-    /**
-     * Nama atribut yang ditampilkan pada pesan validasi.
-     *
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'current_password' => 'kata sandi lama',
-            'password' => 'kata sandi baru',
-            'password_confirmation' => 'konfirmasi kata sandi baru',
         ];
     }
 }

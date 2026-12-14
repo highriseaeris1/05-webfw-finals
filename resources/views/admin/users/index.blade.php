@@ -1,112 +1,105 @@
 @extends('layouts.panel')
 
-@section('title', 'Kelola Pengguna | Lost and Found Fasilkom')
+@section('title', __('ui.admin.users.index_title').' | Lost and Found Fasilkom')
 
 @section('content')
     <div class="flex flex-col gap-6">
-        <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header class="lf-panel-header">
             <div>
-                <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Kelola pengguna</h1>
-                <p class="mt-1 text-[13px] text-[#6B7685]">
+                <h1 class="text-[22px] font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.admin.users.index_heading') }}</h1>
+                <p class="mt-1 text-[13px] tabular-nums text-[var(--text-muted)]">
                     @if ($search !== '')
-                        {{ $users->total() }} hasil pencarian untuk "{{ $search }}".
+                        {!! __('ui.admin.users.search_result_count', ['count' => $users->total(), 'q' => e($search)]) !!}
                     @else
-                        {{ $totalPengguna }} akun terdaftar: Admin dan Pengawas.
+                        {{ __('ui.admin.users.result_count', ['count' => $totalPengguna]) }}: {{ \App\Enums\UserRole::Admin->label() }} {{ app()->getLocale() === 'en' ? 'and' : 'dan' }} {{ \App\Enums\UserRole::Pengawas->label() }}.
                     @endif
                 </p>
             </div>
 
-            <a
-                href="{{ route('admin.users.create') }}"
-                class="inline-flex h-[41px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-            >
-                Tambah Pengguna
+            <a href="{{ route('admin.users.create') }}" class="lf-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+                {{ __('ui.admin.users.create_title') }}
             </a>
         </header>
 
-        <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div class="w-full sm:max-w-sm">
-                <label for="q" class="sr-only">Cari pengguna</label>
+        <form method="GET" action="{{ route('admin.users.index') }}" class="lf-toolbar">
+            <div class="lf-search-wrap">
+                <label for="q" class="sr-only">{{ __('ui.admin.users.search_label') }}</label>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" />
+                    <path d="m10.5 10.5 3 3" />
+                </svg>
                 <input
                     id="q"
                     name="q"
                     type="search"
                     value="{{ $search }}"
-                    placeholder="Cari nama, username, atau email"
-                    class="h-[42px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                    placeholder="{{ __('ui.admin.users.search_placeholder') }}"
+                    class="lf-input"
                 >
             </div>
 
             <div class="flex items-center gap-2">
-                <button
-                    type="submit"
-                    class="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                >
-                    Cari
+                <button type="submit" class="lf-btn">
+                    {{ __('ui.common.search') }}
                 </button>
 
                 @if ($search !== '')
-                    <a
-                        href="{{ route('admin.users.index') }}"
-                        class="inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#DDE3EC] bg-white px-4 text-sm font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA]"
-                    >
-                        Reset
+                    <a href="{{ route('admin.users.index') }}" class="lf-btn lf-btn-secondary">
+                        {{ __('ui.common.reset') }}
                     </a>
                 @endif
             </div>
         </form>
 
-        <div class="overflow-x-auto rounded-xl border border-[#DDE3EC] bg-white">
-            <table class="min-w-full text-left text-[13px]">
-                <thead class="bg-[#F4F6FA] text-xs font-medium text-[#6B7685]">
+        <div class="lf-table-wrap">
+            <table class="min-w-full text-left">
+                <thead>
                     <tr>
-                        <th scope="col" class="px-5 py-2.5">Nama</th>
-                        <th scope="col" class="px-5 py-2.5">Username</th>
-                        <th scope="col" class="px-5 py-2.5">Email</th>
-                        <th scope="col" class="px-5 py-2.5">Peran</th>
-                        <th scope="col" class="px-5 py-2.5">Status</th>
-                        <th scope="col" class="px-5 py-2.5">Aksi</th>
+                        <th scope="col">{{ __('ui.table.name') }}</th>
+                        <th scope="col">{{ __('ui.table.username') }}</th>
+                        <th scope="col">{{ __('ui.table.email') }}</th>
+                        <th scope="col">{{ __('ui.table.role') }}</th>
+                        <th scope="col">{{ __('ui.table.status') }}</th>
+                        <th scope="col" class="lf-col-actions">{{ __('ui.table.action') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#DDE3EC]">
+                <tbody>
                     @forelse ($users as $managedUser)
                         <tr>
-                            <td class="px-5 py-3.5 font-semibold text-[#1B2430]">{{ $managedUser->name }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $managedUser->username ?? '—' }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $managedUser->email }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $managedUser->role->label() }}</td>
-                            <td class="px-5 py-3.5">
+                            <td class="font-semibold">{{ $managedUser->name }}</td>
+                            <td>{{ $managedUser->username ?? '—' }}</td>
+                            <td>{{ $managedUser->email }}</td>
+                            <td>{{ $managedUser->role->label() }}</td>
+                            <td>
                                 @if ($managedUser->is_active)
-                                    <x-badge variant="success">Aktif</x-badge>
+                                    <x-badge variant="success">{{ __('ui.common.active') }}</x-badge>
                                 @else
-                                    <x-badge variant="danger">Nonaktif</x-badge>
+                                    <x-badge variant="danger">{{ __('ui.common.inactive') }}</x-badge>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <a
-                                        href="{{ route('admin.users.edit', $managedUser) }}"
-                                        class="inline-flex h-[30px] items-center justify-center rounded-[8px] border border-[#DDE3EC] bg-white px-3 text-xs font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                                    >
-                                        Edit
+                            <td class="lf-col-actions">
+                                <div>
+                                    <a href="{{ route('admin.users.edit', $managedUser) }}" class="lf-btn lf-btn-secondary !min-h-8 !px-3 !text-xs">
+                                        {{ __('ui.common.edit') }}
                                     </a>
 
                                     @if ($managedUser->is_active)
                                         @if ($managedUser->is(auth()->user()))
-                                            <span class="text-xs text-[#6B7685]">Akun Anda</span>
+                                            <span class="text-xs text-[var(--text-muted)]">{{ app()->getLocale() === 'en' ? 'Your account' : 'Akun Anda' }}</span>
                                         @else
                                             <form
                                                 method="POST"
                                                 action="{{ route('admin.users.toggle-status', $managedUser) }}"
-                                                data-confirm="Nonaktifkan akun ini?"
+                                                data-confirm="{{ __('ui.admin.users.deactivate_confirm') }}"
                                             >
                                                 @csrf
                                                 @method('PATCH')
-                                                <button
-                                                    type="submit"
-                                                    class="inline-flex h-[30px] items-center justify-center rounded-[8px] border border-[#F3C1C1] bg-[#FDE7E7] px-3 text-xs font-medium text-[#B3261E] transition hover:bg-[#FBD5D5] focus:outline-none focus:ring-2 focus:ring-[#B3261E]"
-                                                >
-                                                    Nonaktifkan
+                                                <button type="submit" class="lf-btn-danger !min-h-8 !px-3 !text-xs">
+                                                    {{ __('ui.admin.users.deactivate') }}
                                                 </button>
                                             </form>
                                         @endif
@@ -114,20 +107,17 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.users.toggle-status', $managedUser) }}"
-                                            data-confirm="Aktifkan akun ini?"
+                                            data-confirm="{{ __('ui.admin.users.activate_confirm') }}"
                                         >
                                             @csrf
                                             @method('PATCH')
-                                            <button
-                                                type="submit"
-                                                class="inline-flex h-[30px] items-center justify-center rounded-[8px] border border-[#B8E0C8] bg-[#E3F4EA] px-3 text-xs font-medium text-[#1E7B45] transition hover:bg-[#D3EFDE] focus:outline-none focus:ring-2 focus:ring-[#1E7B45]"
-                                            >
-                                                Aktifkan
+                                            <button type="submit" class="lf-btn !min-h-8 !border-[var(--status-success-border)] !bg-[var(--status-success-bg)] !px-3 !text-xs !text-[var(--status-success-text)] hover:opacity-90">
+                                                {{ __('ui.admin.users.activate') }}
                                             </button>
                                         </form>
 
                                         @if ($managedUser->is(auth()->user()))
-                                            <span class="text-xs text-[#6B7685]">Akun Anda</span>
+                                            <span class="text-xs text-[var(--text-muted)]">{{ app()->getLocale() === 'en' ? 'Your account' : 'Akun Anda' }}</span>
                                         @endif
                                     @endif
                                 </div>
@@ -135,8 +125,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-sm text-[#6B7685]">
-                                Tidak ada pengguna yang cocok dengan pencarian.
+                            <td colspan="6" class="lf-empty !border-0 !bg-transparent">
+                                {{ __('ui.admin.users.empty') }}
                             </td>
                         </tr>
                     @endforelse
@@ -145,13 +135,16 @@
         </div>
 
         @if ($users->hasPages())
-            <div>
-                {{ $users->links() }}
-            </div>
+            <div>{{ $users->links() }}</div>
         @endif
 
-        <p class="text-xs text-[#6B7685]">
-            Akun tidak dihapus agar riwayat tetap tersimpan. Status aktif/nonaktif hanya mengatur akses login akun.
+        <p class="lf-hint-inline">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" />
+                <path d="M8 7.25v3.5" />
+                <path d="M8 5.25h.01" />
+            </svg>
+            <span>{{ __('ui.admin.users.password_note') }}</span>
         </p>
     </div>
 @endsection

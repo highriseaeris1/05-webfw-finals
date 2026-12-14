@@ -43,35 +43,6 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Pesan validasi dalam Bahasa Indonesia untuk formulir login.
-     *
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'identifier.required' => 'Email atau username wajib diisi.',
-            'identifier.string' => 'Email atau username tidak valid.',
-            'identifier.max' => 'Email atau username terlalu panjang.',
-            'password.required' => 'Kata sandi wajib diisi.',
-            'password.string' => 'Kata sandi tidak valid.',
-        ];
-    }
-
-    /**
-     * Nama atribut yang ditampilkan pada pesan validasi.
-     *
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'identifier' => 'email atau username',
-            'password' => 'kata sandi',
-        ];
-    }
-
-    /**
      * Verifikasi kredensial lalu pastikan akun aktif dan berperan staf.
      *
      * @throws ValidationException
@@ -98,7 +69,7 @@ class LoginRequest extends FormRequest
 
         if (! $berhasil) {
             throw ValidationException::withMessages([
-                'auth' => 'Email/username atau kata sandi salah.',
+                'auth' => __('messages.error.auth_credentials_invalid'),
             ]);
         }
 
@@ -108,7 +79,7 @@ class LoginRequest extends FormRequest
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'auth' => 'Akun ini tidak aktif. Hubungi Admin Tata Usaha.',
+                'auth' => __('messages.error.auth_account_inactive'),
             ]);
         }
 
@@ -120,7 +91,7 @@ class LoginRequest extends FormRequest
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'auth' => 'Akun ini tidak memiliki akses ke panel staf.',
+                'auth' => __('messages.error.auth_no_panel_access'),
             ]);
         }
     }

@@ -48,6 +48,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda telah keluar.');
+        return redirect()->route('login')->with('status', __('messages.flash.logged_out'));
     }
 }

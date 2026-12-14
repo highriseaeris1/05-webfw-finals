@@ -20,17 +20,18 @@ class CreateAdminCommand extends Command
 
     public function handle(): int
     {
-        $name = $this->option('name') ?: $this->ask('Nama lengkap Admin');
-        $username = $this->option('username') ?: $this->ask('Username Admin');
-        $email = $this->option('email') ?: $this->ask('Email Admin');
-        $password = $this->option('password') ?: $this->secret('Kata sandi Admin (minimal 8 karakter)');
-
         // Di produksi, kata sandi wajib lewat prompt agar tidak tersimpan di riwayat shell.
+        // Periksa sebelum prompt lain agar perintah yang ditolak tidak meminta data sia-sia.
         if ($this->option('password') !== null && app()->environment('production')) {
             $this->error('Opsi --password tidak diizinkan di produksi. Masukkan kata sandi melalui prompt.');
 
             return self::FAILURE;
         }
+
+        $name = $this->option('name') ?: $this->ask('Nama lengkap Admin');
+        $username = $this->option('username') ?: $this->ask('Username Admin');
+        $email = $this->option('email') ?: $this->ask('Email Admin');
+        $password = $this->option('password') ?: $this->secret('Kata sandi Admin (minimal 8 karakter)');
 
         $validator = Validator::make([
             'name' => $name,

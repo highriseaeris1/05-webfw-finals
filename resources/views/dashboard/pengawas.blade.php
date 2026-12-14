@@ -1,84 +1,131 @@
 @extends('layouts.panel')
 
-@section('title', 'Dashboard Pengawas | Lost and Found Fasilkom')
+@section('title', __('ui.dashboard.supervisor_title').' | Lost and Found Fasilkom')
 
 @section('content')
     <div class="flex flex-col gap-6">
-        <header>
-            <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Dashboard pengawas</h1>
-            <p class="mt-1 text-[13px] text-[#6B7685]">Pantau pengelolaan barang dan setujui usulan pemusnahan.</p>
+        <header class="lf-panel-header">
+            <div>
+                <h1 class="text-[22px] font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.dashboard.supervisor_heading') }}</h1>
+                <p class="mt-1 text-[13px] text-[var(--text-muted)]">{{ __('ui.dashboard.supervisor_intro') }}</p>
+            </div>
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([
-                ['label' => 'Usulan pemusnahan', 'value' => $usulanPemusnahan],
-                ['label' => 'Diambil bulan ini', 'value' => $diambilBulanIni],
-                ['label' => 'Barang masuk bulan ini', 'value' => $barangMasukBulanIni],
-                ['label' => 'Dimusnahkan tahun ini', 'value' => $dimusnahkanTahunIni],
-            ] as $metric)
-                <div class="rounded-[10px] border border-[#DDE3EC] bg-white p-3">
-                    <p class="text-xs text-[#6B7685]">{{ $metric['label'] }}</p>
-                    <p class="mt-0.5 text-2xl font-semibold text-[#1B2430]">{{ $metric['value'] }}</p>
+            <a href="{{ route('pengawas.pemusnahan.index') }}" class="lf-kpi">
+                <div class="lf-kpi__head">
+                    <span>{{ __('ui.nav.pemusnahan') }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
                 </div>
-            @endforeach
+                <p class="lf-kpi__value {{ $usulanPemusnahan > 0 ? 'lf-kpi__value--warn' : '' }}">{{ $usulanPemusnahan }}</p>
+            </a>
+
+            <a href="{{ route('pengawas.riwayat.index') }}" class="lf-kpi">
+                <div class="lf-kpi__head">
+                    <span>{{ __('ui.dashboard_metric.collected_this_month') }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <path d="m9 11 3 3L22 4" />
+                    </svg>
+                </div>
+                <p class="lf-kpi__value">{{ $diambilBulanIni }}</p>
+            </a>
+
+            <a href="{{ route('pengawas.laporan.index') }}" class="lf-kpi">
+                <div class="lf-kpi__head">
+                    <span>{{ __('ui.dashboard_metric.items_entered_this_month') }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                        <path d="m3.3 7 8.7 5 8.7-5" />
+                        <path d="M12 22V12" />
+                    </svg>
+                </div>
+                <p class="lf-kpi__value">{{ $barangMasukBulanIni }}</p>
+            </a>
+
+            <div class="lf-kpi">
+                <div class="lf-kpi__head">
+                    <span>{{ __('ui.dashboard_metric.disposed_this_year') }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="20" height="5" x="2" y="3" rx="1" />
+                        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+                        <path d="M10 12h4" />
+                    </svg>
+                </div>
+                <p class="lf-kpi__value">{{ $dimusnahkanTahunIni }}</p>
+            </div>
         </div>
 
-        <section class="rounded-2xl border border-[#DDE3EC] bg-white p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <section class="lf-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-semibold text-[#1B2430]">Ringkasan permintaan pengambilan</h2>
-                    <p class="mt-0.5 text-xs text-[#6B7685]">Rekap transaksi seluruh status dan pengajuan hari ini.</p>
+                    <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.report_summary_title') }}</h2>
+                    <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.report_summary_intro') }}</p>
                 </div>
-                <span class="rounded-[10px] border border-[#DDE3EC] bg-[#F4F6FA] px-3 py-1.5 text-xs font-medium text-[#1B2430]">
-                    Hari ini: {{ $permintaanHariIni }}
+                <span class="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium tabular-nums text-[var(--text-primary)]">
+                    {{ __('ui.common.today') }} {{ $permintaanHariIni }}
                 </span>
             </div>
 
-            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                @foreach ([
-                    ['label' => 'Total', 'value' => $totalPermintaan],
-                    ['label' => 'Diajukan', 'value' => $permintaanPerStatus['diajukan']],
-                    ['label' => 'Disetujui', 'value' => $permintaanPerStatus['disetujui']],
-                    ['label' => 'Diambil', 'value' => $permintaanPerStatus['diambil']],
-                    ['label' => 'Ditolak', 'value' => $permintaanPerStatus['ditolak']],
-                ] as $item)
-                    <div class="rounded-[10px] border border-[#DDE3EC] bg-[#F4F6FA] p-3">
-                        <p class="text-[11px] text-[#6B7685]">{{ $item['label'] }}</p>
-                        <p class="mt-0.5 text-lg font-semibold text-[#1B2430]">{{ $item['value'] }}</p>
-                    </div>
-                @endforeach
+            <div class="lf-metric-strip mt-4">
+                <div class="lf-metric-strip__cell">
+                    <p class="lf-metric-strip__label">{{ __('ui.dashboard_metric.total_requests') }}</p>
+                    <p class="lf-metric-strip__val">{{ $totalPermintaan }}</p>
+                </div>
+                <div class="lf-metric-strip__cell lf-metric-strip__cell--warn">
+                    <p class="lf-metric-strip__label">{{ \App\Enums\StatusPermintaan::Diajukan->label() }}</p>
+                    <p class="lf-metric-strip__val lf-metric-strip__val--warn">{{ $permintaanPerStatus['diajukan'] }}</p>
+                </div>
+                <div class="lf-metric-strip__cell lf-metric-strip__cell--info">
+                    <p class="lf-metric-strip__label">{{ \App\Enums\StatusPermintaan::Disetujui->label() }}</p>
+                    <p class="lf-metric-strip__val lf-metric-strip__val--info">{{ $permintaanPerStatus['disetujui'] }}</p>
+                </div>
+                <div class="lf-metric-strip__cell lf-metric-strip__cell--success">
+                    <p class="lf-metric-strip__label">{{ \App\Enums\StatusPermintaan::Diambil->label() }}</p>
+                    <p class="lf-metric-strip__val lf-metric-strip__val--success">{{ $permintaanPerStatus['diambil'] }}</p>
+                </div>
+                <div class="lf-metric-strip__cell lf-metric-strip__cell--danger">
+                    <p class="lf-metric-strip__label">{{ \App\Enums\StatusPermintaan::Ditolak->label() }}</p>
+                    <p class="lf-metric-strip__val lf-metric-strip__val--danger">{{ $permintaanPerStatus['ditolak'] }}</p>
+                </div>
             </div>
         </section>
 
         <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <div class="flex flex-col gap-6">
+            {{-- min-w-0 wajib: tanpa ini tabel di dalamnya memaksa lebar kolom
+                 melebihi viewport ponsel sehingga halaman ikut bergeser. --}}
+            <div class="flex min-w-0 flex-col gap-6">
                 <section class="flex flex-col gap-3">
                     <div>
-                        <h2 class="text-base font-semibold text-[#1B2430]">Kandidat pemusnahan (&gt; 3 tahun)</h2>
-                        <p class="mt-0.5 text-xs text-[#6B7685]">Barang berstatus tersedia yang melewati batas simpan 3 tahun. Admin dapat mengusulkan pemusnahan dari menu Umur barang.</p>
+                        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.disposal_candidates_title') }}</h2>
+                        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.disposal_candidates_intro') }}</p>
                     </div>
 
                     @if ($kandidatPemusnahan->isEmpty())
-                        <div class="rounded-2xl border border-[#DDE3EC] bg-white px-6 py-8 text-center">
-                            <p class="text-sm font-medium text-[#1B2430]">Tidak ada kandidat pemusnahan</p>
-                            <p class="mt-1 text-xs text-[#6B7685]">Belum ada barang tersedia yang berumur lebih dari 3 tahun.</p>
+                        <div class="lf-empty">
+                            <p class="!text-sm font-medium text-[var(--text-primary)]">{{ __('ui.dashboard.disposal_empty_title') }}</p>
+                            <p class="mt-1 text-xs">{{ __('ui.dashboard.disposal_empty_body') }}</p>
                         </div>
                     @else
-                        <div class="overflow-x-auto rounded-xl border border-[#DDE3EC] bg-white">
-                            <table class="min-w-full text-left text-[13px]">
-                                <thead class="bg-[#F4F6FA] text-xs font-medium text-[#6B7685]">
+                        <div class="lf-table-wrap">
+                            <table class="min-w-full text-left">
+                                <thead>
                                     <tr>
-                                        <th scope="col" class="px-4 py-2.5">Nama barang</th>
-                                        <th scope="col" class="px-4 py-2.5">Kategori</th>
-                                        <th scope="col" class="px-4 py-2.5">Tanggal ditemukan</th>
+                                        <th scope="col">{{ __('ui.table.item_name') }}</th>
+                                        <th scope="col">{{ __('ui.table.category') }}</th>
+                                        <th scope="col" class="lf-col-num">{{ __('ui.table.found_date') }}</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-[#DDE3EC]">
+                                <tbody>
                                     @foreach ($kandidatPemusnahan as $item)
                                         <tr>
-                                            <td class="px-4 py-3 font-medium text-[#1B2430]">{{ $item->nama_barang }}</td>
-                                            <td class="px-4 py-3 text-[#6B7685]">{{ $item->kategori?->nama_kategori ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#1B2430]">{{ $item->tanggal_ditemukan->format('d M Y') }}</td>
+                                            <td class="font-medium">{{ $item->nama_barang }}</td>
+                                            <td>{{ $item->kategori?->nama_kategori ?? '—' }}</td>
+                                            <td class="lf-col-num">{{ $item->tanggal_ditemukan->translatedFormat('d M Y') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -89,35 +136,35 @@
 
                 <section class="flex flex-col gap-3">
                     <div>
-                        <h2 class="text-base font-semibold text-[#1B2430]">Riwayat pengambilan (hanya lihat)</h2>
-                        <p class="mt-0.5 text-xs text-[#6B7685]">Lima penyerahan barang terbaru kepada pemohon.</p>
+                        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.recent_history_title') }}</h2>
+                        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.recent_history_intro') }}</p>
                     </div>
 
                     @if ($riwayatDiambilTerbaru->isEmpty())
-                        <div class="rounded-2xl border border-[#DDE3EC] bg-white px-6 py-8 text-center">
-                            <p class="text-sm font-medium text-[#1B2430]">Belum ada pengambilan selesai</p>
-                            <p class="mt-1 text-xs text-[#6B7685]">Permintaan berstatus diambil akan tampil di sini.</p>
+                        <div class="lf-empty">
+                            <p class="!text-sm font-medium text-[var(--text-primary)]">{{ __('ui.dashboard.recent_history_empty_title') }}</p>
+                            <p class="mt-1 text-xs">{{ __('ui.dashboard.recent_history_empty_body') }}</p>
                         </div>
                     @else
-                        <div class="overflow-x-auto rounded-xl border border-[#DDE3EC] bg-white">
-                            <table class="min-w-full text-left text-[13px]">
-                                <thead class="bg-[#F4F6FA] text-xs font-medium text-[#6B7685]">
+                        <div class="lf-table-wrap">
+                            <table class="min-w-full text-left">
+                                <thead>
                                     <tr>
-                                        <th scope="col" class="px-4 py-2.5">Kode resi</th>
-                                        <th scope="col" class="px-4 py-2.5">Pemohon</th>
-                                        <th scope="col" class="px-4 py-2.5">Barang</th>
-                                        <th scope="col" class="px-4 py-2.5">Tanggal diambil</th>
-                                        <th scope="col" class="px-4 py-2.5">Diserahkan oleh</th>
+                                        <th scope="col">{{ __('ui.table.receipt') }}</th>
+                                        <th scope="col">{{ __('ui.table.applicant') }}</th>
+                                        <th scope="col">{{ __('ui.table.item') }}</th>
+                                        <th scope="col" class="lf-col-num">{{ __('ui.table.collected_at') }}</th>
+                                        <th scope="col">{{ __('ui.table.handed_over_by') }}</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-[#DDE3EC]">
+                                <tbody>
                                     @foreach ($riwayatDiambilTerbaru as $riwayat)
                                         <tr>
-                                            <td class="px-4 py-3 font-medium text-[#1B2430]">{{ $riwayat->permintaan?->kode_resi ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#1B2430]">{{ $riwayat->permintaan?->nama_pemohon ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#1B2430]">{{ $riwayat->barang?->nama_barang ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->tanggal_diambil?->format('d M Y H:i') ?? '—' }}</td>
-                                            <td class="px-4 py-3 text-[#6B7685]">{{ $riwayat->admin?->name ?? '—' }}</td>
+                                            <td class="font-medium tabular-nums">{{ $riwayat->permintaan?->kode_resi ?? '—' }}</td>
+                                            <td>{{ $riwayat->permintaan?->nama_pemohon ?? '—' }}</td>
+                                            <td>{{ $riwayat->barang?->nama_barang ?? '—' }}</td>
+                                            <td class="lf-col-num">{{ $riwayat->tanggal_diambil?->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                                            <td>{{ $riwayat->admin?->name ?? '—' }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -127,55 +174,68 @@
                 </section>
             </div>
 
-            <aside class="h-fit rounded-2xl border border-[#DDE3EC] bg-white p-5">
-                <h2 class="text-base font-semibold text-[#1B2430]">Laporan rekap</h2>
-                <p class="mt-1 text-xs text-[#6B7685]">Pilih periode, lalu cetak atau ekspor.</p>
+            <aside class="lf-card h-fit min-w-0 p-5">
+                <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.report_title') }}</h2>
+                <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.report_intro') }}</p>
 
                 <form method="GET" action="{{ route('pengawas.laporan.index') }}" class="mt-4 flex flex-col gap-3">
-                    <div>
-                        <label for="laporan-tanggal-awal" class="block text-xs font-medium text-[#6B7685]">Tanggal awal</label>
+                    <div class="lf-field !mb-0">
+                        <label for="laporan-tanggal-awal">{{ __('ui.common.start_date') }}</label>
                         <input
                             id="laporan-tanggal-awal"
                             name="tanggal_awal"
                             type="date"
                             value="{{ now()->startOfMonth()->toDateString() }}"
-                            class="mt-1 block h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                            class="lf-input tabular-nums"
                         >
                     </div>
 
-                    <div>
-                        <label for="laporan-tanggal-akhir" class="block text-xs font-medium text-[#6B7685]">Tanggal akhir</label>
+                    <div class="lf-field !mb-0">
+                        <label for="laporan-tanggal-akhir">{{ __('ui.common.end_date') }}</label>
                         <input
                             id="laporan-tanggal-akhir"
                             name="tanggal_akhir"
                             type="date"
                             value="{{ now()->toDateString() }}"
-                            class="mt-1 block h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                            class="lf-input tabular-nums"
                         >
                     </div>
 
-                    <button
-                        type="submit"
-                        class="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                    >
-                        Lihat laporan
-                    </button>
+                    <div class="border-t border-[var(--border-hairline)] pt-3">
+                        <button type="submit" class="lf-btn w-full">
+                            {{ __('ui.dashboard.report_summary_label') }}
+                        </button>
+                    </div>
 
-                    <button
-                        type="submit"
-                        formaction="{{ route('pengawas.laporan.pdf') }}"
-                        class="inline-flex h-[40px] items-center justify-center rounded-[10px] border border-[#DDE3EC] bg-white px-4 text-sm font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                    >
-                        Cetak PDF
-                    </button>
+                    <div class="flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-3">
+                        <button
+                            type="submit"
+                            formaction="{{ route('pengawas.laporan.pdf') }}"
+                            class="lf-btn lf-btn-secondary w-full"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                                <path d="M10 9H8" />
+                                <path d="M16 13H8" />
+                                <path d="M16 17H8" />
+                            </svg>
+                            {{ __('ui.pengawas.laporan.print_pdf') }}
+                        </button>
 
-                    <button
-                        type="submit"
-                        formaction="{{ route('pengawas.laporan.excel') }}"
-                        class="inline-flex h-[40px] items-center justify-center rounded-[10px] border border-[#DDE3EC] bg-white px-4 text-sm font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                    >
-                        Ekspor Excel
-                    </button>
+                        <button
+                            type="submit"
+                            formaction="{{ route('pengawas.laporan.excel') }}"
+                            class="lf-btn lf-btn-secondary w-full"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" x2="12" y1="15" y2="3" />
+                            </svg>
+                            {{ __('ui.pengawas.laporan.export_excel') }}
+                        </button>
+                    </div>
                 </form>
             </aside>
         </div>
