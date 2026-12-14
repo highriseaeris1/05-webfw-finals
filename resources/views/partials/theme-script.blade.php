@@ -1,4 +1,5 @@
-<script nonce="{{ $cspNonce }}">
+{{-- Halaman error dirender sebelum middleware CSP berjalan sehingga nonce belum ada; atributnya hanya dicetak bila nilainya tersedia. --}}
+<script{!! empty($cspNonce) ? '' : ' nonce="'.e($cspNonce).'"' !!}>
     (function () {
         const key = 'lf-theme';
         const root = document.documentElement;
