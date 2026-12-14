@@ -64,9 +64,8 @@
   (`layouts/panel`). Footer memuat kata lambang `UNSIKA` berbingkai tipis
   yang mengikuti warna teks tema aktif, bersama teks bertumpuk
   `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
-  resmi UNSIKA (Instagram `official.unsika`, YouTube `@unsikaofficial6229`)
-  dan Fasilkom (Instagram `fasilkomunsika`, YouTube
-  `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom, serta
+  Fasilkom (Instagram `fasilkomunsika`, email `fasilkom@unsika.ac.id`, telepon
+  `+62 878-9631-4494`), sesuai permintaan tim pada 14 Desember 2026, serta
   tautan `Tim Pengembang` / `Development Team` menuju halaman `/tim-pengembang`
   (baris kohort `Angkatan 2024` / `Class of 2024`) yang menampilkan lima anggota resmi
   dengan avatar GitHub live; entri pemelihara memakai nama tampilan GitHub dinamis
