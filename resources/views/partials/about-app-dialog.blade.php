@@ -1,7 +1,6 @@
 <dialog id="about-app-dialog" class="guide-dialog about-dialog" aria-labelledby="about-app-title">
     <div class="guide-dialog__header">
         <div class="min-w-0">
-            <p class="guide-eyebrow">{{ __('ui.about.eyebrow') }}</p>
             <h2 id="about-app-title" class="text-base font-semibold text-[var(--text-primary)]">
                 {{ __('ui.about.title') }}
             </h2>
@@ -46,17 +45,6 @@
         </dl>
 
         <p class="about-dialog__body-text">{{ __('ui.about.body') }}</p>
-        <p class="about-dialog__body-text">{{ __('ui.about.privacy') }}</p>
-
-        <div class="guide-dialog__privacy about-dialog__privacy">
-            <h3 class="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 1.5 13 3v4c0 3.5-2 5.8-5 7.5C5 12.8 3 10.5 3 7V3l5-1.5ZM5.8 8l1.6 1.6L10.8 6" />
-                </svg>
-                <span>{{ __('ui.guide.privacy_title') }}</span>
-            </h3>
-            <p class="mt-1">{{ __('ui.guide.privacy_body') }}</p>
-        </div>
     </div>
 
     <div class="guide-dialog__footer about-dialog__footer">
