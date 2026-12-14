@@ -119,7 +119,7 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
 - Halaman Tanya Jawab publik di `/faq` dengan empat kategori; tautan teks di footer
   dan di dalam dialog Panduan, bukan tombol header.
 - Avatar dan nama tampilan GitHub anggota tim diambil dinamis dari GitHub API.
-- Atika dan Ratu tampil polos hanya dengan nama dan NPM tanpa profil GitHub, atas permintaan mereka berdua.
+- Atika dan Ratu tampil tanpa profil GitHub atas permintaan mereka berdua: hanya nama, NPM, dan penampung inisial seukuran avatar lain agar baris tetap sejajar.
 - Header publik: switcher bahasa/tema selalu di kiri Panduan, Cek Status, dan Masuk Staf.
 - Sidebar panel sejajar satu sumbu di keadaan terbuka maupun terlipat.
 
