@@ -51,17 +51,17 @@
             <h2 class="footer-identitas__heading">{{ __('ui.footer.contact_heading') }}</h2>
             <ul class="footer-identitas__list">
                 <li>
-                    <a href="mailto:info@unsika.ac.id" class="footer-identitas__link footer-identitas__link--social">
+                    <a href="mailto:fasilkom@unsika.ac.id" class="footer-identitas__link footer-identitas__link--social">
                         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
                             <rect x="1.5" y="3.5" width="13" height="9" rx="1.6" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 4.5 5.75 4 5.75-4" />
                         </svg>
-                        <span>info@unsika.ac.id</span>
+                        <span>fasilkom@unsika.ac.id</span>
                     </a>
                 </li>
                 <li>
                     <a
-                        href="https://www.instagram.com/official.unsika/"
+                        href="https://www.instagram.com/fasilkomunsika/?igshid=dzh5zZzR6YXRxUW9Wk"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="footer-identitas__link footer-identitas__link--social"
@@ -71,21 +71,18 @@
                             <circle cx="8" cy="8" r="2.75" />
                             <circle cx="11.5" cy="4.5" r="0.6" fill="currentColor" stroke="none" />
                         </svg>
-                        <span>@official.unsika</span>
+                        <span>@fasilkomunsika</span>
                     </a>
                 </li>
                 <li>
                     <a
-                        href="https://www.youtube.com/@unsikaofficial6229"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="tel:+6287896314494"
                         class="footer-identitas__link footer-identitas__link--social"
                     >
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-                            <rect x="1.5" y="3.25" width="13" height="9.5" rx="2.5" />
-                            <path stroke-linejoin="round" d="M6.75 6.25 10.25 8l-3.5 1.75v-3.5Z" />
+                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 2h3l1.5 4.5L5 8.5a12 12 0 0 0 5.5 5.5l2-2.5L17 13v3c0 .6-.4 1-1 1A15 15 0 0 1 2 3c0-.6.4-1 1-1Z" transform="scale(0.85)" />
                         </svg>
-                        <span>UNSIKA Official</span>
+                        <span>+62 878-9631-4494</span>
                     </a>
                 </li>
             </ul>

@@ -38,25 +38,33 @@
             </li>
             @foreach ($members as $member)
                 <li>
-                    <a
-                        href="{{ $member['url'] }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="lf-team-member lf-team-member--link"
-                    >
-                        <span class="lf-team-member__avatar" aria-hidden="true">
-                            <img
-                                src="{{ $member['avatar'] }}"
-                                alt=""
-                                width="40"
-                                height="40"
-                                loading="lazy"
-                                class="lf-team-member__avatar-img"
-                            >
-                        </span>
-                        <span class="lf-team-member__name">{{ $member['nama'] }}</span>
-                        <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
-                    </a>
+                    @if ($member['url'])
+                        <a
+                            href="{{ $member['url'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="lf-team-member lf-team-member--link"
+                        >
+                            <span class="lf-team-member__avatar" aria-hidden="true">
+                                <img
+                                    src="{{ $member['avatar'] }}"
+                                    alt=""
+                                    width="40"
+                                    height="40"
+                                    loading="lazy"
+                                    class="lf-team-member__avatar-img"
+                                >
+                            </span>
+                            <span class="lf-team-member__name">{{ $member['nama'] }}</span>
+                            <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
+                        </a>
+                    @else
+                        {{-- Tanpa profil GitHub atas permintaan anggota yang bersangkutan: cukup nama dan NPM. --}}
+                        <div class="lf-team-member">
+                            <span class="lf-team-member__name">{{ $member['nama'] }}</span>
+                            <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
+                        </div>
+                    @endif
                 </li>
             @endforeach
         </ul>
