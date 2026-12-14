@@ -113,7 +113,7 @@
             type="button"
             popovertarget="team-members-popover"
             aria-haspopup="dialog"
-            class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[var(--accent-ink)] transition hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
+            class="footer-identitas__team inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[var(--accent-ink)] transition hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
         >
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2 0 3.5 1 3.5 2.5V12H2.5v-1C2.5 9.5 4 8.5 6 8.5Zm4.6-.4a2.5 2.5 0 0 0 0-4.6M11 8.6c1.2.3 2 1.1 2 2.4v1" />

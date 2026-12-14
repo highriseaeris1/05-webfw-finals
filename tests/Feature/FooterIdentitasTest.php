@@ -163,6 +163,11 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('Fasilkom UNSIKA')
             ->assertSee('Universitas Singaperbangsa Karawang')
             ->assertSee('footer-identitas__wordstack', false)
+            // Kedua lambang dibungkus satu wadah berlabel agar pembaca layar membacanya sekali.
+            ->assertSee('footer-identitas__crestset', false)
+            ->assertSee('role="img"', false)
+            ->assertSee('aria-label="Lambang Universitas Singaperbangsa Karawang dan Fakultas Ilmu Komputer"', false)
+            ->assertSee('footer-identitas__group-label', false)
             ->assertDontSee('unsika-wordmark', false)
             ->assertDontSee('Fasilkom · Lost &amp; Found', false)
             ->assertSee('https://www.instagram.com/official.unsika/', false)
