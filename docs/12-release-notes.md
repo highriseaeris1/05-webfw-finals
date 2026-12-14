@@ -58,9 +58,8 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
   - kata lambang `UNSIKA` berbingkai tipis yang otomatis mengikuti warna teks tema terang
     maupun gelap, tanpa memuat berkas gambar sama sekali, bersama teks bertumpuk
     `Fasilkom` / `Universitas Singaperbangsa Karawang`;
-  - empat tautan ikon sosial resmi UNSIKA (Instagram `official.unsika`, YouTube
-    `@unsikaofficial6229`) dan Fasilkom (Instagram `fasilkomunsika`, YouTube
-    `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom;
+  - tiga kontak Fasilkom (Instagram `fasilkomunsika`, email
+    `fasilkom@unsika.ac.id`, telepon `+62 878-9631-4494`);
   - tombol popover `Tim Pengembang` / `Development Team` (`#team-members-popover`, baris
     kohort `Angkatan 2024` / `Class of 2024`) yang
     menampilkan entri unggulan pemelihara dengan avatar GitHub live (label kini `Link GitHub` / `GitHub link` di halaman `/tim-pengembang`)
@@ -120,6 +119,7 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
 - Halaman Tanya Jawab publik di `/faq` dengan empat kategori; tautan teks di footer
   dan di dalam dialog Panduan, bukan tombol header.
 - Avatar dan nama tampilan GitHub anggota tim diambil dinamis dari GitHub API.
+- Atika dan Ratu tampil polos hanya dengan nama dan NPM tanpa profil GitHub, atas permintaan mereka berdua.
 - Header publik: switcher bahasa/tema selalu di kiri Panduan, Cek Status, dan Masuk Staf.
 - Sidebar panel sejajar satu sumbu di keadaan terbuka maupun terlipat.
 

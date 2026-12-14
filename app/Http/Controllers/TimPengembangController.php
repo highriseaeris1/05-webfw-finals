@@ -13,17 +13,19 @@ class TimPengembangController extends Controller
      * GitHub diambil dinamis dari GitHub API agar ikut berubah saat pemilik
      * mengganti foto profil; nama tetap seperti yang tercatat di proyek.
      * Hasil di-cache 1 jam agar tidak memukul rate limit API.
+     *
      * @var array<int, array{key: string, nama: string, npm: string, github: string}>
      */
     private array $anggota = [
-        ['key' => 'atika', 'nama' => 'Atika', 'npm' => '2410631170013', 'github' => 'atikasarii', 'avatar' => 'https://avatars.githubusercontent.com/u/186988355?s=96&v=4'],
-        ['key' => 'ratu', 'nama' => 'Ratu', 'npm' => '2410631170044', 'github' => 'who-ratuu', 'avatar' => 'https://avatars.githubusercontent.com/u/186609742?s=96&v=4'],
+        ['key' => 'atika', 'nama' => 'Atika', 'npm' => '2410631170013', 'github' => null],
+        ['key' => 'ratu', 'nama' => 'Ratu', 'npm' => '2410631170044', 'github' => null],
         ['key' => 'ibnu', 'nama' => 'Ibnu', 'npm' => '2410631170075', 'github' => 'Noot002', 'avatar' => 'https://avatars.githubusercontent.com/u/186346433?s=96&v=4'],
         ['key' => 'dean', 'nama' => 'Deandra', 'npm' => '2410631170133', 'github' => 'Redwinter666', 'avatar' => 'https://avatars.githubusercontent.com/u/142370520?s=96&v=4'],
     ];
 
     /**
      * Ambil foto profil dinamis dari GitHub API untuk satu username.
+     *
      * @return array{avatar: string, url: string}
      */
     private function profilGitHub(string $username, array $cadangan): array
@@ -54,6 +56,7 @@ class TimPengembangController extends Controller
      * diambil dinamis dari GitHub API (field name publik), bukan dari
      * username login, agar ikut berubah saat display name di GitHub diubah.
      * Hasil di-cache 1 jam agar tidak memukul rate limit API.
+     *
      * @return array{name: string, avatar: string, url: string, login: string}
      */
     private function maintainer(): array
@@ -89,9 +92,15 @@ class TimPengembangController extends Controller
     public function index(): View
     {
         $members = collect($this->anggota)->map(function (array $member) {
+            // Anggota tanpa GitHub (Atika dan Ratu, atas permintaan mereka)
+            // tampil polos hanya dengan nama dan NPM, tanpa avatar dan tautan.
+            if ($member['github'] === null) {
+                return array_merge($member, ['avatar' => null, 'url' => null]);
+            }
+
             $profil = $this->profilGitHub($member['github'], [
                 'avatar' => 'https://avatars.githubusercontent.com/u/0?s=96&v=4',
-                'url' => 'https://github.com/' . $member['github'],
+                'url' => 'https://github.com/'.$member['github'],
             ]);
 
             return array_merge($member, $profil);

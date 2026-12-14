@@ -76,10 +76,12 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('Universitas Singaperbangsa Karawang')
             ->assertSee('Tata Usaha Fakultas Ilmu Komputer')
             ->assertSee('Fasilkom UNSIKA')
-            ->assertSee('info@unsika.ac.id')
+            ->assertSee('fasilkom@unsika.ac.id')
+            ->assertSee('+62 878-9631-4494')
             ->assertSee(route('tim-pengembang'), false)
-            ->assertSee('https://www.instagram.com/official.unsika/', false)
-            ->assertSee('https://www.youtube.com/@unsikaofficial6229', false)
+            ->assertSee('https://www.instagram.com/fasilkomunsika/', false)
+            ->assertDontSee('https://www.instagram.com/official.unsika/', false)
+            ->assertDontSee('info@unsika.ac.id')
             ->assertDontSee('Hideo Kojima')
             ->assertDontSee('@highriseaeris1')
             ->assertDontSee('team-members-popover', false)
@@ -122,6 +124,8 @@ class FooterIdentitasTest extends TestCase
             ->assertDontSee('Ibnu Rahman Mulmuflihun')
             ->assertDontSee('Deandra Putra Yuriansyah')
             ->assertDontSee('@highriseaeris1')
+            ->assertDontSee('github.com/atikasarii', false)
+            ->assertDontSee('github.com/who-ratuu', false)
             ->assertDontSee('Leader')
             ->assertDontSee('Ketua')
             ->assertDontSee('Koordinator');
@@ -157,10 +161,11 @@ class FooterIdentitasTest extends TestCase
         $response = $this->get(route('beranda'));
 
         $response->assertOk()
-            ->assertSee('https://www.instagram.com/official.unsika/', false)
-            ->assertSee('https://www.youtube.com/@unsikaofficial6229', false)
-            ->assertDontSee('https://www.instagram.com/fasilkomunsika/', false)
-            ->assertDontSee('https://www.youtube.com/@fasilkomunsikaofficial8915', false);
+            ->assertSee('https://www.instagram.com/fasilkomunsika/', false)
+            ->assertSee('tel:+6287896314494', false)
+            ->assertSee('mailto:fasilkom@unsika.ac.id', false)
+            ->assertDontSee('https://www.instagram.com/official.unsika/', false)
+            ->assertDontSee('https://www.youtube.com/@unsikaofficial6229', false);
     }
 
     public function test_footer_identitas_punya_aturan_mode_gelap(): void
