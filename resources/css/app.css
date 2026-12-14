@@ -4545,7 +4545,8 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -4573,7 +4574,7 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
 }
 
 .about-dialog__meta {
-    margin-top: 1rem;
+    margin-top: 0;
 }
 
 .about-dialog__body-text {
