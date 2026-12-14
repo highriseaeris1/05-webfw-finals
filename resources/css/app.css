@@ -4712,3 +4712,17 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         display: none !important;
     }
 }
+
+/*
+ * Penampung avatar inisial untuk anggota tanpa profil GitHub (Atika, Ratu).
+ * Kotaknya sama persis dengan avatar foto lain (40px, radius, hairline);
+ * isinya satu huruf dari nama agar baris tetap berirama tanpa foto palsu.
+ */
+.lf-team-member__avatar--initials {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}

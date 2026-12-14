@@ -129,6 +129,8 @@ class FooterIdentitasTest extends TestCase
             ->assertDontSee('Leader')
             ->assertDontSee('Ketua')
             ->assertDontSee('Koordinator');
+
+        $this->assertStringContainsString('lf-team-member__avatar--initials', (string) $response->getContent());
     }
 
     public function test_footer_identitas_berbahasa_inggris_setelah_ganti_locale(): void

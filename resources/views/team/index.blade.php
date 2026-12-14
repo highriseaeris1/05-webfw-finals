@@ -59,8 +59,11 @@
                             <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
                         </a>
                     @else
-                        {{-- Tanpa profil GitHub atas permintaan anggota yang bersangkutan: cukup nama dan NPM. --}}
+                        {{-- Tanpa profil GitHub atas permintaan anggota yang bersangkutan: inisial sebagai penampung avatar. --}}
                         <div class="lf-team-member">
+                            <span class="lf-team-member__avatar lf-team-member__avatar--initials" aria-hidden="true">
+                                {{ mb_strtoupper(mb_substr($member['nama'], 0, 1)) }}
+                            </span>
                             <span class="lf-team-member__name">{{ $member['nama'] }}</span>
                             <span class="lf-team-member__npm">{{ $member['npm'] }}</span>
                         </div>
