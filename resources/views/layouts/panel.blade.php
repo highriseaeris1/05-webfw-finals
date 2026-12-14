@@ -8,7 +8,7 @@
         <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('icon.png') }}">
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-        <meta name="theme-color" content="#151514">
+        <meta name="theme-color" content="#0a0f16">
 
         @include('partials.theme-script')
 

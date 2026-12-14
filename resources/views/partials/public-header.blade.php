@@ -1,20 +1,30 @@
+{{--
+    Header publik: identitas sistem dengan logo Lost and Found,
+    aksi pengunjung (panduan, cek status), lalu kontrol bahasa, tema, dan masuk staf.
+--}}
 <header class="lf-header">
-    <div class="lf-header-inner mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 px-5">
-        <a href="{{ route('beranda') }}" class="flex min-w-0 items-center gap-2.5 no-underline">
+    <div class="lf-header-inner">
+        <a href="{{ route('beranda') }}" class="lf-header__brand">
             <img
                 src="{{ asset('icon.png') }}"
                 alt="Logo Lost and Found Fasilkom"
-                width="36"
-                height="36"
-                class="h-9 w-9 shrink-0 rounded-lg object-contain"
+                width="44"
+                height="44"
+                class="lf-header__app-icon"
             >
-            <span class="min-w-0">
-                <span class="block truncate text-[15px] font-semibold leading-tight text-[var(--text-primary)]">Lost and Found Fasilkom</span>
-                <span class="mt-0.5 block truncate text-xs leading-tight text-[var(--text-muted)]">{{ __('ui.header.tagline') }}</span>
+            <span class="lf-header__brand-text">
+                <strong class="lf-header__brand-name">Lost and Found Fasilkom</strong>
+                <span class="lf-header__brand-sub">{{ __('ui.header.tagline') }}</span>
             </span>
         </a>
 
-        <nav class="flex flex-wrap items-center gap-1 text-sm" aria-label="{{ __('ui.header.nav') }}">
+        <nav class="lf-header__nav" aria-label="{{ __('ui.header.nav') }}">
+            @include('partials.locale-toggle')
+
+            @include('partials.theme-toggle')
+
+            <span class="lf-header-sep" aria-hidden="true"></span>
+
             <button
                 type="button"
                 data-dialog-open="visitor-guide-dialog"
@@ -33,23 +43,14 @@
                 </svg>
                 <span>{{ __('ui.header.track_status') }}</span>
             </a>
+        </nav>
 
-            <span class="lf-header-sep mx-1" aria-hidden="true"></span>
-
-            @include('partials.locale-toggle')
-
-            @include('partials.theme-toggle')
-
-            <a
-                href="{{ route('login') }}"
-                class="lf-nav-link lf-nav-link--primary ml-1 no-underline"
-            >
+            <a href="{{ route('login') }}" class="lf-nav-link lf-nav-link--primary no-underline">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <circle cx="8" cy="6" r="2.75" />
                     <path stroke-linecap="round" d="M3 14c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" />
                 </svg>
                 {{ __('ui.header.staff_sign_in') }}
             </a>
-        </nav>
     </div>
 </header>
