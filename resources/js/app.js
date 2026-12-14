@@ -417,7 +417,7 @@ window.addEventListener('storage', (event) => {
     }
 });
 
-// Easter egg kecil pada avatar Team Watcher: animasi pop singkat tanpa menghalangi tautan GitHub.
+// Easter egg kecil pada avatar pemelihara: animasi pop singkat tanpa menghalangi tautan GitHub.
 document.addEventListener('click', (event) => {
     const target = event.target;
 

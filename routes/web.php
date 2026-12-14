@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
@@ -55,6 +56,11 @@ Route::get('/cek-status', [CekStatusController::class, 'index'])
 Route::get('/tim-pengembang', [TimPengembangController::class, 'index'])
     ->middleware('throttle:120,1,beranda')
     ->name('tim-pengembang');
+
+// Halaman tanya jawab publik; teksnya murni dari berkas bahasa.
+Route::get('/faq', [FaqController::class, 'index'])
+    ->middleware('throttle:120,1,beranda')
+    ->name('faq');
 
 Route::get('/barang/{barang}', [BerandaController::class, 'show'])
     ->middleware('throttle:120,1,detail')

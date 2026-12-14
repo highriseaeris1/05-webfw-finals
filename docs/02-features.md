@@ -92,6 +92,7 @@
   atau mengambil screenshot kode resi tampil di beranda, formulir klaim, halaman berhasil,
   dan langkah ketiga dialog Panduan Pengunjung.
 - Halaman cek status publik dengan nama pemohon tersamar.
+- Halaman Tanya Jawab (`/faq`) berisi delapan pertanyaan umum pengunjung; tautannya tersedia sebagai tautan teks di footer, bukan tombol header.
 
 ### Admin
 

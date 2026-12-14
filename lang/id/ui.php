@@ -26,6 +26,7 @@ return [
         'nav' => 'Navigasi publik',
         'tagline' => 'Sistem Informasi Barang Temuan',
         'guide' => 'Panduan',
+        'faq' => 'Tanya Jawab',
         'track_status' => 'Cek status',
         'staff_sign_in' => 'Masuk staf',
     ],
@@ -118,6 +119,7 @@ return [
     'footer' => [
         'aria_label' => 'Informasi Universitas dan situs',
         'team' => 'Tim Pengembang',
+        'faq' => 'Tanya Jawab',
         'home' => 'Beranda',
         'cohort' => 'Angkatan 2024',
         'github_profile' => 'Profil GitHub',
@@ -129,6 +131,49 @@ return [
         'dev_heading' => 'Pengembang',
         'university' => 'Universitas Singaperbangsa Karawang',
         'rights' => 'Hak cipta dilindungi.',
+    ],
+
+    'faq' => [
+        'title' => 'Tanya Jawab',
+        'heading' => 'Pertanyaan Umum',
+        'intro' => 'Jawaban singkat untuk pertanyaan yang paling sering diajukan pengunjung Lost and Found Fasilkom.',
+        'items' => [
+            [
+                'question' => 'Bagaimana cara menemukan barang yang tertinggal?',
+                'answer' => 'Buka beranda, lalu cari berdasarkan nama barang atau kategori. Setiap barang tersedia menampilkan foto, kategori, dan tanggal ditemukan. Jika cocok, buka detailnya untuk memeriksa ciri-ciri sebelum mengajukan pengambilan.',
+            ],
+            [
+                'question' => 'Apakah saya harus membuat akun untuk mengajukan pengambilan?',
+                'answer' => 'Tidak. Pengunjung tidak memakai akun atau login. Isi formulir pengajuan, unggah foto KTP atau KTM dan swafoto, lalu kirim permohonan. Setelah berhasil, simpan kode resi yang muncul untuk melacak status.',
+            ],
+            [
+                'question' => 'Dokumen apa saja yang perlu disiapkan?',
+                'answer' => 'Siapkan foto KTP atau KTM asli yang jelas beserta swafoto sambil memegang KTP atau KTM. Berkas harus berformat JPG, JPEG, atau PNG dengan ukuran maksimal 2 MB. Data ini hanya dipakai Admin untuk memverifikasi klaim.',
+            ],
+            [
+                'question' => 'Bagaimana cara melacak status pengajuan saya?',
+                'answer' => 'Buka menu Cek Status, masukkan kode resi yang kamu terima setelah mengajukan pengambilan, lalu tekan tombol Cek Status. Statusnya dapat berubah menjadi Diajukan, Disetujui, Diambil, atau Ditolak.',
+            ],
+            [
+                'question' => 'Apa yang harus dibawa saat mengambil barang?',
+                'answer' => 'Bawa kode resi dan identitas asli yang sama dengan data pada formulir pengajuan ke Tata Usaha Fakultas Ilmu Komputer. Petugas akan memeriksa kesesuaian data sebelum menyerahkan barang.',
+            ],
+            [
+                'question' => 'Berapa lama barang disimpan di Tata Usaha?',
+                'answer' => 'Barang tersedia disimpan di Tata Usaha Fasilkom sampai diambil pemiliknya, menjadi barang terambil, atau melewati batas simpan yang berlaku dan diproses lebih lanjut oleh petugas. Segera ajukan pengambilan begitu barangmu ditemukan di katalog.',
+            ],
+            [
+                'question' => 'Kode resi saya hilang. Apa yang harus saya lakukan?',
+                'answer' => 'Kode resi hanya tersimpan di browser perangkat yang dipakai saat pengajuan. Buka beranda pada perangkat yang sama untuk melihat riwayat permintaan di browser ini, atau hubungi Tata Usaha Fasilkom dengan membawa identitas asli agar dibantu pengecekan.',
+            ],
+            [
+                'question' => 'Apakah KTP atau KTM saya akan ditampilkan ke publik?',
+                'answer' => 'Tidak. Foto KTP atau KTM dan swafoto disimpan di penyimpanan privat dan hanya dapat diakses Admin untuk verifikasi klaim. Berkas tersebut tidak pernah ditampilkan di halaman publik.',
+            ],
+        ],
+        'still_need_title' => 'Masih butuh bantuan?',
+        'still_need_body' => 'Baca panduan langkah demi langkah bila perlu, atau temui Tata Usaha Fasilkom langsung di kampus.',
+        'contact_note' => 'Kontak resmi tersedia di footer situs ini.',
     ],
 
     // Halaman Tim Pengembang dipisah dari popover footer agar identitas kelompok punya ruang sendiri.
