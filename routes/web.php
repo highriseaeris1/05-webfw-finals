@@ -12,11 +12,16 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
 use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:60,1,locale')
+    ->name('locale.update');
 
 Route::get('/', [BerandaController::class, 'index'])
     ->middleware('throttle:120,1,beranda')

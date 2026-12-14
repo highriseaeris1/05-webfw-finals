@@ -35,41 +35,26 @@ class StorePengajuanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama_pemohon.required' => 'Nama pemohon wajib diisi.',
-            'nama_pemohon.max' => 'Nama pemohon maksimal 100 karakter.',
-            'email.required' => 'Email wajib diisi.',
+            'nama_pemohon.required' => __('validation.required', ['attribute' => __('validation.attributes.nama_pemohon')]),
+            'nama_pemohon.max' => __('validation.max.string', ['attribute' => __('validation.attributes.nama_pemohon'), 'max' => 100]),
+            'email.required' => __('validation.required', ['attribute' => __('validation.attributes.email')]),
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
-            'npm_nik.required' => 'NPM atau NIK wajib diisi.',
-            'npm_nik.max' => 'NPM atau NIK maksimal 20 karakter.',
-            'foto_identitas.required' => 'Foto KTP atau KTM wajib diunggah.',
-            'foto_identitas.file' => 'Foto KTP atau KTM harus berupa berkas.',
-            'foto_identitas.image' => 'Foto KTP atau KTM harus berupa gambar yang valid.',
-            'foto_identitas.mimes' => 'Foto KTP atau KTM harus berformat JPG, JPEG, atau PNG.',
-            'foto_identitas.max' => 'Foto KTP atau KTM maksimal 2048 KB.',
-            'foto_identitas.dimensions' => 'Foto KTP atau KTM harus berukuran 300–4000 piksel per sisi.',
-            'foto_selfie.required' => 'Foto selfie wajib diunggah.',
-            'foto_selfie.file' => 'Foto selfie harus berupa berkas.',
-            'foto_selfie.image' => 'Foto selfie harus berupa gambar yang valid.',
-            'foto_selfie.mimes' => 'Foto selfie harus berformat JPG, JPEG, atau PNG.',
-            'foto_selfie.max' => 'Foto selfie maksimal 2048 KB.',
-            'foto_selfie.dimensions' => 'Foto selfie harus berukuran 300–4000 piksel per sisi.',
-            'persetujuan.accepted' => 'Anda harus menyetujui pemberitahuan pemrosesan data identitas.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'nama_pemohon' => 'nama pemohon',
-            'email' => 'email',
-            'npm_nik' => 'NPM atau NIK',
-            'foto_identitas' => 'foto KTP atau KTM',
-            'foto_selfie' => 'foto selfie',
-            'persetujuan' => 'persetujuan privasi',
+            'email.max' => __('validation.max.string', ['attribute' => __('validation.attributes.email'), 'max' => 100]),
+            'npm_nik.required' => __('validation.required', ['attribute' => __('validation.attributes.npm_nik')]),
+            'npm_nik.max' => __('validation.max.string', ['attribute' => __('validation.attributes.npm_nik'), 'max' => 20]),
+            'foto_identitas.required' => __('validation.required', ['attribute' => __('validation.attributes.foto_identitas')]),
+            'foto_identitas.file' => __('validation.file', ['attribute' => __('validation.attributes.foto_identitas')]),
+            'foto_identitas.image' => __('validation.image', ['attribute' => __('validation.attributes.foto_identitas')]),
+            'foto_identitas.mimes' => __('validation.custom.foto_identitas.mimes'),
+            'foto_identitas.max' => __('validation.custom.foto_identitas.max'),
+            'foto_identitas.dimensions' => __('validation.custom.foto_identitas.dimensions'),
+            'foto_selfie.required' => __('validation.required', ['attribute' => __('validation.attributes.foto_selfie')]),
+            'foto_selfie.file' => __('validation.file', ['attribute' => __('validation.attributes.foto_selfie')]),
+            'foto_selfie.image' => __('validation.image', ['attribute' => __('validation.attributes.foto_selfie')]),
+            'foto_selfie.mimes' => __('validation.custom.foto_selfie.mimes'),
+            'foto_selfie.max' => __('validation.custom.foto_selfie.max'),
+            'foto_selfie.dimensions' => __('validation.custom.foto_selfie.dimensions'),
+            'persetujuan.accepted' => __('validation.custom.persetujuan.accepted'),
         ];
     }
 }

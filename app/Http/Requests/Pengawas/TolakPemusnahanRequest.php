@@ -20,16 +20,4 @@ class TolakPemusnahanRequest extends FormRequest
             'alasan_pengawas' => ['required', 'string', 'min:5', 'max:500'],
         ];
     }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'alasan_pengawas.required' => 'Alasan penolakan wajib diisi.',
-            'alasan_pengawas.min' => 'Alasan penolakan minimal 5 karakter.',
-            'alasan_pengawas.max' => 'Alasan penolakan maksimal 500 karakter.',
-        ];
-    }
 }

@@ -60,6 +60,6 @@ class UmurBarangController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return back()->with('status', "Usulan pemusnahan {$barang->nama_barang} dikirim ke Pengawas.");
+        return back()->with('status', __('messages.flash.pemusnahan_proposed', ['nama' => $barang->nama_barang]));
     }
 }

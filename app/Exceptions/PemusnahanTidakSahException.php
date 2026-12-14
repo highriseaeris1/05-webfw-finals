@@ -8,21 +8,21 @@ class PemusnahanTidakSahException extends RuntimeException
 {
     public static function usulanSudahDiproses(): self
     {
-        return new self('Usulan pemusnahan ini sudah diproses sebelumnya.');
+        return new self(__('messages.error.disposal_already_processed'));
     }
 
     public static function barangTidakTersedia(): self
     {
-        return new self('Barang sudah tidak berstatus tersedia sehingga tidak dapat dimusnahkan.');
+        return new self(__('messages.error.disposal_item_not_available'));
     }
 
     public static function usulanMasihAktif(): self
     {
-        return new self('Barang ini sudah memiliki usulan pemusnahan yang menunggu persetujuan.');
+        return new self(__('messages.error.disposal_already_pending'));
     }
 
     public static function barangBelumCukupTua(): self
     {
-        return new self('Barang belum memenuhi batas umur 3 tahun untuk diusulkan pemusnahan.');
+        return new self(__('messages.error.disposal_item_too_new'));
     }
 }

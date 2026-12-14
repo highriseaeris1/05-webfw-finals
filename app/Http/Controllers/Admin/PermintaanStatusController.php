@@ -20,21 +20,21 @@ class PermintaanStatusController extends Controller
     {
         return $this->jalankan(function () use ($request, $permintaan): void {
             $this->statusService->setujui($permintaan, $request->user(), $request->validated('alasan_admin'));
-        }, "Permintaan {$permintaan->kode_resi} disetujui.");
+        }, __('messages.flash.permintaan_approved', ['kode' => $permintaan->kode_resi]));
     }
 
     public function tolak(TolakPermintaanRequest $request, Permintaan $permintaan): RedirectResponse
     {
         return $this->jalankan(function () use ($request, $permintaan): void {
             $this->statusService->tolak($permintaan, $request->user(), $request->validated('alasan_admin'));
-        }, "Permintaan {$permintaan->kode_resi} ditolak.");
+        }, __('messages.flash.permintaan_rejected', ['kode' => $permintaan->kode_resi]));
     }
 
     public function tandaiDiambil(TandaiDiambilRequest $request, Permintaan $permintaan): RedirectResponse
     {
         return $this->jalankan(function () use ($request, $permintaan): void {
             $this->statusService->tandaiDiambil($permintaan, $request->user());
-        }, "Permintaan {$permintaan->kode_resi} ditandai sudah diambil.");
+        }, __('messages.flash.permintaan_collected', ['kode' => $permintaan->kode_resi]));
     }
 
     private function jalankan(Closure $aksi, string $pesan): RedirectResponse

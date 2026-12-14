@@ -32,7 +32,7 @@ class ContentSecurityPolicy
         $policy = "default-src 'self'; "
             ."script-src 'self' 'nonce-{$nonce}'{$devHttp}{$devWs}; "
             ."style-src 'self' 'unsafe-inline'{$devHttp}; "
-            ."img-src 'self' data:{$devHttp}; "
+            ."img-src 'self' data: https://avatars.githubusercontent.com{$devHttp}; "
             ."font-src 'self' data:{$devHttp}; "
             ."connect-src 'self'{$devHttp}{$devWs}; "
             ."object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";

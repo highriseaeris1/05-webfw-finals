@@ -19,6 +19,9 @@ class PengajuanController extends Controller
         // Barang yang sudah diajukan/diambil tidak boleh membuka form pengajuan baru.
         abort_unless($barang->status === StatusBarang::Tersedia, 404);
 
+        // Kategori ditampilkan pada ringkasan form, jadi muat di muka agar tidak ada kueri tambahan per baris.
+        $barang->loadMissing('kategori');
+
         return view('pengajuan.create', compact('barang'));
     }
 

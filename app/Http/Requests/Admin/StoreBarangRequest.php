@@ -55,45 +55,29 @@ class StoreBarangRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kategori_id.required' => 'Kategori wajib dipilih.',
-            'kategori_id.integer' => 'Kategori tidak valid.',
-            'kategori_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
-            'nama_barang.required' => 'Nama barang wajib diisi.',
-            'nama_barang.string' => 'Nama barang tidak valid.',
-            'nama_barang.max' => 'Nama barang maksimal :max karakter.',
-            'nama_penemu.string' => 'Nama penemu tidak valid.',
-            'nama_penemu.max' => 'Nama penemu maksimal :max karakter.',
-            'lokasi_penemuan.required' => 'Lokasi penemuan wajib diisi.',
-            'lokasi_penemuan.string' => 'Lokasi penemuan tidak valid.',
-            'lokasi_penemuan.max' => 'Lokasi penemuan maksimal :max karakter.',
-            'tanggal_ditemukan.required' => 'Tanggal ditemukan wajib diisi.',
-            'tanggal_ditemukan.date' => 'Format tanggal ditemukan tidak valid.',
-            'tanggal_ditemukan.before_or_equal' => 'Tanggal ditemukan tidak boleh melebihi hari ini.',
-            'deskripsi.required' => 'Deskripsi barang wajib diisi.',
-            'deskripsi.string' => 'Deskripsi barang tidak valid.',
-            'deskripsi.max' => 'Deskripsi barang maksimal :max karakter.',
-            'foto.required' => 'Foto barang wajib diunggah saat menambah barang.',
-            'foto.file' => 'Foto harus berupa berkas yang diunggah.',
-            'foto.image' => 'Foto harus berupa gambar.',
-            'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
-            'foto.max' => 'Ukuran foto maksimal 2 MB.',
-            'foto.dimensions' => 'Ukuran gambar harus 300–4000 piksel per sisi.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'kategori_id' => 'kategori',
-            'nama_barang' => 'nama barang',
-            'nama_penemu' => 'nama penemu',
-            'lokasi_penemuan' => 'lokasi penemuan',
-            'tanggal_ditemukan' => 'tanggal ditemukan',
-            'deskripsi' => 'deskripsi barang',
-            'foto' => 'foto barang',
+            'kategori_id.required' => __('validation.required', ['attribute' => __('validation.attributes.kategori_id')]),
+            'kategori_id.integer' => __('validation.integer', ['attribute' => __('validation.attributes.kategori_id')]),
+            'kategori_id.exists' => __('validation.exists', ['attribute' => __('validation.attributes.kategori_id')]),
+            'nama_barang.required' => __('validation.required', ['attribute' => __('validation.attributes.nama_barang')]),
+            'nama_barang.string' => __('validation.string', ['attribute' => __('validation.attributes.nama_barang')]),
+            'nama_barang.max' => __('validation.max.string', ['attribute' => __('validation.attributes.nama_barang'), 'max' => 100]),
+            'nama_penemu.string' => __('validation.string', ['attribute' => __('validation.attributes.nama_penemu')]),
+            'nama_penemu.max' => __('validation.max.string', ['attribute' => __('validation.attributes.nama_penemu'), 'max' => 100]),
+            'lokasi_penemuan.required' => __('validation.required', ['attribute' => __('validation.attributes.lokasi_penemuan')]),
+            'lokasi_penemuan.string' => __('validation.string', ['attribute' => __('validation.attributes.lokasi_penemuan')]),
+            'lokasi_penemuan.max' => __('validation.max.string', ['attribute' => __('validation.attributes.lokasi_penemuan'), 'max' => 150]),
+            'tanggal_ditemukan.required' => __('validation.required', ['attribute' => __('validation.attributes.tanggal_ditemukan')]),
+            'tanggal_ditemukan.date' => __('validation.date', ['attribute' => __('validation.attributes.tanggal_ditemukan')]),
+            'tanggal_ditemukan.before_or_equal' => __('validation.before_or_equal', ['attribute' => __('validation.attributes.tanggal_ditemukan'), 'date' => __('validation.attributes.tanggal_ditemukan')]),
+            'deskripsi.required' => __('validation.required', ['attribute' => __('validation.attributes.deskripsi')]),
+            'deskripsi.string' => __('validation.string', ['attribute' => __('validation.attributes.deskripsi')]),
+            'deskripsi.max' => __('validation.max.string', ['attribute' => __('validation.attributes.deskripsi'), 'max' => 2000]),
+            'foto.required' => __('validation.custom.foto.required'),
+            'foto.file' => __('validation.custom.foto.file'),
+            'foto.image' => __('validation.custom.foto.image'),
+            'foto.mimes' => __('validation.custom.foto.mimes'),
+            'foto.max' => __('validation.custom.foto.max'),
+            'foto.dimensions' => __('validation.custom.foto.dimensions'),
         ];
     }
 }

@@ -17,7 +17,8 @@ class CekStatusController extends Controller
 
         if ($kodeResi !== '') {
             $permintaan = Permintaan::query()
-                ->with('detailPermintaan.barang')
+                // Kategori barang ikut dimuat karena ditampilkan pada halaman cek status publik.
+                ->with('detailPermintaan.barang.kategori')
                 ->where('kode_resi', $kodeResi)
                 ->first();
 

@@ -33,6 +33,6 @@ class PasswordController extends Controller
 
         return redirect()
             ->route('password.edit')
-            ->with('status', 'Kata sandi berhasil diperbarui.');
+            ->with('status', __('messages.flash.password_updated'));
     }
 }

@@ -49,7 +49,7 @@ class BerkasPermintaanController extends Controller
 
     private function tampilkanBerkas(?string $path, string $label): StreamedResponse
     {
-        abort_unless($this->berkasAda($path), 404, "Berkas {$label} tidak ditemukan.");
+        abort_unless($this->berkasAda($path), 404, __('messages.error.file_not_found', ['label' => $label]));
 
         // Berkas identitas tidak boleh tersimpan di cache browser atau proxy.
         return Storage::disk(self::DISK)->response($path, basename($path), [

@@ -24,28 +24,4 @@ class BerandaRequest extends FormRequest
             'kategori_id' => ['nullable', 'integer', 'exists:kategori,id'],
         ];
     }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'q.string' => 'Kata kunci pencarian harus berupa teks.',
-            'q.max' => 'Kata kunci pencarian maksimal 100 karakter.',
-            'kategori_id.integer' => 'Kategori yang dipilih tidak valid.',
-            'kategori_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'q' => 'kata kunci',
-            'kategori_id' => 'kategori',
-        ];
-    }
 }
