@@ -109,7 +109,6 @@ return [
         ],
         'privacy_title' => 'Data Anda bersifat private',
         'privacy_body' => 'Foto KTP/KTM dan swafoto hanya dikelola oleh Admin untuk verifikasi klaim dan tidak ditampilkan ke publik.',
-        'browse' => 'Jelajahi barang',
         'track' => 'Lacak status',
         'faq_link' => 'Lihat Tanya Jawab',
         'close' => 'Tutup',

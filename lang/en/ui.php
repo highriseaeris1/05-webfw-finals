@@ -109,7 +109,6 @@ return [
         ],
         'privacy_title' => 'Your data is private',
         'privacy_body' => 'ID card and selfie photos are managed only by Admins for claim verification and are never shown publicly.',
-        'browse' => 'Browse items',
         'track' => 'Track status',
         'faq_link' => 'See the FAQ',
         'close' => 'Close',

@@ -131,12 +131,6 @@ const resetGuideStepper = (dialog) => {
             next.hidden = clamped === GUIDE_STEPS - 1;
         }
 
-        const browse = dialog.querySelector('[data-guide-browse]');
-
-        if (browse) {
-            browse.hidden = clamped !== GUIDE_STEPS - 1;
-        }
-
         const track = dialog.querySelector('[data-guide-track]');
 
         if (track) {

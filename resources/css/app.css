@@ -2646,7 +2646,6 @@ html.dark .lf-auth-hero {
 
 .guide-stepper-footer { justify-content: space-between; }
 
-.guide-stepper-footer [data-guide-browse],
 .guide-stepper-footer [data-guide-track] { margin-left: 0; }
 
 /* Mockup panduan = replika halaman asli dengan kelas .lf-* yang sama. */
@@ -2992,8 +2991,7 @@ html.dark .lf-auth-hero {
     .guide-mock-upload { align-items: flex-start; flex-direction: column; }
     .guide-stepper-footer { flex-wrap: nowrap; }
     .guide-stepper-footer .lf-btn { flex: 1 1 0; min-width: 0; min-height: 2.5rem; padding-inline: 0.5rem; white-space: nowrap; font-size: 0.8125rem; }
-    .guide-stepper-footer [data-guide-browse],
-    .guide-stepper-footer [data-guide-track] { margin-left: 0; }
+        .guide-stepper-footer [data-guide-track] { margin-left: 0; }
     /* HP: dialog selebar layar penuh minus jarak kecil, body ramping. */
     .guide-dialog { width: calc(100vw - 0.75rem); margin-inline: auto; }
     .guide-dialog--wide { width: calc(100vw - 0.75rem); }

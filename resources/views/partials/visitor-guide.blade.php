@@ -254,9 +254,6 @@
         <button type="button" class="lf-btn lf-btn-secondary" data-guide-prev disabled>
             {{ __('ui.guide.previous') }}
         </button>
-        <a href="{{ route('beranda') }}" class="lf-btn lf-btn-secondary" data-guide-browse hidden>
-            {{ __('ui.guide.browse') }}
-        </a>
         <a href="{{ route('pengajuan.cek-status') }}" class="lf-btn lf-btn-secondary" data-guide-track hidden>
             {{ __('ui.guide.track') }}
         </a>
