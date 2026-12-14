@@ -112,6 +112,17 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
 - Untuk Docker produksi, salin `.env.docker.production.example` menjadi `.env.docker`,
   isi kredensial, dan biarkan `RUN_MIGRATIONS=false` agar migrasi dijalankan terpisah.
 
+## Rilis 14 Desember 2026 — arsip data dan penyempurnaan antarmuka
+
+- Impor/ekspor arsip ZIP khusus Admin di `/admin/arsip` (menu sidebar "Arsip Data"):
+  ekspor kategori, barang, dan foto dalam `manifest.json` + JSON + sidik jari SHA-256;
+  impor tervalidasi ketat (anti-traversal, anti-zip-bomb, magic bytes, transaksi).
+- Halaman Tanya Jawab publik di `/faq` dengan empat kategori; tautan teks di footer
+  dan di dalam dialog Panduan, bukan tombol header.
+- Avatar dan nama tampilan GitHub anggota tim diambil dinamis dari GitHub API.
+- Header publik: switcher bahasa/tema selalu di kiri Panduan, Cek Status, dan Masuk Staf.
+- Sidebar panel sejajar satu sumbu di keadaan terbuka maupun terlipat.
+
 ## Keterbatasan yang diketahui
 
 Lihat [11-known-gaps.md](./11-known-gaps.md) untuk daftar lengkap gap dan residual risk,

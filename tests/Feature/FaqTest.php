@@ -49,10 +49,10 @@ class FaqTest extends TestCase
         $response = $this->get(route('beranda'));
 
         $response->assertOk()
-            ->assertSee('href="' . route('faq') . '"', false);
+            ->assertSee('href="'.route('faq').'"', false);
         // FAQ bukan tombol header: URL-nya hanya muncul sebagai tautan teks
         // di footer dan di dalam dialog panduan, bukan tombol di header.
-        $this->assertSame(2, substr_count((string) $response->getContent(), 'href="' . route('faq') . '"'));
+        $this->assertSame(2, substr_count((string) $response->getContent(), 'href="'.route('faq').'"'));
         $this->assertStringContainsString('footer-identitas', (string) $response->getContent());
     }
 }

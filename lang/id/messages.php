@@ -98,4 +98,21 @@ return [
     'export' => [
         'empty_value' => '-',
     ],
+
+    'arsip' => [
+        'format_invalid' => 'Berkas bukan arsip ZIP yang valid.',
+        'unsupported_version' => 'Versi arsip tidak didukung.',
+        'missing_file' => 'Berkas :name tidak ditemukan di dalam arsip.',
+        'invalid_json' => 'Berkas :name bukan JSON yang valid.',
+        'too_many_files' => 'Jumlah berkas di dalam arsip melebihi batas (maksimal 25 berkas).',
+        'file_too_large' => 'Berkas :name melebihi batas ukuran 5 MB.',
+        'archive_too_large' => 'Ukuran total arsip melebihi batas 50 MB.',
+        'unsafe_path' => 'Arsip mengandung jalur berkas yang tidak aman.',
+        'unexpected_file' => 'Arsip mengandung berkas tak terduga: :name.',
+        'invalid_image' => 'Berkas :name bukan gambar yang valid.',
+        'invalid_category' => 'Data kategori di dalam arsip tidak valid.',
+        'invalid_item' => 'Data barang di dalam arsip tidak valid.',
+        'invalid_request' => 'Data permintaan di dalam arsip tidak valid.',
+        'import_success' => 'Impor selesai: :kategori kategori, :barang barang, dan :permintaan permintaan diproses.',
+    ],
 ];

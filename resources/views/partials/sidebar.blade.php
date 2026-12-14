@@ -13,6 +13,7 @@
         'pengguna' => 'M6 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2 0 3.5 1 3.5 2.5V12H2.5v-1C2.5 9.5 4 8.5 6 8.5Zm4.6-.4a2.5 2.5 0 0 0 0-4.6M11 8.6c1.2.3 2 1.1 2 2.4v1',
         'pemusnahan' => 'M3.5 4h9M6.5 4V2.5h3V4M4.5 4l.5 9.5h6L11.5 4M6.5 6.5v4M9.5 6.5v4',
         'laporan' => 'M4 13.5v-4M8 13.5v-8M12 13.5V2.5',
+        'arsip' => 'M2.5 5.5h11v8h-11zM2.5 5.5 5 2.5h6l2.5 3M5.5 8.5h5M5.5 11h3',
     ];
 
     $menu = $isAdmin
@@ -24,6 +25,7 @@
             ['label' => __('ui.nav.umur_barang'), 'route' => 'admin.umur-barang.index', 'active' => 'admin.umur-barang.*', 'icon' => 'umur'],
             ['label' => __('ui.nav.riwayat'), 'route' => 'admin.riwayat.index', 'icon' => 'riwayat'],
             ['label' => __('ui.nav.pengguna'), 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'pengguna'],
+            ['label' => __('ui.nav.arsip_data'), 'route' => 'admin.arsip.index', 'active' => 'admin.arsip.*', 'icon' => 'arsip'],
         ]
         : [
             ['label' => __('ui.nav.dashboard'), 'route' => 'pengawas.dashboard', 'icon' => 'dashboard'],

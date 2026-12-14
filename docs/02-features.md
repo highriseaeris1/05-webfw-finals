@@ -115,6 +115,10 @@
 - Persetujuan dan penolakan usulan pemusnahan dengan alasan.
 - Riwayat pengambilan barang.
 - Laporan rekap per periode: ringkasan status, tabel nama barang, serta ekspor PDF dan Excel.
+- Arsip data ZIP (`/admin/arsip`): ekspor kategori, barang, dan foto ke satu berkas
+  `manifest.json` + JSON terstruktur, serta impor berkas hasil ekspor yang sama.
+  Seluruh isi arsip divalidasi (jalur, ukuran, MIME, sidik jari SHA-256) sebelum
+  disimpan, dan setiap ekspor/impor dicatat di audit log.
 
 ## Akun demo
 
