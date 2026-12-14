@@ -20,11 +20,22 @@
                 </span>
             </a>
 
-            <div class="lf-header__controls" aria-label="{{ __('ui.header.nav') }}">
+            <div class="lf-header__switchers" aria-label="{{ __('ui.header.nav') }}">
                 @include('partials.locale-toggle')
 
                 @include('partials.theme-toggle')
             </div>
+
+            <span class="lf-header-sep" aria-hidden="true"></span>
+
+            <nav class="lf-header__nav" aria-label="{{ __('ui.header.nav') }}">
+                <a href="{{ route('beranda') }}" class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5 no-underline">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6.5 3.5 2 8l4.5 4.5M2.5 8H14" />
+                    </svg>
+                    <span>{{ __('ui.auth.back_home') }}</span>
+                </a>
+            </nav>
         </div>
     </header>
 

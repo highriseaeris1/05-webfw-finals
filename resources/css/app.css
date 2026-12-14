@@ -3936,3 +3936,486 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         justify-content: flex-start;
     }
 }
+
+/*
+ * FINAL 4 alignment sidebar: satu sumbu kiri untuk semua blok.
+ * Sidebar hanya punya padding tepi 1rem; padding baris 0.75rem yang dulu
+ * ditambah margin negatif di brand dan footer dicabut karena membuat ikon
+ * brand, toggle, menu, dan kaki sidebar bergeser tidak seragam. Semua ikon
+ * 16px sekarang mulai tepat 1.75rem dari tepi kiri (1rem + 0.75rem), dan
+ * teks tautan kaki mulai tepat di sumbu ikon yang sama.
+ */
+.lf-sidebar {
+    padding-inline: 1rem;
+}
+
+.lf-sidebar__brand,
+.lf-sidebar__footer-extra {
+    padding-inline: 0;
+    margin-inline: 0;
+}
+
+.lf-sidebar__brand {
+    padding-left: 0.75rem;
+}
+
+.lf-sidebar__nav > a,
+.lf-sidebar__nav > span[aria-disabled] {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.lf-sidebar-toggle {
+    margin-inline: 0;
+    margin-left: 0.75rem;
+}
+
+.lf-sidebar__footer-extra {
+    padding-left: 0.75rem;
+}
+
+.lf-sidebar__user {
+    gap: 0.625rem;
+}
+
+.lf-sidebar__controls {
+    margin-left: -0.5rem;
+}
+
+.lf-sidebar__links {
+    padding-top: 0.25rem;
+}
+
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        padding-inline: 0.75rem;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand {
+        padding-left: 0;
+        justify-content: flex-start;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra {
+        padding-left: 0;
+        align-items: stretch;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav {
+        align-items: stretch;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] {
+        width: 2.75rem;
+        margin-inline: auto;
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar-toggle {
+        margin-left: 0;
+        align-self: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls {
+        flex-direction: column;
+        align-items: center;
+        margin-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__links {
+        align-items: center;
+        text-align: center;
+    }
+}
+
+/*
+ * FINAL 5 mobile FAQ: judul mengecil, indeks kategori bisa digeser
+ * sebaris penuh tanpa memotong konten, pertanyaan punya area sentuh
+ * 48px, jawaban membungkus rapi, dan tombol bantuan menumpuk penuh.
+ * Aturan ini di akhir file agar menang atas blok FAQ lama di HP.
+ */
+@media (max-width: 40rem) {
+    .lf-faq-page {
+        padding-block: 1.25rem 2.5rem;
+    }
+
+    .lf-faq-page__head {
+        padding-bottom: 1rem;
+    }
+
+    .lf-faq-page__title {
+        font-size: 1.625rem;
+    }
+
+    .lf-faq-page__lead {
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .lf-faq-page__index {
+        margin-top: 1rem;
+        margin-inline: -0.625rem;
+        padding-inline: 0.625rem;
+    }
+
+    .lf-faq-index {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.375rem;
+        margin-bottom: -0.375rem;
+        scrollbar-width: none;
+    }
+
+    .lf-faq-index::-webkit-scrollbar {
+        display: none;
+    }
+
+    .lf-faq-index .lf-chip {
+        flex: none;
+        min-height: 2.25rem;
+        white-space: nowrap;
+    }
+
+    .lf-faq-category {
+        margin-top: 1.5rem;
+    }
+
+    .lf-faq-category__title {
+        font-size: 1rem;
+        scroll-margin-top: 4.5rem;
+    }
+
+    .lf-faq-category__title > span:first-child {
+        scroll-margin-top: 4.5rem;
+    }
+
+    .lf-faq-item__question {
+        min-height: 3rem;
+        padding: 0.75rem 0.25rem;
+        font-size: 0.9375rem;
+        align-items: flex-start;
+    }
+
+    .lf-faq-item__question::after {
+        margin-top: 0.375rem;
+    }
+
+    .lf-faq-item__answer {
+        padding: 0 0.25rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .lf-faq-help {
+        margin-top: 1.25rem;
+        padding: 1rem;
+    }
+
+    .lf-faq-help__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lf-faq-help__actions .lf-btn {
+        width: 100%;
+        min-height: 2.75rem;
+        justify-content: center;
+    }
+}
+
+/*
+ * FINAL 6 FAQ bersih: kategori tanpa indeks chip dan badge, judul kategori
+ * kecil dan redup, bantuan tanpa kartu/tombol. Satu kolom tenang dengan
+ * pemisah hairline tipis di kedua tema; tidak ada gradien atau bayangan baru.
+ */
+.lf-faq-page__head {
+    border-bottom: 0;
+    padding-bottom: 0.5rem;
+}
+
+.lf-faq-page__index,
+.lf-faq-index__count,
+.lf-faq-category__count {
+    display: none;
+}
+
+.lf-faq-category {
+    margin-top: 2.5rem;
+}
+
+.lf-faq-category__title {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.lf-faq-item {
+    border-bottom: 1px solid var(--border-hairline);
+    border-radius: 0;
+}
+
+.lf-faq-item:first-child {
+    border-top: 1px solid var(--border-hairline);
+}
+
+.lf-faq-item__question {
+    padding: 1rem 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.lf-faq-item__answer {
+    padding: 0 2rem 1.125rem 0.25rem;
+    color: var(--text-secondary);
+}
+
+.lf-faq-help {
+    margin-top: 2.5rem;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--border-hairline);
+    background: transparent;
+    box-shadow: none;
+}
+
+.lf-faq-help__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.lf-faq-help__body {
+    max-width: 42rem;
+    color: var(--text-secondary);
+}
+
+.lf-faq-help .lf-link {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+@media (max-width: 40rem) {
+    .lf-faq-category {
+        margin-top: 2rem;
+    }
+
+    .lf-faq-item__question {
+        min-height: 3rem;
+        padding: 0.875rem 0.25rem;
+    }
+
+    .lf-faq-item__answer {
+        padding: 0 0.25rem 1rem;
+    }
+
+    .lf-faq-help {
+        margin-top: 2rem;
+        padding-top: 1rem;
+    }
+}
+
+/*
+ * FINAL 7 rel terlipat: satu sumbu tengah untuk semua ikon.
+ * Lebar rel 4.5rem dengan padding tepi 0.75rem membuat ruang isi 3rem.
+ * Logo 32px, tombol lipat 28px, ikon menu, ikon pengguna, dan kontrol
+ * kaki semuanya diratakan ke tengah ruang isi itu; aturan flex-column
+ * lama di kaki yang memaksa div anak jadi kolom dicabut di sini.
+ * Tautan teks kaki disembunyikan saat terlipat agar tidak terpotong
+ * per kata — kontrol ikon di atasnya tetap lengkap dan sejajar.
+ */
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        --lf-sidebar-w: 4.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand {
+        justify-content: center;
+        padding-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand-icon {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar-toggle {
+        align-self: center;
+        margin-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav {
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] {
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+        margin-inline: auto;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a > svg,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra {
+        padding-left: 0;
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra > div {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        margin-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls form {
+        display: inline-flex;
+        justify-content: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__links {
+        display: none;
+    }
+}
+
+/*
+ * FINAL 8: sumbu kiri sidebar terbuka disamakan persis.
+ * Semua blok berbagi margin tepi 1rem dari aside; ikon logo, pengguna,
+ * menu, dan panah toggle mulai pada sumbu yang sama. Toggle yang tadinya
+ * ditambah margin-left 0.75rem (sejajar teks ikon menu) dicabut — panahnya
+ * sekarang sejajar dengan tepi kiri ikon logo dan ikon Dashboard.
+ * Teks tautan kaki rata dengan sumbu ikon yang sama.
+ */
+.lf-sidebar-toggle {
+    margin-left: 0;
+}
+
+.lf-sidebar__links {
+    padding-left: 0;
+}
+
+.lf-sidebar__controls {
+    margin-left: 0;
+}
+
+.lf-sidebar__controls .lf-locale-btn {
+    padding-left: 0;
+}
+
+.lf-sidebar__brand {
+    padding-left: 0;
+}
+
+.lf-sidebar__footer-extra {
+    padding-left: 0;
+}
+
+/*
+ * FINAL 9 login: header satu baris di semua lebar layar.
+ * Di layar sempit header publik memakai dua baris (brand+switchers lalu
+ * nav). Header login hanya punya brand, switcher, pemisah, dan satu
+ * tautan kembali — semuanya dipaksa satu baris dengan grid yang sama
+ * seperti desktop, brand memotong dengan ellipsis, dan kartu login
+ * membentang penuh selebar kontainer di HP tanpa kepotong.
+ */
+.lf-auth-page .lf-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand switchers sep nav";
+    align-items: center;
+    gap: 0.5rem 0.625rem;
+    width: min(70rem, calc(100% - 1.25rem));
+}
+
+.lf-auth-page .lf-header__brand { grid-area: brand; }
+.lf-auth-page .lf-header__switchers { grid-area: switchers; }
+.lf-auth-page .lf-header-sep { grid-area: sep; }
+.lf-auth-page .lf-header__nav { grid-area: nav; }
+
+@media (max-width: 40rem) {
+    .lf-auth-page .lf-header-inner {
+        grid-template-areas: "brand switchers sep nav";
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        width: min(70rem, calc(100% - 1rem));
+    }
+
+    .lf-auth-page .lf-header__brand-name {
+        font-size: 0.875rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lf-auth-page .lf-header__brand-sub {
+        font-size: 0.6875rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lf-auth-page .lf-header__nav .lf-nav-link {
+        padding-inline: 0.625rem;
+        white-space: nowrap;
+        font-size: 0.8125rem;
+    }
+
+    .lf-auth-page {
+        padding: 1rem 0.75rem 2rem;
+    }
+
+    .lf-auth-shell {
+        width: 100%;
+        max-width: 26rem;
+    }
+
+    .lf-auth-hero {
+        padding: 1.25rem 1rem 1.125rem;
+    }
+
+    .lf-auth-body {
+        padding: 1.25rem 1rem 1.25rem;
+    }
+
+    .lf-auth-foot {
+        padding-inline: 1rem;
+    }
+}
