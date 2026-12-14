@@ -1,18 +1,21 @@
 # Contributing
 
-Panduan ini merangkum alur kerja lima anggota dan aturan kontribusi. Detail historis
-ada di [`docs/10-team-and-task-mapping.md`](docs/10-team-and-task-mapping.md) dan
-[`docs/archive/Workflow.md`](docs/archive/Workflow.md).
+Panduan ini merangkum alur kerja lima anggota tim dan aturan kontribusi pada repositori.
+Detail pemetaan tugas ada di [`docs/10-team-and-task-mapping.md`](docs/10-team-and-task-mapping.md)
+dan panduan deployment di [`docs/08-deployment.md`](docs/08-deployment.md).
 
-## Branch
+## Struktur branch
 
-- `main` — rilis/demo akhir; hanya maintainer (Hideo Kojima).
-- `dev` — integrasi; pull request dari branch anggota.
-- `devs/<nama>` — branch kerja pribadi.
-- `archive/*` — read-only.
+| Branch | Fungsi |
+| :--- | :--- |
+| `main` | Branch rilis dan demo akhir; dikelola oleh Repository Maintainer (Hideo Kojima) |
+| `dev` | Branch integrasi bersama; menerima pull request dari branch anggota |
+| `devs/<nama>` | Branch kerja pribadi masing-masing anggota |
+| `archive/*` | Arsip historis read-only |
 
-Jangan push langsung ke `main`/`dev`, jangan `--force`, dan jangan mengubah migration
-yang sudah masuk `dev`; buat migration baru.
+Jangan melakukan push langsung ke `main` atau `dev`, jangan memakai `--force`, dan jangan
+mengubah berkas migration yang sudah masuk ke `dev`. Buat migration baru untuk setiap
+perubahan skema basis data.
 
 ## Alur kerja
 
@@ -22,7 +25,8 @@ git fetch origin
 git merge origin/dev
 ```
 
-Kerjakan satu unit kecil, lalu:
+Kerjakan perubahan dalam unit kecil, lalu jalankan pemeriksaan berikut sebelum membuka
+pull request:
 
 ```bash
 php artisan test
@@ -32,18 +36,18 @@ npm audit
 npm run build
 ```
 
-Commit memakai Conventional Commits Bahasa Indonesia tanpa scope, mis.
+Tulis pesan commit memakai Conventional Commits Bahasa Indonesia tanpa scope, misalnya:
 `feat: tambah ...`, `fix: perbaiki ...`, `chore: ...`, `docs: ...`.
-Buka PR ke `dev` dan minta maintainer meninjau/menggabungkan.
+
+Buka pull request menuju `dev` dan minta Repository Maintainer meninjau lalu menggabungkannya.
 
 ## Dokumentasi
 
 - Dokumentasi aktif: [`docs/README.md`](docs/README.md).
-- Arsip prompt log historis: [`docs/archive/prompt-logs/`](docs/archive/prompt-logs/) (pencatatan prompt log baru sudah dihentikan).
-- Dokumen historis: [`docs/archive/`](docs/archive/README.md).
-- Jangan mengubah arsip kecuali untuk koreksi yang disetujui.
+- Dokumen historis: [`docs/archive/`](docs/archive/README.md). Jangan ubah isi arsip
+  kecuali untuk koreksi yang disetujui tim.
 
 ## Keamanan
 
-Lihat [`SECURITY.md`](SECURITY.md). Jangan commit data pribadi, `.env`, KTP/selfie,
-database lokal, atau backup.
+Baca [`SECURITY.md`](SECURITY.md). Jangan pernah meng-commit data pribadi, `.env`,
+berkas KTP/selfie, database lokal, atau berkas backup ke repositori.

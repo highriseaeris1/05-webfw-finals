@@ -1,145 +1,175 @@
-# 03 — Alur Bisnis
+# 03: Alur Bisnis
 
-## 1. Alur publik: melihat dan mengajukan pengambilan
+## 1. Alur publik: melihat katalog dan mengajukan pengambilan
 
-1. Pengunjung membuka `/` tanpa login.
-2. Sistem hanya menampilkan barang berstatus `tersedia` di katalog utama.
-3. Pengunjung dapat mencari (`q`) dan memfilter kategori; pagination 9 per halaman.
-4. Membuka `/barang/{barang}` untuk melihat detail. Barang `dimusnahkan` → 404;
-   barang `terambil` boleh dilihat tetapi tidak memiliki tombol ajukan.
-5. Menekan “Ajukan pengambilan” → `/barang/{barang}/ajukan`.
-6. Mengisi nama, email, NPM/NIK, mengunggah KTP/KTM dan selfie, lalu mencentang
-   persetujuan pemrosesan data identitas.
-7. Validasi server:
-   - nama/email/NPM wajib;
-   - berkas wajib gambar JPG/JPEG/PNG, maksimal 2048 KB, dimensi 300–4000 px;
-   - checkbox persetujuan wajib.
-8. `PengajuanService` membuka transaksi:
-   - mengunci baris barang dengan `lockForUpdate()`;
-   - menolak jika status barang bukan `tersedia`;
-   - menolak jika sudah ada permintaan aktif (`diajukan`/`disetujui`) untuk barang itu;
-   - membuat kode resi dan nomor permintaan melalui `KodePermintaanGenerator`;
-   - menyimpan KTP/KTM dan selfie ke disk privat;
-   - membuat header `permintaan`, detail `detail_permintaan`, dan mengubah status
-     barang menjadi `diajukan`.
-9. Jika terjadi error, transaksi rollback dan berkas yang sudah tersimpan dihapus.
-10. Setelah sukses, pengunjung diarahkan ke halaman berhasil yang menampilkan kode resi.
-    Kode juga disimpan di `localStorage` untuk riwayat browser (bukan akun).
-11. Halaman cek status menampilkan nama pemohon tersamar; alasan admin tidak ditampilkan
-    mentah di halaman publik.
+1. Pengunjung membuka `/` tanpa akun atau login.
+2. Pengunjung dapat membuka dialog **Panduan Pengunjung** (`#visitor-guide-dialog`) lewat
+   tombol `Panduan` / `Guide` di header untuk melihat empat langkah klaim dan catatan privasi.
+3. Katalog utama hanya menampilkan barang berstatus `tersedia` dengan pencarian (`q`),
+   filter kategori, dan paginasi 9 per halaman.
+4. Pengunjung membuka `/barang/{barang}` untuk melihat detail. Halaman ini hanya
+   menampilkan barang berstatus `tersedia` dan `terambil` (barang `terambil` tampil tanpa
+   tombol ajukan); barang berstatus `diajukan` maupun `dimusnahkan` mengembalikan 404.
+5. Menekan "Ajukan pengambilan" membuka `/barang/{barang}/ajukan`. Ringkasan formulir
+   menampilkan pengingat bahwa pengunjung tidak memakai login dan perlu segera mencatat
+   atau mengambil screenshot kode resi setelah dikirim.
+6. Pengunjung mengisi nama, email, NPM/NIK, mengunggah foto KTP/KTM dan selfie, lalu
+   mencentang persetujuan pemrosesan data identitas.
+7. Server memvalidasi masukan:
+   - nama, email, dan NPM/NIK wajib diisi;
+   - foto KTP/KTM dan selfie wajib gambar JPG/JPEG/PNG, maksimal 2048 KB, dimensi
+     300 sampai 4000 px per sisi;
+   - checkbox persetujuan wajib dicentang.
+8. `PengajuanService` menjalankan transaksi database:
+   - mengunci baris barang memakai `lockForUpdate()`;
+   - menolak bila status barang bukan `tersedia`;
+   - menolak bila barang sudah memiliki permintaan aktif (`diajukan` atau `disetujui`);
+   - membuat kode resi (`LF-YYYYMMDD-NNNN`) dan nomor permintaan (`REQ-NNNN`) melalui
+     `KodePermintaanGenerator`;
+   - menyimpan foto KTP/KTM dan selfie ke disk privat;
+   - mencatat header `permintaan`, detail `detail_permintaan`, dan mengubah status barang
+     menjadi `diajukan`.
+9. Bila terjadi galat di tengah proses, transaksi di-rollback dan berkas privat yang sudah
+   diunggah langsung dihapus.
+10. Setelah berhasil, pengunjung diarahkan ke `/pengajuan/berhasil` yang menampilkan kode
+    resi, tombol salin kode, serta anjuran mengambil screenshot atau mencatat kode dan
+    memakai perangkat pribadi di luar mode penyamaran (incognito).
+11. Skrip `resources/js/app.js` menyimpan kode resi hanya ke `localStorage` browser
+    (`lf_riwayat`, maksimal 10 kode unik) untuk ditampilkan pada bagian riwayat di beranda.
+12. Halaman `/cek-status` menampilkan progres permintaan dengan nama pemohon tersamar;
+    alasan penolakan admin tidak ditampilkan mentah di halaman publik.
 
-## 2. Alur Admin: verifikasi dan keputusan
+## 2. Alur ganti bahasa (ID / EN)
+
+1. Bahasa bawaan aplikasi adalah Bahasa Indonesia (`id`).
+2. Pengguna menekan tombol bahasa pada header publik, halaman autentikasi, atau sidebar
+   panel untuk mengirim `POST /locale` (`route('locale.update')`, throttle 60/menit).
+3. `LocaleController` memvalidasi nilai `locale` (`in:id,en`), menyimpannya ke sesi dan
+   cookie `lf_locale` (masa berlaku 1 tahun, `SameSite=Lax`, `Secure` di produksi), lalu
+   mengarahkan kembali ke halaman referer bila host-nya cocok dengan host aplikasi (jika
+   tidak, diarahkan ke beranda untuk mencegah open redirect).
+4. Middleware `SetLocale` membaca bahasa dari sesi, lalu cookie `lf_locale`, lalu default
+   `id`, kemudian menerapkan `App::setLocale()` dan `Carbon::setLocale()`.
+
+## 3. Alur Admin: verifikasi dan keputusan
 
 1. Admin login dan membuka `/admin/permintaan`.
-2. Daftar menampilkan kode resi, nomor, pemohon, barang, tanggal, status, dan pemroses.
-3. Filter: pencarian kode resi/nama pemohon/nama barang, status, rentang tanggal,
-   pagination 10.
-4. “Periksa identitas” membuka viewer privat. Hanya Admin; berkas disajikan dari disk
-   privat dengan `Cache-Control: no-store`.
-5. Untuk status `diajukan`:
-   - **Setujui** → status permintaan `disetujui`, mencatat `diproses_oleh` dan
-     `tanggal_diproses`.
-   - **Tolak** → wajib alasan; status `ditolak`; barang kembali `tersedia`.
-6. Untuk status `disetujui`, Admin menekan **Tandai diambil**:
-   - status permintaan `diambil`;
-   - barang menjadi `terambil`;
-   - dibuat baris `riwayat_pengambilan`.
-7. Transisi ilegal ditolak dengan pesan; tidak ada perubahan data diam-diam.
-8. Aksi yang terdaftar di `AuditSensitiveAccess` dicatat ke `audit_logs`; metadata tidak
-   berisi nama/NIK/email/isi berkas (IP dan user-agent tetap disimpan untuk audit).
+2. Daftar memuat kode resi, nomor permintaan, pemohon, nama barang, tanggal, status, dan
+   pemroses. Admin dapat mencari kode resi, nama pemohon, atau nama barang, memfilter
+   status serta rentang tanggal, dengan paginasi 10 baris.
+3. Tombol "Periksa identitas" membuka viewer privat (`/admin/permintaan/{permintaan}/berkas`).
+   Hanya Admin yang diizinkan; berkas disajikan dari disk privat dengan header
+   `Cache-Control: no-store`.
+4. Untuk status `diajukan`:
+   - **Setujui:** status permintaan berubah ke `disetujui`, lalu `diproses_oleh` dan
+     `tanggal_diproses` dicatat.
+   - **Tolak:** wajib menyertakan alasan; status permintaan berubah ke `ditolak` dan status
+     barang kembali menjadi `tersedia`.
+5. Untuk status `disetujui`, Admin menekan **Tandai diambil**:
+   - status permintaan berubah ke `diambil`;
+   - status barang berubah ke `terambil`;
+   - baris baru dicatat di tabel `riwayat_pengambilan`.
+6. Transisi status yang tidak sah ditolak dengan pesan galat tanpa mengubah data.
+7. Aksi sensitif yang terdaftar pada `AuditSensitiveAccess` dicatat ke `audit_logs` tanpa
+   menyimpan nama, NIK, email, atau isi berkas pada kolom `metadata` (IP dan user-agent
+   tetap tercatat untuk kebutuhan audit).
 
-## 3. Diagram status permintaan
-
-```text
-diajukan ──setujui──> disetujui ──tandai diambil──> diambil (terminal)
-    │
-    └──tolak──> ditolak (terminal)
-```
-
-Aturan:
-
-- Hanya `diajukan` yang dapat disetujui/ditolak.
-- Hanya `disetujui` yang dapat ditandai diambil.
-- `diambil` dan `ditolak` tidak dapat diubah lagi.
-
-## 4. Diagram status barang
+## 4. Diagram status permintaan
 
 ```text
-tersedia ──pengajuan publik──> diajukan
-diajukan ──ditolak──> tersedia
-diajukan ──setujui──> disetujui ──tandai diambil──> terambil
-tersedia ──pemusnahan disetujui──> dimusnahkan
+diajukan --setujui--> disetujui --tandai diambil--> diambil (terminal)
+    |
+    +--tolak--> ditolak (terminal)
 ```
 
-Barang yang sudah memiliki detail permintaan, riwayat pengambilan, atau usulan
-pemusnahan tidak dapat dihapus. Barang `dimusnahkan` tetap tersimpan sebagai arsip.
+Aturan transisi:
 
-## 5. Alur umur barang dan pemusnahan
+- Hanya status `diajukan` yang dapat disetujui atau ditolak.
+- Hanya status `disetujui` yang dapat ditandai diambil.
+- Status `diambil` dan `ditolak` bersifat terminal dan tidak bisa diubah lagi.
+
+## 5. Diagram status barang
+
+```text
+tersedia --pengajuan publik--> diajukan
+diajukan --permintaan ditolak--> tersedia
+diajukan --permintaan disetujui (tetap diajukan) lalu tandai diambil--> terambil
+tersedia --pemusnahan disetujui--> dimusnahkan
+```
+
+`StatusBarang` hanya memiliki empat nilai (`tersedia`, `diajukan`, `terambil`,
+`dimusnahkan`). Saat permintaan disetujui oleh Admin, status barang tetap `diajukan` dan
+baru berubah menjadi `terambil` setelah ditandai diambil.
+
+Barang yang sudah terhubung dengan `detail_permintaan`, `riwayat_pengambilan`, atau
+`usulan_pemusnahan` tidak dapat dihapus. Barang `dimusnahkan` tetap dipertahankan sebagai
+arsip.
+
+## 6. Alur umur barang dan pemusnahan
 
 1. Admin membuka `/admin/umur-barang` dan memilih rentang >1, >2, atau >3 tahun.
-2. Hanya barang `tersedia` yang ditampilkan.
-3. Admin mengajukan pemusnahan untuk barang yang sudah **lebih dari 3 tahun**.
-4. Server memeriksa status barang dan umur; usulan ganda ditolak.
+2. Hanya barang berstatus `tersedia` yang masuk daftar.
+3. Admin mengajukan pemusnahan untuk barang yang berumur lebih dari 3 tahun.
+4. Server memeriksa ulang status dan umur barang; usulan ganda ditolak.
 5. Pengawas membuka `/pengawas/pemusnahan`:
-   - **Setujui** → usulan `disetujui`, barang `dimusnahkan`;
-   - **Tolak** → usulan `ditolak` + alasan pengawas, barang tetap `tersedia`.
-6. Aksi dicatat pada `audit_logs`.
+   - **Setujui:** status usulan menjadi `disetujui` dan status barang menjadi `dimusnahkan`.
+   - **Tolak:** status usulan menjadi `ditolak` beserta alasan pengawas, dan barang tetap
+     `tersedia`.
+6. Seluruh keputusan dicatat ke `audit_logs`.
 
-## 6. Alur laporan
+## 7. Alur laporan
 
 1. Pengawas membuka `/pengawas/laporan`.
-2. Memilih tanggal awal/akhir (default awal bulan berjalan sampai hari ini).
-3. Sistem menghitung ringkasan per status dan daftar permintaan.
-4. Tabel memuat nama barang dari `detail_permintaan`.
-5. Ekspor PDF/Excel memakai periode yang sama.
-6. Nilai buatan pengguna disanitasi agar tidak menjadi formula Excel.
-7. Ekspor dibatasi throttle 10/menit dan dicatat ke `audit_logs`.
+2. Pengawas memilih rentang tanggal (default awal bulan berjalan hingga hari ini).
+3. Sistem menghitung ringkasan per status dan daftar permintaan yang memuat nama barang
+   dari `detail_permintaan`.
+4. Ekspor PDF dan Excel menggunakan periode serta bahasa aktif yang sama.
+5. Nilai input pengguna pada ekspor Excel disanitasi untuk mencegah formula injection.
+6. Route ekspor dibatasi throttle 10/menit dan dicatat ke `audit_logs`.
 
-## 7. Alur autentikasi dan akun
+## 8. Alur autentikasi dan akun
 
-- Login memakai email **atau** username + password.
-- Akun nonaktif ditolak dan sesi yang sudah ada diputus middleware `active`.
+- Login menerima email atau username beserta kata sandi.
+- Akun nonaktif ditolak saat login, dan sesi yang terlanjur aktif diputus oleh middleware
+  `active`.
 - Session ID diregenerasi setelah login; logout menghapus sesi dan token CSRF.
-- Ubah kata sandi memerlukan password lama, minimal 8 karakter, dan konfirmasi;
-  setelah berhasil, sesi lain dicabut.
-- Admin dapat menambah/mengedit/mengaktifkan/menonaktifkan pengguna.
-- Admin tidak bisa menonaktifkan dirinya sendiri; minimal satu Admin aktif harus ada.
-
-## 8. Edge case yang sudah ditangani
-
-- Dua pengajuan bersamaan untuk barang yang sama: transaksi + row lock + pengecekan
-  permintaan aktif. Unique index hanya menjaga pasangan `(permintaan_id, barang_id)`.
-- Barang tidak tersedia saat form dibuka: route create mengembalikan 404.
-- Barang berubah status sebelum submit: service memeriksa ulang di dalam transaksi.
-- Dua kode resi pada tanggal yang sama: sequence table + lock.
-- Penolakan tanpa alasan: validasi Form Request menolak.
-- Penghapusan barang yang masih terkait: dicek `detail_permintaan`,
-  `riwayat_pengambilan`, dan `usulan_pemusnahan`.
-- Usulan pemusnahan ganda: service menolak usulan aktif kedua.
-- File upload gagal di tengah transaksi: rollback + pembersihan file.
-- Permintaan ditolak: barang dikembalikan ke `tersedia`.
-- Status barang/permintaan tidak sinkron: dijaga service dan test.
-- Kode resi berformat salah: regex menolak sebelum query.
-- Akses berkas privat oleh tamu/Pengawas: redirect/403.
-- Akun nonaktif dengan sesi berjalan: diputus dan diarahkan login.
+- Ubah kata sandi memverifikasi kata sandi lama, panjang minimal 8 karakter, dan konfirmasi;
+  sesi di perangkat lain ikut dicabut oleh `AuthenticateSession`.
+- Admin dapat menambah, mengedit, mengaktifkan, atau menonaktifkan pengguna.
+- Admin tidak dapat menonaktifkan dirinya sendiri, menurunkan perannya sendiri, atau
+  menonaktifkan Admin aktif terakhir.
 
 ## 9. Alur Admin: mencatat barang temuan
 
-1. Admin membuka `/admin/barang` lalu menekan **Tambah Barang**.
-2. Form mewajibkan kategori, nama barang, **lokasi penemuan**, tanggal ditemukan,
-   deskripsi, dan **foto** (JPG/PNG/WEBP, maks 2 MB, 300–4000 px).
-3. Nama penemu **opsional** untuk penyerahan anonim.
-4. Server menyimpan foto ke disk publik (`storage/app/public/barang`) dan membuat barang
+1. Admin membuka `/admin/barang` dan menekan tombol tambah barang.
+2. Form mewajibkan kategori, nama barang, lokasi penemuan, tanggal ditemukan, deskripsi,
+   dan foto (JPG/PNG/WEBP, maksimal 2 MB, dimensi 300 sampai 4000 px).
+3. Nama penemu bersifat opsional untuk mengakomodasi penyerahan anonim.
+4. Server menyimpan foto ke disk publik (`storage/app/public/barang`) dan mencatat barang
    dengan status `tersedia`.
-5. Saat edit, foto wajib diunggah ulang hanya bila barang belum punya foto atau berkas
-   lama hilang; data lain dapat diperbarui tanpa mengubah status.
-6. `nama_penemu` dan `lokasi_penemuan` hanya tampil di panel admin; pengunjung tidak
-   melihatnya, dan lokasi tersedia sebagai filter admin.
+5. Saat edit, foto wajib diunggah ulang hanya bila barang belum punya foto atau berkas lama
+   tidak ditemukan di disk; kolom lain dapat diubah tanpa mengganti status barang.
+6. `nama_penemu` dan `lokasi_penemuan` hanya tampil di panel Admin dan disembunyikan dari
+   halaman publik.
 
-## 10. Hal yang belum menjadi alur final
+## 10. Edge case yang ditangani
 
-- Pengajuan multi-barang dalam satu form.
-- Batas waktu pengambilan otomatis setelah persetujuan.
-- Notifikasi email/WhatsApp.
-- Penghapusan/retensi otomatis KTP/selfie.
-- Captcha/honeypot pada pengajuan publik.
+- Dua pengajuan bersamaan untuk barang yang sama dicegah dengan transaksi, `lockForUpdate()`,
+  dan pemeriksaan permintaan aktif.
+- Membuka formulir untuk barang non-`tersedia` mengembalikan 404.
+- Perubahan status barang sebelum submit diperiksa ulang di dalam transaksi.
+- Pembuatan dua kode resi pada tanggal sama dijaga tabel sequence dan row lock.
+- Penolakan permintaan atau usulan pemusnahan tanpa alasan ditolak oleh Form Request.
+- Penghapusan barang yang memiliki relasi transaksi/riwayat/pemusnahan ditolak.
+- Usulan pemusnahan ganda untuk barang sama ditolak oleh service.
+- Kegagalan transaksi saat upload langsung menghapus berkas yang sempat tersimpan.
+- Format kode resi tidak sah ditolak regex sebelum menyentuh database.
+- Akses berkas privat oleh tamu atau Pengawas diblokir (redirect login atau 403).
+
+## 11. Alur yang belum tersedia
+
+- Pengajuan multi-barang dalam satu formulir.
+- Batas waktu pengambilan otomatis setelah pengajuan disetujui.
+- Notifikasi email atau WhatsApp.
+- Retensi dan penghapusan otomatis berkas KTP/selfie.
+- Captcha atau honeypot pada formulir pengajuan publik.

@@ -1,6 +1,6 @@
-# 07 — Testing dan QA
+# 07: Testing dan QA
 
-## Perintah utama
+## Perintah verifikasi utama
 
 ```bash
 composer install
@@ -15,132 +15,122 @@ composer audit
 npm audit
 ```
 
-Test memakai SQLite in-memory (`phpunit.xml`: `DB_CONNECTION=sqlite`,
-`DB_DATABASE=:memory:`). Test tidak menyentuh database lokal pengguna.
+Suite pengujian memakai SQLite in-memory sesuai `phpunit.xml` (`DB_CONNECTION=sqlite`,
+`DB_DATABASE=:memory:`, `APP_LOCALE=id`) sehingga tidak menyentuh database lokal.
 
-## Hasil terakhir
+## Hasil verifikasi terakhir
 
-- `php artisan test`: **244 passed (1182 assertions)**.
-- `vendor/bin/pint --test`: **PASS** (148 file, `bootstrap/cache` dikecualikan).
-- `npm run build`: sukses.
-- `composer audit`: tidak ada advisory.
+- `php artisan test`: **276 passed (1527 assertions)**.
+- `vendor/bin/pint --test`: **PASS**.
+- `npm run build`: **PASS**, menghasilkan aset Vite dan manifest font self-hosted
+  (`public/build/fonts-manifest.json` untuk IBM Plex Sans dan IBM Plex Mono).
+- Cache framework (`config:cache`, `route:cache`, `view:cache`, `optimize:clear`): **PASS**.
 - `npm audit`: 0 vulnerability.
+- `composer audit`: melaporkan advisory tingkat rendah/menengah pada beberapa paket
+  lockfile (`guzzlehttp/guzzle`, `laravel/framework`, `league/commonmark`, `nesbot/carbon`)
+  yang dipantau melalui Dependabot.
 
 ## Cakupan test per area
 
-| Area | Contoh test |
+| Area | Suite test |
 | :--- | :--- |
-| Auth | `LoginTest`, `PasswordUpdateTest`, `AccessControlTest`, `EnsureUserIsActiveTest`, `CreateAdminCommandTest` |
-| Admin master | `KategoriManagementTest`, `BarangManagementTest`, `BarangDeleteGuardTest` |
-| Pengguna | `UserManagementTest` |
+| Autentikasi dan akses | `LoginTest`, `PasswordUpdateTest`, `AccessControlTest`, `EnsureUserIsActiveTest`, `CreateAdminCommandTest` |
+| Master data Admin | `KategoriManagementTest`, `BarangManagementTest`, `BarangDeleteGuardTest` |
+| Kelola pengguna | `UserManagementTest` |
 | Pengajuan publik | `PengajuanTest`, `DetailPermintaanTest`, `KodePermintaanGeneratorTest` |
-| Permintaan admin | `PermintaanIndexTest` |
-| Status/pemusnahan | `StatusPermintaanTest`, `StatusTransitionTest`, `PemusnahanTest`, `UmurBarangTest` |
-| Riwayat/dashboard | `RiwayatPengambilanTest`, `DashboardSummaryTest` |
+| Daftar permintaan Admin | `PermintaanIndexTest` |
+| Status dan pemusnahan | `StatusPermintaanTest`, `StatusTransitionTest`, `PemusnahanTest`, `UmurBarangTest` |
+| Riwayat dan dashboard | `RiwayatPengambilanTest`, `DashboardSummaryTest` |
 | Laporan | `LaporanTest` (PDF, Excel, nama barang, sanitasi formula) |
-| Data contoh | `DataContohSeederTest` (60 file demo, viewer, dashboard, pemusnahan, riwayat) |
-| Keamanan | `SecurityHeadersTest`, `BerkasPermintaanTest`, `AuditLogTest` |
-| UI/tema | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest`, `FooterIdentitasTest` |
+| Data contoh | `DataContohSeederTest` (60 berkas demo privat, viewer, dashboard, pemusnahan, riwayat) |
+| Keamanan dan konfigurasi | `SecurityHeadersTest`, `BerkasPermintaanTest`, `AuditLogTest`, `RateLimitIsolationTest`, `TrustedHostPatternTest` |
+| UI, tema, lokalisasi, panduan | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest`, `FooterIdentitasTest`, `LocalizationTest`, `VisitorGuideTest` |
 
-## QA browser (agent-browser 0.27.0)
+## Verifikasi browser
 
-Diverifikasi pada server lokal:
+Pemeriksaan lintas halaman pada tampilan desktop (1440 px) dan mobile (390 px) di server
+lokal memastikan hal berikut berjalan tanpa galat console atau pelanggaran CSP:
 
-- favicon `icon.png`/`favicon.ico`/`apple-touch-icon.png` → HTTP 200, content-type benar;
-- brand icon 512×512 tampil di header publik, sidebar panel, dan login;
-- dark mode otomatis mengikuti `prefers-color-scheme`;
-- toggle manual siklus `sistem → terang → gelap → sistem` dan `localStorage` benar;
-- beranda diverifikasi pada tema terang dan gelap; login, dashboard admin, dan tabel
-  permintaan diverifikasi pada tema yang tercatat di `docs/qa/`;
-- CSP nonce aktif dan tidak ada error console;
-- dialog konfirmasi hapus kategori muncul dari `resources/js/app.js` dan bisa dibatalkan
-  tanpa menghapus data;
-- screenshot QA tersimpan di [`docs/qa/`](./qa/) sebagai bukti manual.
+- Ikon aplikasi (`icon.png`, `favicon.ico`, `apple-touch-icon.png`) merespons HTTP 200.
+- Font terkomputasi memuat **IBM Plex Sans** (teks utama) dan **IBM Plex Mono** (kode resi,
+  tanggal, NPM, nomor langkah) dari aset self-hosted.
+- Tema **Warm Architectural Paper** (terang) dan **Deep Warm Charcoal** (gelap) mengikuti
+  `prefers-color-scheme` dengan tombol primer gelap seragam charcoal, dan tombol ikon 34px
+  mengganti mode `sistem -> terang -> gelap` dengan penyimpanan `localStorage` (`lf-theme`).
+- Toggle bahasa `ID`/`EN` (`POST /locale`) memperbarui `<html lang>`, cookie `lf_locale`,
+  paginasi kustom (`Menampilkan`/`Showing`), serta teks halaman publik, autentikasi, panel
+  Admin, dan panel Pengawas.
+- Dialog Panduan Pengunjung (`#visitor-guide-dialog`) terbuka dari tombol `Panduan` / `Guide`
+  di header dan formulir klaim, menampilkan 4 langkah beserta catatan perangkat pribadi
+  non-incognito dan screenshot kode resi.
+- Formulir pengajuan sejajar penuh dengan container halaman, menampilkan catatan
+  pra-pengajuan kode resi, dan daftar "Sudah terambil" sejajar dalam
+  grid tetap (4 kolom di desktop, 2 kolom bertingkat di mobile) tanpa horizontal overflow.
+- Footer publik/auth tampil satu kali dengan lambang UNSIKA dan lambang Fasilkom adaptif
+  terang/gelap, teks bertumpuk `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`,
+  empat tautan ikon sosial resmi UNSIKA/Fasilkom, serta popover `Tim Pengembang` / `Development Team`
+  (baris kohort `Angkatan 2024` / `Class of 2024`) tanpa
+  terpotong di desktop maupun mobile; panel Admin dan Pengawas tidak memuat footer.
+- Dialog konfirmasi `data-confirm` dan fitur salin kode resi berjalan dari `resources/js/app.js`
+  dengan CSP nonce aktif.
 
-## QA Docker
+## Verifikasi Docker dan konfigurasi produksi
 
-- `docker compose --env-file .env.docker build`: sukses (PHP 8.4 + Apache, Node assets).
-- Image berjalan sebagai `www-data` dengan port internal 8080; stack `app` + MySQL 8.4
-  berjalan; halaman publik dan login HTTP 200.
-- Entrypoint berhasil: package discovery, `storage:link`, config/route/view cache;
-  migrasi hanya dijalankan bila `RUN_MIGRATIONS=true`.
-- Seed MySQL: 3 user, 40 barang, 30 permintaan, 30 `consent_at`.
-- Viewer identitas 200 dan `audit_logs` terisi setelah akses.
-- Healthcheck memakai `/up` dan `HEALTHCHECK_HOST`, bukan hanya port TCP.
-- `RUN_SEEDER` default `false`; demo lokal memakai `true` di `.env.docker`.
-- `DB_ROOT_PASSWORD` tidak tersedia di environment container app.
+- `docker compose --env-file .env.docker build` dan `up -d` berjalan dengan image PHP 8.4
+  + Apache (user `www-data`, port internal 8080) dan MySQL 8.4.
+- Entrypoint memvalidasi `APP_KEY`, menjalankan package discovery, `storage:link`, cache
+  Laravel, serta migrasi hanya bila `RUN_MIGRATIONS=true`.
+- Healthcheck memeriksa endpoint `/up` dengan header `HEALTHCHECK_HOST`.
+- Dengan `APP_ENV=production`, `TRUSTED_HOSTS` aktif, dan `config:cache`, request dengan
+  header `Host` tidak sah ditolak (HTTP 400), sedangkan host sah merespons HTTP 200.
+- Route `pengajuan.store` memakai dua bucket throttle terpisah (`5/menit` dan `20/hari`).
+- CI menjalankan suite PHPUnit pada SQLite in-memory serta MySQL 8.4, ditambah build dan
+  smoke test image Docker.
 
-## QA konfigurasi produksi
-
-- Dengan `APP_ENV=production`, `TRUSTED_HOSTS=foo.test`, dan `config:cache`, request
-  `Host: evil.test` ke `/up` dan `/login` menghasilkan **400**, sedangkan
-  `Host: foo.test` menghasilkan **200**.
-- `config/trustedproxy.php` dan `config/trustedhosts.php` dibaca setelah `config:cache`;
-  nilai `TRUSTED_*` tidak lagi hilang saat bootstrap.
-- Route `pengajuan.store` memakai dua bucket throttle berbeda
-  (`throttle:5,1,menit` dan `throttle:20,1440,hari`), sehingga batas per menit dan
-  per hari tidak saling menimpa.
-
-## QA MySQL vs SQLite
-
-Docker membuktikan migrasi + seed berjalan di MySQL 8.4 dan aplikasi merespons. CI
-menjalankan suite PHPUnit pada SQLite in-memory **dan** MySQL 8.4. Race condition dengan
-dua proses nyata masih diuji manual; ini residual risk sebelum produksi.
-
-## Checklist manual yang disarankan
+## Checklist verifikasi manual
 
 ### Publik
 
-- [ ] Beranda menampilkan barang `tersedia`, pencarian, filter kategori, pagination.
-- [ ] Detail barang `terambil` menampilkan “sudah diambil” tanpa tombol ajukan.
-- [ ] Form pengajuan menolak barang tidak tersedia.
-- [ ] Upload KTP/selfie valid, terlalu besar, format salah, dan dimensi salah.
-- [ ] Checkbox persetujuan wajib.
-- [ ] Setelah submit, kode resi tampil dan bisa dicek.
-- [ ] Cek resi huruf kecil/spasi tetap diterima.
-- [ ] Nama pemohon di cek resi tampil tersamar.
-- [ ] Footer identitas tampil tepat satu kali di halaman publik/auth dan tidak muncul di panel admin/pengawas.
-- [ ] Halaman error 404 memakai layout aplikasi.
+- [ ] Beranda menampilkan katalog barang `tersedia`, pencarian, filter kategori, dan paginasi.
+- [ ] Daftar "Sudah terambil" dan riwayat browser (`localStorage` `lf_riwayat`) tampil rapi
+      beserta petunjuk perangkat pribadi non-incognito dan screenshot kode resi.
+- [ ] Dialog Panduan Pengunjung terbuka dari header dan formulir klaim, lalu dapat ditutup
+      lewat tombol tutup, tombol Escape, atau klik backdrop.
+- [ ] Detail barang `terambil` menampilkan status sudah diambil tanpa tombol ajukan.
+- [ ] Form pengajuan memvalidasi berkas KTP/selfie (tipe, ukuran, dimensi) dan checkbox persetujuan.
+- [ ] Halaman berhasil menampilkan kode resi, tombol salin, dan petunjuk simpan resi.
+- [ ] Cek status menerima kode resi huruf kecil/spasi dan menyamarkan nama pemohon.
+- [ ] Toggle bahasa `ID`/`EN` dan tombol tema 34px berfungsi di semua halaman publik dan auth.
+- [ ] Footer UNSIKA dan popover Tim Pengembang tampil satu kali di halaman publik/auth dan
+      tidak muncul di panel Admin/Pengawas.
+- [ ] Halaman galat `403`, `404`, `419`, `429`, `500`, dan `503` memakai layout aplikasi.
 
 ### Admin
 
-- [ ] Login email/username; akun nonaktif ditolak.
+- [ ] Login email/username berfungsi; akun nonaktif ditolak.
 - [ ] Dashboard menampilkan angka nyata.
-- [ ] CRUD kategori/barang; foto wajib saat tambah; nama penemu opsional; filter lokasi;
-      hapus terkait.
-- [ ] Daftar permintaan: cari kode/nama/barang, filter status/tanggal, pagination.
-- [ ] Viewer KTP/selfie hanya Admin; tamu redirect; Pengawas 403.
-- [ ] Setujui/tolak/tandai diambil + riwayat.
-- [ ] Tolak tanpa alasan ditolak.
-- [ ] Umur barang >3 tahun → ajukan pemusnahan.
-- [ ] Audit log tercatat untuk viewer/aksi.
+- [ ] CRUD kategori dan barang berfungsi (foto wajib saat tambah, nama penemu opsional,
+      filter lokasi penemuan, penolakan hapus barang terkait).
+- [ ] Daftar permintaan mendukung pencarian, filter status/tanggal, dan paginasi.
+- [ ] Viewer KTP/selfie hanya dapat dibuka Admin; tamu diarahkan ke login dan Pengawas 403.
+- [ ] Aksi setujui, tolak (wajib alasan), dan tandai diambil memperbarui status serta riwayat.
+- [ ] Pemantauan umur barang >3 tahun dapat mengajukan pemusnahan.
+- [ ] Aksi sensitif tercatat di `audit_logs`.
 
 ### Pengawas
 
-- [ ] Dashboard dan kandidat pemusnahan.
-- [ ] Setujui/tolak usulan + alasan.
-- [ ] Riwayat pengambilan.
-- [ ] Laporan periode + PDF + Excel; nama barang muncul.
-- [ ] Ekspor dibatasi dan tercatat di audit log.
-
-### Keamanan/ops
-
-- [ ] `php artisan route:list` tidak menampilkan admin tanpa `auth/active/role`.
-- [ ] Header keamanan dan CSP ada di response.
-- [ ] Halaman sensitif `no-store`/`noindex`.
-- [ ] Tidak ada `dd/dump/console.log`.
-- [ ] Container non-root (`www-data`), healthcheck `/up`, dan cap-drop aktif.
-- [ ] Backup otomatis berjalan dan restore drill pernah dilakukan.
-- [ ] Error pages 404/419/429/500/503 tampil dengan layout aplikasi.
-- [ ] `.env`, `vendor`, `node_modules`, storage sensitif tidak tracked.
-- [ ] Docker `down -v` menghapus volume data.
+- [ ] Dashboard dan daftar kandidat pemusnahan tampil akurat.
+- [ ] Persetujuan dan penolakan usulan pemusnahan (dengan alasan) memperbarui status barang.
+- [ ] Riwayat pengambilan dapat ditelusuri.
+- [ ] Laporan periode dan ekspor PDF/Excel memuat nama barang sesuai bahasa aktif dan
+      tercatat di `audit_logs`.
 
 ## Yang belum diuji otomatis
 
-- Race condition dengan dua proses nyata di MySQL.
-- CSRF eksplisit (form sudah memakai `@csrf`, tetapi belum ada test 419).
-- Aksesibilitas (screen reader, keyboard, kontras) secara formal.
-- Browser matrix Firefox/Safari/mobile.
-- Malware scan/EXIF/re-encode gambar.
-- Retensi/penghapusan PII.
-- Load test dan DAST/pentest.
+- Race condition dengan dua proses konkuren nyata di MySQL.
+- Pengujian eksplisit penolakan CSRF (HTTP 419).
+- Audit aksesibilitas formal (screen reader, navigasi keyboard menyeluruh).
+- Uji lintas browser penuh (Firefox, Safari, perangkat seluler fisik).
+- Pemindaian malware, pembersihan EXIF, dan re-encode gambar unggahan.
+- Retensi dan penghapusan otomatis PII.
+- Uji beban (load test) dan uji penetrasi (DAST/pentest).
