@@ -149,26 +149,18 @@ class FooterIdentitasTest extends TestCase
         );
     }
 
-    public function test_footer_memuat_dua_lambang_adaptif_dan_tautan_sosmed(): void
+    public function test_footer_memuat_kata_lambang_dan_tautan_sosmed(): void
     {
         $response = $this->get(route('beranda'));
 
         $response->assertOk()
-            ->assertSee('images/unsika-badge-dark.png', false)
-            ->assertSee('images/unsika-badge-light.png', false)
-            ->assertSee('lf-unsika-badge', false)
-            ->assertSee('images/fasilkom-badge-dark.png', false)
-            ->assertSee('images/fasilkom-badge-light.png', false)
-            ->assertSee('lf-fasilkom-badge', false)
-            ->assertSee('Fasilkom UNSIKA')
+            ->assertSee('footer-identitas__wordmark-logo', false)
+            ->assertSee('Fasilkom')
             ->assertSee('Universitas Singaperbangsa Karawang')
             ->assertSee('footer-identitas__wordstack', false)
-            // Kedua lambang dibungkus satu wadah berlabel agar pembaca layar membacanya sekali.
-            ->assertSee('footer-identitas__crestset', false)
-            ->assertSee('role="img"', false)
-            ->assertSee('aria-label="Lambang Universitas Singaperbangsa Karawang dan Fakultas Ilmu Komputer"', false)
             ->assertSee('footer-identitas__group-label', false)
             ->assertDontSee('unsika-wordmark', false)
+            ->assertDontSee('badge-dark', false)
             ->assertDontSee('Fasilkom · Lost &amp; Found', false)
             ->assertSee('https://www.instagram.com/official.unsika/', false)
             ->assertSee('https://www.youtube.com/@unsikaofficial6229', false)

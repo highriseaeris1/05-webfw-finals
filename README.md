@@ -36,8 +36,8 @@ dan menyusun laporan.
   (`Menampilkan`/`Showing`) di seluruh halaman daftar.
 - Tipografi **IBM Plex Sans** dan **IBM Plex Mono** di-self-host lewat Vite `@fonts`.
 - Footer di halaman publik dan autentikasi (tidak tampil di panel Admin/Pengawas): memuat
-  lambang UNSIKA dan lambang Fasilkom adaptif terang/gelap bersama teks bertumpuk
-  `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
+  kata lambang `UNSIKA` yang mengikuti warna tema aktif bersama teks bertumpuk
+  `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
   resmi UNSIKA dan Fasilkom, serta popover `Tim Pengembang` / `Development Team` dengan baris kohort
   `Angkatan 2024` / `Class of 2024`.
 

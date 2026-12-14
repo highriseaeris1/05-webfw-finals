@@ -66,8 +66,8 @@ lokal memastikan hal berikut berjalan tanpa galat console atau pelanggaran CSP:
 - Formulir pengajuan sejajar penuh dengan container halaman, menampilkan catatan
   pra-pengajuan kode resi, dan daftar "Sudah terambil" sejajar dalam
   grid tetap (4 kolom di desktop, 2 kolom bertingkat di mobile) tanpa horizontal overflow.
-- Footer publik/auth tampil satu kali dengan lambang UNSIKA dan lambang Fasilkom adaptif
-  terang/gelap, teks bertumpuk `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`,
+- Footer publik/auth tampil satu kali dengan kata lambang `UNSIKA` yang mengikuti warna tema,
+  teks bertumpuk `Fasilkom` / `Universitas Singaperbangsa Karawang`,
   empat tautan ikon sosial resmi UNSIKA/Fasilkom, serta popover `Tim Pengembang` / `Development Team`
   (baris kohort `Angkatan 2024` / `Class of 2024`) tanpa
   terpotong di desktop maupun mobile; panel Admin dan Pengawas tidak memuat footer.

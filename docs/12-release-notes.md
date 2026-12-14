@@ -55,10 +55,9 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
 
 - Footer (hanya pada halaman publik dan autentikasi; panel Admin/Pengawas tidak memuat
   footer) diperbarui menjadi tiga zona:
-  - lambang UNSIKA dan lambang Fasilkom adaptif (`public/images/unsika-badge-dark.png` dan
-    `public/images/fasilkom-badge-dark.png` untuk tema terang, serta
-    `unsika-badge-light.png` dan `fasilkom-badge-light.png` untuk tema gelap) bersama teks
-    bertumpuk `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`;
+  - kata lambang `UNSIKA` berbingkai tipis yang otomatis mengikuti warna teks tema terang
+    maupun gelap, tanpa memuat berkas gambar sama sekali, bersama teks bertumpuk
+    `Fasilkom` / `Universitas Singaperbangsa Karawang`;
   - empat tautan ikon sosial resmi UNSIKA (Instagram `official.unsika`, YouTube
     `@unsikaofficial6229`) dan Fasilkom (Instagram `fasilkomunsika`, YouTube
     `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom;

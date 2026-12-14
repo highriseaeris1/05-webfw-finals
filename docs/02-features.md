@@ -61,10 +61,9 @@
   halaman daftar.
 - **Footer publik dan autentikasi:** Tampil tepat satu kali pada halaman publik dan
   autentikasi (`layouts/public`, `layouts/app`), dan tidak dimuat pada panel Admin/Pengawas
-  (`layouts/panel`). Footer memuat lambang UNSIKA dan lambang Fasilkom adaptif
-  (`unsika-badge-dark.png`, `unsika-badge-light.png`, `fasilkom-badge-dark.png`,
-  `fasilkom-badge-light.png` di `public/images/`) bersama teks bertumpuk
-  `Fasilkom UNSIKA` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
+  (`layouts/panel`). Footer memuat kata lambang `UNSIKA` berbingkai tipis
+  yang mengikuti warna teks tema aktif, bersama teks bertumpuk
+  `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
   resmi UNSIKA (Instagram `official.unsika`, YouTube `@unsikaofficial6229`)
   dan Fasilkom (Instagram `fasilkomunsika`, YouTube
   `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom, serta

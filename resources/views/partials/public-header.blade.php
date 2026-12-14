@@ -18,7 +18,7 @@
             <button
                 type="button"
                 data-dialog-open="visitor-guide-dialog"
-                class="lf-nav-link inline-flex items-center gap-1.5"
+                class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5"
             >
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 1.5h5l4 3.5v9.5h-13v-13h4Zm0 0v4.5h4.5M5.5 8.5h5M5.5 11h5" />
@@ -26,7 +26,7 @@
                 <span>{{ __('ui.header.guide') }}</span>
             </button>
 
-            <a href="{{ route('pengajuan.cek-status') }}" class="lf-nav-link inline-flex items-center gap-1.5 no-underline">
+            <a href="{{ route('pengajuan.cek-status') }}" class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5 no-underline">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <circle cx="7" cy="7" r="4.5" />
                     <path stroke-linecap="round" d="m10.5 10.5 3 3" />
@@ -42,8 +42,12 @@
 
             <a
                 href="{{ route('login') }}"
-                class="ml-1 inline-flex min-h-[2.125rem] items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-[13px] font-medium text-[var(--accent-ink)] no-underline transition hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]"
+                class="lf-nav-link lf-nav-link--primary ml-1 no-underline"
             >
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="8" cy="6" r="2.75" />
+                    <path stroke-linecap="round" d="M3 14c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" />
+                </svg>
                 {{ __('ui.header.staff_sign_in') }}
             </a>
         </nav>
