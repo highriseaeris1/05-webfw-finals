@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -310,5 +313,72 @@ class LoginTest extends TestCase
             'identifier' => 'tidak-ada@example.com',
             'password' => 'salah',
         ])->assertStatus(429);
+    }
+
+    public function test_login_terkunci_setelah_lima_percobaan_gagal_per_akun(): void
+    {
+        // Uji kunci akun langsung pada Form Request agar throttle rute per IP
+        // (429 pada percobaan keenam) tidak menutupi perilaku kunci per akun.
+        RateLimiter::clear('login');
+        $user = User::factory()->admin()->create([
+            'email' => 'terkunci@contoh.id',
+            'username' => 'terkunci',
+        ]);
+        unset($user);
+
+        for ($i = 0; $i < 5; $i++) {
+            $request = LoginRequest::create('/login', 'POST', [
+                'identifier' => 'terkunci',
+                'password' => 'salah-'.$i,
+            ]);
+            $request->setUserResolver(fn () => null);
+
+            try {
+                $request->authenticate();
+                $this->fail('Percobaan gagal ke-'.($i + 1).' seharusnya ditolak.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('auth', $exception->errors());
+            }
+        }
+
+        $this->assertGuest();
+
+        // Percobaan keenam ditolak kunci akun walau kata sandinya benar.
+        $request = LoginRequest::create('/login', 'POST', [
+            'identifier' => 'terkunci',
+            'password' => 'password',
+        ]);
+        $request->setUserResolver(fn () => null);
+
+        try {
+            $request->authenticate();
+            $this->fail('Akun terkunci seharusnya menolak kata sandi yang benar.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('Terlalu banyak percobaan', $exception->errors()['auth'][0]);
+        }
+
+        $this->assertGuest();
+    }
+
+    public function test_login_berhasil_membersihkan_hit_percobaan_gagal(): void
+    {
+        $user = User::factory()->admin()->create([
+            'email' => 'bersih@contoh.id',
+            'username' => 'bersih',
+        ]);
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->post('/login', [
+                'identifier' => 'bersih',
+                'password' => 'salah-'.$i,
+            ])->assertSessionHasErrors('auth');
+        }
+
+        $this->post('/login', [
+            'identifier' => 'bersih',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
     }
 }

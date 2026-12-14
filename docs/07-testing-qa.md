@@ -20,7 +20,7 @@ Suite pengujian memakai SQLite in-memory sesuai `phpunit.xml` (`DB_CONNECTION=sq
 
 ## Hasil verifikasi terakhir
 
-- `php artisan test`: **279 passed (1531 assertions)**.
+- `php artisan test`: **289 passed (1581 assertions)**.
 - `vendor/bin/pint --test`: **PASS**.
 - `npm run build`: **PASS**, menghasilkan aset Vite dan manifest font self-hosted
   (`public/build/fonts-manifest.json` untuk IBM Plex Sans dan IBM Plex Mono).

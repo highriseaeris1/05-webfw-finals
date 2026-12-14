@@ -46,6 +46,7 @@ return [
         'supervisor_panel' => 'Panel Pengawas',
         'change_password' => 'Ubah kata sandi',
         'sign_out' => 'Keluar',
+        'about_app' => 'Tentang Aplikasi',
         'arsip_data' => 'Arsip Data',
         'coming_soon' => 'Segera hadir',
         'toggle_sidebar' => 'Lipat sidebar',
@@ -132,6 +133,19 @@ return [
         'dev_heading' => 'Pengembang',
         'university' => 'Universitas Singaperbangsa Karawang',
         'rights' => 'Hak cipta dilindungi.',
+    ],
+
+    'about' => [
+        'eyebrow' => 'Tentang aplikasi',
+        'title' => 'Tentang Aplikasi',
+        'intro' => 'Sistem barang temuan Fasilkom UNSIKA.',
+        'version_label' => 'Versi',
+        'version' => 'Rilis 14 Desember 2026',
+        'stack_label' => 'Teknologi',
+        'stack' => 'Laravel, MySQL, dan Vite',
+        'manager_label' => 'Pengelola',
+        'body' => 'Katalog barang temuan Fasilkom. Pengunjung mengajukan pengambilan tanpa akun dan melacaknya dengan kode resi.',
+        'privacy' => 'Berkas identitas hanya untuk verifikasi Admin.',
     ],
 
     'faq' => [

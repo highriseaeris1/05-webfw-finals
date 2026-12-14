@@ -111,6 +111,16 @@
                 {{ __('ui.nav.change_password') }}
             </a>
 
+            @if ($isAdmin)
+                <button
+                    type="button"
+                    data-dialog-open="about-app-dialog"
+                    class="text-left text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)] focus-visible:outline-none"
+                >
+                    {{ __('ui.nav.about_app') }}
+                </button>
+            @endif
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)]">

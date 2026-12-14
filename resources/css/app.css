@@ -4527,3 +4527,187 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         display: none !important;
     }
 }
+
+/*
+ * Dialog Tentang Aplikasi: memakai kelas dan pola panduan yang sama
+ * (guide-dialog, header, footer) dengan isi tenang khusus panel.
+ * Tidak mengubah aturan sidebar sama sekali.
+ */
+.about-dialog {
+    width: min(34rem, calc(100vw - 2rem));
+}
+
+.about-dialog__body {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.about-dialog__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.about-dialog__logo {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    border-radius: 0.75rem;
+    object-fit: contain;
+}
+
+.about-dialog__app-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.about-dialog__app-sub {
+    margin: 0.1875rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.about-dialog__meta {
+    margin-top: 1rem;
+}
+
+.about-dialog__body-text {
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.about-dialog__privacy {
+    margin-top: 1rem;
+}
+
+.about-dialog__footer {
+    justify-content: flex-end;
+}
+
+@media (max-width: 40rem) {
+    .about-dialog {
+        width: calc(100vw - 1rem);
+        margin-inline: auto;
+    }
+
+    .about-dialog__body {
+        padding: 1rem 1rem 1.25rem;
+    }
+
+    .about-dialog__footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .about-dialog__footer .lf-btn {
+        width: 100%;
+        min-height: 2.75rem;
+        justify-content: center;
+    }
+}
+
+/*
+ * FINAL 12 rel terlipat: satu sumbu tengah yang benar-benar final.
+ * Akar masalahnya: blok collapsed lama memaksa anak kaki sidebar menjadi
+ * flex-column selebar rel, dan item menu berupa <button> (Tentang
+ * Aplikasi) tidak kena selector lama yang hanya menargetkan <a>/<span>.
+ * Di sini: rel 4.5rem, padding tepi 0.75rem, ruang isi 3rem (48px).
+ * Logo 32px, toggle 28px, tombol menu 44px, ikon pengguna 16px, dan
+ * kontrol kaki diratakan ke tengah ruang isi itu; aturan flex-column
+ * lama untuk anak kaki dicabut total khusus keadaan terlipat.
+ * Keadaan terbuka tidak disentuh sama sekali.
+ */
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        --lf-sidebar-w: 4.5rem;
+        padding-inline: 0.75rem;
+        align-items: stretch;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand {
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand-icon {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar-toggle {
+        align-self: center;
+        margin: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav {
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > button,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] {
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+        margin-inline: auto;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a > svg,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > button > svg,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra {
+        padding: 1rem 0 0;
+        margin: 0;
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra > div,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra > div > div {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user {
+        justify-content: center;
+        gap: 0;
+        width: 100%;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        margin: 0;
+        width: 100%;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls form {
+        display: inline-flex;
+        justify-content: center;
+        width: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__links {
+        display: none !important;
+    }
+}

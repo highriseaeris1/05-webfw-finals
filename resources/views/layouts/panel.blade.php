@@ -22,6 +22,10 @@
         <div class="panel-shell flex flex-1 flex-col md:flex-row">
             @include('partials.sidebar')
 
+        @if (auth()->user()?->isAdmin())
+            @include('partials.about-app-dialog')
+        @endif
+
             <main class="panel-main min-w-0 flex-1 px-5 py-6 sm:px-8 sm:py-8">
                 <div class="panel-mobile-bar">
                     <button

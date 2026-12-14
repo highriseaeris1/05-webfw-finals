@@ -38,6 +38,7 @@ return [
         'disposal_item_too_new' => 'The item has not reached the 3-year limit for a disposal proposal.',
         'auth_credentials_invalid' => 'Email/username or password is incorrect.',
         'auth_account_inactive' => 'This account is inactive. Contact the Administration Admin.',
+        'auth_too_many_attempts' => 'Too many failed login attempts for this account. Please try again later.',
         'auth_no_panel_access' => 'This account does not have access to the staff panel.',
         'cannot_change_own_role' => 'You cannot change your own account role to Supervisor.',
     ],
