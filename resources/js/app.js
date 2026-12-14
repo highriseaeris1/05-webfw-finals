@@ -387,3 +387,68 @@ document.addEventListener('animationend', (event) => {
         target.classList.remove('lf-avatar-pop');
     }
 });
+
+// Sidebar panel bisa dilipat menjadi rel ikon sempit. Keadaan disimpan per
+// perangkat agar pilihan pengguna bertahan antar halaman, dan gaya awal
+// diterapkan sebelum repaint supaya tidak ada lompatan lebar.
+(() => {
+    const sidebar = document.querySelector('[data-sidebar]');
+    const toggle = document.querySelector('[data-sidebar-toggle]');
+
+    if (!(sidebar instanceof HTMLElement) || !(toggle instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const kunci = 'lf-sidebar-collapsed';
+    const ikon = toggle.querySelector('svg');
+
+    const baca = () => {
+        try {
+            return window.localStorage.getItem(kunci) === '1';
+        } catch {
+            return false;
+        }
+    };
+
+    const terapkan = (terlipat) => {
+        sidebar.dataset.collapsed = terlipat ? '1' : '0';
+        toggle.setAttribute('aria-expanded', String(!terlipat));
+
+        if (ikon instanceof SVGElement) {
+            ikon.style.transform = terlipat ? 'rotate(180deg)' : '';
+        }
+    };
+
+    terapkan(baca());
+
+    toggle.addEventListener('click', () => {
+        const berikutnya = sidebar.dataset.collapsed !== '1';
+        terapkan(berikutnya);
+
+        try {
+            window.localStorage.setItem(kunci, berikutnya ? '1' : '0');
+        } catch {
+            // Mode privat bisa memblokir localStorage; lipatan tetap berfungsi untuk sesi ini.
+        }
+    });
+})();
+
+// Tombol mata pada formulir kata sandi menampilkan atau menyembunyikan isian.
+document.addEventListener('click', (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) {
+        return;
+    }
+
+    const toggle = target.closest('[data-password-toggle]');
+
+    if (toggle instanceof HTMLButtonElement) {
+        const input = document.getElementById(toggle.dataset.passwordToggle || '');
+
+        if (input instanceof HTMLInputElement) {
+            input.type = input.type === 'password' ? 'text' : 'password';
+            input.focus();
+        }
+    }
+});

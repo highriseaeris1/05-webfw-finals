@@ -32,6 +32,7 @@ class FooterIdentitasTest extends TestCase
             route('pengajuan.create', $barang),
             route('pengajuan.cek-status'),
             route('login'),
+            route('tim-pengembang'),
         ] as $url) {
             $this->assertFooterTampilSekali($this->get($url));
         }
@@ -51,8 +52,6 @@ class FooterIdentitasTest extends TestCase
 
         foreach ($halaman as $response) {
             $response->assertOk();
-            $response->assertDontSee('aria-label="Identitas kelompok"', false);
-            $response->assertDontSee('team-members-popover', false);
             $response->assertDontSee('footer-identitas', false);
         }
     }
@@ -67,25 +66,51 @@ class FooterIdentitasTest extends TestCase
         );
     }
 
-    public function test_popover_berisi_grup_dan_team_watcher_dengan_tautan_github(): void
+    public function test_footer_memuat_lambang_unsika_dan_tautan_pengelola(): void
     {
-        $response = $this->get(route('login'));
+        $response = $this->get(route('beranda'));
 
         $response->assertOk()
             ->assertSee('footer-identitas', false)
-            ->assertSee('aria-label="Identitas kelompok"', false)
-            ->assertSee('UNSIKA')
-            ->assertSee('Fasilkom')
-            ->assertSee('Tim Pengembang')
-            ->assertSee('Angkatan 2024')
-            ->assertSee('id="team-members-popover"', false)
-            ->assertSee('popovertarget="team-members-popover"', false)
+            ->assertSee('images/unsika-emblem.png', false)
+            ->assertSee('Universitas Singaperbangsa Karawang')
+            ->assertSee('Tata Usaha Fakultas Ilmu Komputer')
+            ->assertSee('Fasilkom UNSIKA')
+            ->assertSee('info@unsika.ac.id')
+            ->assertSee(route('tim-pengembang'), false)
+            ->assertSee('https://www.instagram.com/official.unsika/', false)
+            ->assertSee('https://www.youtube.com/@unsikaofficial6229', false)
+            ->assertDontSee('Hideo Kojima')
+            ->assertDontSee('@highriseaeris1')
+            ->assertDontSee('team-members-popover', false)
+            ->assertDontSee('Ketua')
+            ->assertDontSee('Koordinator');
+    }
+
+    public function test_footer_hanya_memakai_satu_lambang(): void
+    {
+        $response = $this->get(route('beranda'));
+
+        $response->assertOk()
+            ->assertSee('footer-identitas__emblem', false)
+            ->assertSee('footer-identitas__brand-name', false)
+            ->assertDontSee('Sistem temuan barang Fakultas Ilmu Komputer UNSIKA', false)
+            ->assertSee('footer-identitas__heading', false)
+            ->assertDontSee('unsika-crest', false)
+            ->assertDontSee('unsika-wordmark', false)
+            ->assertDontSee('badge-dark', false);
+    }
+
+    public function test_halaman_tim_memuat_lima_anggota_resmi(): void
+    {
+        $response = $this->get(route('tim-pengembang'));
+
+        $response->assertOk()
             ->assertSee('Team Watcher')
             ->assertSee('https://avatars.githubusercontent.com/u/289398232?s=96&amp;v=4', false)
             ->assertSee('https://github.com/highriseaeris1', false)
             ->assertSee('Profil GitHub')
-            ->assertDontSee('Hideo Kojima')
-            ->assertDontSee('@highriseaeris1')
+            ->assertSee('Angkatan 2024')
             ->assertSee('Atika Sari Ramadhani')
             ->assertSee('2410631170013')
             ->assertSee('Ratu Bilqis Febriyani')
@@ -94,29 +119,11 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('2410631170075')
             ->assertSee('Deandra Putra Yuriansyah')
             ->assertSee('2410631170133')
+            ->assertDontSee('Hideo Kojima')
+            ->assertDontSee('@highriseaeris1')
             ->assertDontSee('Leader')
             ->assertDontSee('Ketua')
             ->assertDontSee('Koordinator');
-    }
-
-    public function test_popover_hanya_memuat_lima_anggota_resmi(): void
-    {
-        $response = $this->get(route('beranda'));
-
-        $response->assertOk();
-
-        // Entri Team Watcher tampil sebagai baris unggulan pertama di dalam popover.
-        $this->assertStringContainsString(
-            'id="team-members-popover"',
-            (string) $response->getContent(),
-        );
-
-        $posisiPopover = strpos((string) $response->getContent(), 'team-members-popover');
-        $posisiWatcher = strpos((string) $response->getContent(), 'Team Watcher');
-
-        $this->assertNotFalse($posisiPopover);
-        $this->assertNotFalse($posisiWatcher);
-        $this->assertGreaterThan($posisiPopover, $posisiWatcher);
     }
 
     public function test_footer_identitas_berbahasa_inggris_setelah_ganti_locale(): void
@@ -127,59 +134,32 @@ class FooterIdentitasTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk()
-            ->assertSee('aria-label="Team identity"', false)
-            ->assertSee('Development Team')
-            ->assertSee('Team Watcher')
-            ->assertSee('GitHub profile')
-            ->assertSee('https://github.com/highriseaeris1', false)
+            ->assertSee('aria-label="University and site information"', false)
+            ->assertSee('Managed by')
             ->assertDontSee('Hideo Kojima')
             ->assertDontSee('@highriseaeris1')
-            ->assertDontSee('aria-label="Identitas kelompok"', false)
-            ->assertDontSee('Leader')
+            ->assertDontSee('aria-label="Informasi Universitas dan situs"', false)
             ->assertDontSee('Ketua');
 
-        // Nama dan handle tidak boleh muncul di HTML mana pun (href hanya memuat username tanpa @).
         $this->assertStringNotContainsString('Hideo Kojima', (string) $response->getContent());
         $this->assertStringNotContainsString('@highriseaeris1', (string) $response->getContent());
 
         $this->assertSame(
             1,
-            substr_count($response->getContent(), 'aria-label="Team identity"'),
+            substr_count($response->getContent(), 'aria-label="University and site information"'),
             'Label footer berbahasa Inggris harus tampil tepat satu kali.',
         );
     }
 
-    public function test_footer_memuat_kata_lambang_dan_tautan_sosmed(): void
+    public function test_footer_memuat_tautan_sosmed_resmi(): void
     {
         $response = $this->get(route('beranda'));
 
         $response->assertOk()
-            ->assertSee('footer-identitas__wordmark-logo', false)
-            ->assertSee('Fasilkom')
-            ->assertSee('Universitas Singaperbangsa Karawang')
-            ->assertSee('footer-identitas__wordstack', false)
-            ->assertSee('footer-identitas__group-label', false)
-            ->assertDontSee('unsika-wordmark', false)
-            ->assertDontSee('badge-dark', false)
-            ->assertDontSee('Fasilkom · Lost &amp; Found', false)
             ->assertSee('https://www.instagram.com/official.unsika/', false)
             ->assertSee('https://www.youtube.com/@unsikaofficial6229', false)
-            ->assertSee('https://www.instagram.com/fasilkomunsika/', false)
-            ->assertSee('https://www.youtube.com/@fasilkomunsikaofficial8915', false);
-    }
-
-    public function test_popover_memuat_baris_kohort_id_dan_en(): void
-    {
-        $this->get(route('beranda'))
-            ->assertOk()
-            ->assertSee('Angkatan 2024')
-            ->assertDontSee('Class of 2024');
-
-        $this->withSession(['locale' => 'en'])
-            ->get(route('beranda'))
-            ->assertOk()
-            ->assertSee('Class of 2024')
-            ->assertDontSee('Angkatan 2024');
+            ->assertDontSee('https://www.instagram.com/fasilkomunsika/', false)
+            ->assertDontSee('https://www.youtube.com/@fasilkomunsikaofficial8915', false);
     }
 
     public function test_footer_identitas_punya_aturan_mode_gelap(): void
@@ -187,7 +167,7 @@ class FooterIdentitasTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
 
         $this->assertStringContainsString('.footer-identitas', $css);
-        $this->assertStringContainsString('html.dark .footer-identitas', $css);
+        $this->assertStringContainsString('--footer-surface', $css);
     }
 
     private function assertFooterTampilSekali(TestResponse $response, int $status = 200): void
@@ -196,8 +176,8 @@ class FooterIdentitasTest extends TestCase
 
         $this->assertSame(
             1,
-            substr_count($response->getContent(), 'aria-label="Identitas kelompok"'),
-            'Footer identitas kelompok harus tampil tepat satu kali.',
+            substr_count($response->getContent(), 'aria-label="Informasi Universitas dan situs"'),
+            'Footer identitas harus tampil tepat satu kali.',
         );
     }
 }

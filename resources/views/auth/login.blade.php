@@ -3,25 +3,34 @@
 @section('title', __('ui.auth.login_title'))
 
 @section('content')
-    <main class="flex flex-1 items-center justify-center px-4 py-10">
-        <div class="w-full max-w-[420px]">
-            <div class="mb-6 flex items-center justify-center gap-3">
+    <main class="lf-auth-page">
+        <div class="lf-auth-shell lf-auth-card">
+            {{-- Zona atas mengikuti struktur referensi SSO, tetapi memakai lambang sistem sendiri dan palet biru internal. --}}
+            <div class="lf-auth-hero">
                 <img
                     src="{{ asset('icon.png') }}"
                     alt="Logo Lost and Found Fasilkom"
-                    width="38"
-                    height="38"
-                    class="h-[38px] w-[38px] rounded-lg object-contain"
+                    width="72"
+                    height="72"
+                    class="lf-auth-logo"
                 >
-                <div>
-                    <p class="text-base font-semibold leading-tight text-[var(--text-primary)]">Lost and Found Fasilkom</p>
-                    <p class="text-xs text-[var(--text-muted)]">{{ __('ui.errors.shared.subtitle_panel') }}</p>
-                </div>
+                <span class="lf-auth-badge">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <circle cx="8" cy="8" r="3.2" />
+                    </svg>
+                    {{ __('ui.auth.access_label') }}
+                </span>
+                <p class="lf-auth-hero-text">{{ __('ui.auth.login_intro') }}</p>
             </div>
 
-            <div class="lf-auth-card">
-                <h1 class="text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.auth.login_heading') }}</h1>
-                <p class="mt-1 text-sm text-[var(--text-muted)]">{{ __('ui.auth.login_intro') }}</p>
+            <div class="lf-auth-body">
+                <div class="lf-auth-heading">
+                    <svg class="lf-auth-heading-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <rect x="3" y="7" width="10" height="7" rx="1.6" />
+                        <path stroke-linecap="round" d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                    </svg>
+                    <h1 class="lf-auth-heading-text">{{ __('ui.auth.login_heading') }}</h1>
+                </div>
 
                 @if (session('status'))
                     <div class="lf-alert lf-alert-success mt-4" role="status">
@@ -35,7 +44,7 @@
                     </div>
                 @enderror
 
-                <form method="POST" action="{{ route('login.store') }}" class="mt-5 border-t border-[var(--border-hairline)] pt-5">
+                <form method="POST" action="{{ route('login.store') }}" class="mt-5">
                     @csrf
 
                     <div class="lf-field">
@@ -59,16 +68,30 @@
 
                     <div class="lf-field">
                         <label for="password">{{ __('ui.auth.password') }}</label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            required
-                            autocomplete="current-password"
-                            placeholder="{{ __('ui.auth.password_placeholder') }}"
-                            @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                            class="lf-input @error('password') lf-input-error @enderror"
-                        >
+                        <div class="lf-auth-password">
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                required
+                                autocomplete="current-password"
+                                placeholder="{{ __('ui.auth.password_placeholder') }}"
+                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                                class="lf-input @error('password') lf-input-error @enderror"
+                            >
+                            <button
+                                type="button"
+                                class="lf-auth-eye"
+                                data-password-toggle="password"
+                                aria-label="{{ __('ui.auth.password') }}"
+                                title="{{ __('ui.auth.password') }}"
+                            >
+                                <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                    <path stroke-linejoin="round" d="M1.5 8S3.6 3.5 8 3.5 14.5 8 14.5 8 12.4 12.5 8 12.5 1.5 8 1.5 8Z" />
+                                    <circle cx="8" cy="8" r="2.1" />
+                                </svg>
+                            </button>
+                        </div>
                         @error('password')
                             <p id="password-error" class="lf-error-text">{{ $message }}</p>
                         @enderror
@@ -78,11 +101,34 @@
                         {{ __('ui.auth.submit') }}
                     </button>
                 </form>
+
+                <div class="lf-auth-notes">
+                    <p class="lf-auth-note">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="7" width="10" height="7" rx="1.6" />
+                            <path stroke-linecap="round" d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                        </svg>
+                        <span>{{ __('ui.auth.security_note_1') }}</span>
+                    </p>
+                    <p class="lf-auth-note">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="2" y="3.5" width="12" height="9" rx="1.6" />
+                            <path stroke-linecap="round" d="M5.5 14h5" />
+                        </svg>
+                        <span>{{ __('ui.auth.security_note_2') }}</span>
+                    </p>
+                </div>
+
+                <p class="lf-auth-access-note">{{ __('ui.auth.access_note') }}</p>
+
+                <p class="lf-auth-back">
+                    <a href="{{ url('/') }}" class="lf-link text-xs">&larr; {{ __('ui.barang.back_home') }}</a>
+                </p>
             </div>
 
-            <p class="mt-6 text-center text-xs text-[var(--text-muted)]">
-                <a href="{{ url('/') }}" class="lf-link text-xs">&larr; {{ __('ui.barang.back_home') }}</a>
-            </p>
+            <div class="lf-auth-foot">
+                <p class="lf-auth-foot-text">&copy; {{ date('Y') }} {{ __('ui.footer.university') }}</p>
+            </div>
         </div>
     </main>
 @endsection

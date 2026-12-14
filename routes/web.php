@@ -17,6 +17,7 @@ use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\Pengawas\LaporanController;
 use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
+use App\Http\Controllers\TimPengembangController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/locale', [LocaleController::class, 'update'])
@@ -49,6 +50,11 @@ Route::get('/pengajuan/berhasil', [PengajuanController::class, 'berhasil'])
 Route::get('/cek-status', [CekStatusController::class, 'index'])
     ->middleware('throttle:10,1,cek-resi')
     ->name('pengajuan.cek-status');
+
+// Halaman tim pengembang (dulu popover di footer).
+Route::get('/tim-pengembang', [TimPengembangController::class, 'index'])
+    ->middleware('throttle:120,1,beranda')
+    ->name('tim-pengembang');
 
 Route::get('/barang/{barang}', [BerandaController::class, 'show'])
     ->middleware('throttle:120,1,detail')
