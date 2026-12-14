@@ -1,8 +1,10 @@
 {{--
-    Header publik: identitas sistem dengan logo Lost and Found,
-    aksi pengunjung (panduan, cek status), lalu kontrol bahasa, tema, dan masuk staf.
-    Struktur dirancang untuk ponsel: brand dan kontrol tetap satu baris,
-    tombol panduan dan cek status ikut nav kedua di bawahnya.
+    Header publik: urutan dari kiri ke kanan adalah brand, kontrol bahasa
+    dan tema, pemisah, lalu Panduan, Cek Status, dan Masuk Staf. Kontrol
+    bahasa dan tema selalu di kiri Panduan agar posisinya konsisten di
+    semua lebar layar. Struktur dirancang untuk ponsel: brand dan kontrol
+    tetap satu baris, tombol panduan dan cek status ikut nav kedua di
+    bawahnya pada layar sempit.
 --}}
 <header class="lf-header">
     <div class="lf-header-inner">
@@ -20,21 +22,13 @@
             </span>
         </a>
 
-        <div class="lf-header__controls" aria-label="{{ __('ui.header.nav') }}">
+        <div class="lf-header__switchers" aria-label="{{ __('ui.header.nav') }}">
             @include('partials.locale-toggle')
 
             @include('partials.theme-toggle')
-
-            <span class="lf-header-sep" aria-hidden="true"></span>
-
-            <a href="{{ route('login') }}" class="lf-nav-link lf-nav-link--primary no-underline">
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="8" cy="6" r="2.75" />
-                    <path stroke-linecap="round" d="M3 14c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" />
-                </svg>
-                {{ __('ui.header.staff_sign_in') }}
-            </a>
         </div>
+
+        <span class="lf-header-sep" aria-hidden="true"></span>
 
         <nav class="lf-header__nav" aria-label="{{ __('ui.header.nav') }}">
             <button
@@ -56,6 +50,13 @@
                 <span>{{ __('ui.header.track_status') }}</span>
             </a>
 
+            <a href="{{ route('login') }}" class="lf-nav-link lf-nav-link--primary no-underline">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="8" cy="6" r="2.75" />
+                    <path stroke-linecap="round" d="M3 14c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" />
+                </svg>
+                {{ __('ui.header.staff_sign_in') }}
+            </a>
         </nav>
     </div>
 </header>

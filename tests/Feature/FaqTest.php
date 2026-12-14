@@ -22,9 +22,14 @@ class FaqTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Pertanyaan Umum')
-            ->assertSee('Bagaimana cara menemukan barang yang tertinggal?')
-            ->assertSee('Apakah saya harus membuat akun untuk mengajukan pengambilan?')
-            ->assertSee('Apakah KTP atau KTM saya akan ditampilkan ke publik?')
+            ->assertSee('Menemukan Barang')
+            ->assertSee('Mengajukan Pengambilan')
+            ->assertSee('Status &amp; Kode Resi', false)
+            ->assertSee('Pengambilan &amp; Privasi', false)
+            ->assertSee('Di mana barang temuan disimpan?')
+            ->assertSee('Mengapa foto KTP atau KTM dan swafoto diminta?')
+            ->assertSee('Pengajuan saya ditolak. Apa penyebabnya dan apa yang bisa dilakukan?')
+            ->assertSee('Data pribadi apa saja yang disimpan situs ini?')
             ->assertSee('Masih butuh bantuan?')
             ->assertSee('data-dialog-open="visitor-guide-dialog"', false);
     }

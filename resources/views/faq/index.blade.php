@@ -12,16 +12,39 @@
         <p class="lf-meta-label">{{ __('ui.faq.title') }}</p>
         <h1 class="lf-faq-page__title">{{ __('ui.faq.heading') }}</h1>
         <p class="lf-faq-page__lead">{{ __('ui.faq.intro') }}</p>
+
+        <nav class="lf-faq-page__index" aria-label="{{ __('ui.faq.heading') }}">
+            <ul class="lf-faq-index">
+                @foreach ($categories as $category)
+                    <li>
+                        <a href="#faq-{{ $category['key'] }}" class="lf-chip no-underline">
+                            {{ $category['title'] }}
+                            <span class="lf-faq-index__count">{{ count($category['items']) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
     </header>
 
-    <section aria-label="{{ __('ui.faq.heading') }}" class="lf-faq-list">
-        @foreach ($items as $item)
-            <details class="lf-faq-item">
-                <summary class="lf-faq-item__question">{{ $item['question'] }}</summary>
-                <p class="lf-faq-item__answer">{{ $item['answer'] }}</p>
-            </details>
-        @endforeach
-    </section>
+    @foreach ($categories as $category)
+        <section class="lf-faq-category" aria-labelledby="faq-{{ $category['key'] }}-heading">
+            <h2 id="faq-{{ $category['key'] }}-heading" class="lf-faq-category__title">
+                <span id="faq-{{ $category['key'] }}"></span>
+                {{ $category['title'] }}
+                <span class="lf-faq-category__count">{{ count($category['items']) }}</span>
+            </h2>
+
+            <div class="lf-faq-list">
+                @foreach ($category['items'] as $item)
+                    <details class="lf-faq-item">
+                        <summary class="lf-faq-item__question">{{ $item['question'] }}</summary>
+                        <p class="lf-faq-item__answer">{{ $item['answer'] }}</p>
+                    </details>
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 
     <section class="lf-card lf-faq-help" aria-labelledby="faq-help-heading">
         <h2 id="faq-help-heading" class="lf-faq-help__title">{{ __('ui.faq.still_need_title') }}</h2>

@@ -137,39 +137,87 @@ return [
     'faq' => [
         'title' => 'FAQ',
         'heading' => 'Frequently Asked Questions',
-        'intro' => 'Short answers to the questions visitors ask most often about Lost and Found Fasilkom.',
-        'items' => [
+        'intro' => 'Short answers to the questions visitors ask most often about Lost and Found Fasilkom, grouped by category so they are easy to find.',
+        'categories' => [
             [
-                'question' => 'How do I find an item I left behind?',
-                'answer' => 'Open the home page and search by item name or category. Every available item shows its photo, category, and found date. If it matches, open the detail page to verify the characteristics before submitting a claim.',
+                'key' => 'finding',
+                'title' => 'Finding an Item',
+                'items' => [
+                    [
+                        'question' => 'Where are found items kept?',
+                        'answer' => 'Items found around Fasilkom are kept at the Faculty of Computer Science Administration Office and recorded in the public catalogue. Items already handed back to their owners remain listed under Collected as an archive.',
+                    ],
+                    [
+                        'question' => 'How do I find an item I left behind?',
+                        'answer' => 'Open the home page and search by item name or category. Every available item shows its photo, category, and found date. If it matches, open the detail page to verify the characteristics before submitting a claim.',
+                    ],
+                    [
+                        'question' => 'My item is not in the catalogue. What should I do?',
+                        'answer' => 'Check your search words and category filter, then try a more general name. If it still does not appear, staff may not have recorded it yet or another owner may have already collected it. You can ask the Fasilkom Administration Office directly.',
+                    ],
+                    [
+                        'question' => 'How long is an item kept at the office?',
+                        'answer' => 'Available items are kept at the Fasilkom Administration Office until the owner collects them, the item is marked as collected, or it passes the retention limit and is processed further by staff. Submit your claim as soon as you find your item in the catalogue.',
+                    ],
+                ],
             ],
             [
-                'question' => 'Do I need an account to submit a claim?',
-                'answer' => 'No. Visitors do not use an account or login. Fill in the claim form, upload a photo of your ID card and a selfie, then submit your request. After it succeeds, save the receipt code shown to track your status.',
+                'key' => 'claiming',
+                'title' => 'Submitting a Claim',
+                'items' => [
+                    [
+                        'question' => 'Do I need an account to submit a claim?',
+                        'answer' => 'No. Visitors do not use an account or login. Fill in the claim form, upload a photo of your ID card and a selfie, then submit your request. After it succeeds, save the receipt code shown to track your status.',
+                    ],
+                    [
+                        'question' => 'Which documents do I need to prepare?',
+                        'answer' => 'Prepare a clear photo of your original ID card together with a clear selfie holding your ID card. Files must be JPG, JPEG, or PNG up to 2 MB. An Admin uses this data only to verify your claim.',
+                    ],
+                    [
+                        'question' => 'Why are an ID photo and a selfie requested?',
+                        'answer' => 'An Admin uses both to confirm the claimant is the rightful owner before handover. The ID photo shows the personal details, while the selfie holding the ID shows the same person is submitting the claim.',
+                    ],
+                    [
+                        'question' => 'Can I claim an item on behalf of someone else?',
+                        'answer' => 'Claims are intended for the rightful owner only. The applicant details must match the original ID uploaded, because staff will check them when handing over the item at the Administration Office.',
+                    ],
+                ],
             ],
             [
-                'question' => 'Which documents do I need to prepare?',
-                'answer' => 'Prepare a clear photo of your original ID card together with a clear selfie holding your ID card. Files must be JPG, JPEG, or PNG up to 2 MB. An Admin uses this data only to verify your claim.',
+                'key' => 'status',
+                'title' => 'Status & Receipt Code',
+                'items' => [
+                    [
+                        'question' => 'How do I track my request status?',
+                        'answer' => 'Open the Track Status page, enter the receipt code you received after submitting your claim, then press the Track Status button. The status can become Submitted, Approved, Collected, or Rejected.',
+                    ],
+                    [
+                        'question' => 'I lost my receipt code. What should I do?',
+                        'answer' => 'The receipt code is stored only in the browser of the device used for the submission. Open the home page on the same device to see this browser\'s request history, or contact the Fasilkom Administration Office with your original ID for help.',
+                    ],
+                    [
+                        'question' => 'My claim was rejected. Why, and what can I do?',
+                        'answer' => 'Rejection reasons are not shown on public pages. Common causes are unclear files, mismatched details, or the item no longer being available. You can resubmit with clearer files, or contact the Administration Office with your receipt code and original ID.',
+                    ],
+                ],
             ],
             [
-                'question' => 'How do I track my request status?',
-                'answer' => 'Open the Track Status page, enter the receipt code you received after submitting your claim, then press the Track Status button. The status can become Submitted, Approved, Collected, or Rejected.',
-            ],
-            [
-                'question' => 'What should I bring when collecting the item?',
-                'answer' => 'Bring your receipt code and the same original ID used on the claim form to the Faculty of Computer Science Administration Office. Staff will check that the details match before handing over the item.',
-            ],
-            [
-                'question' => 'How long is an item kept at the office?',
-                'answer' => 'Available items are kept at the Fasilkom Administration Office until the owner collects them, the item is marked as collected, or it passes the retention limit and is processed further by staff. Submit your claim as soon as you find your item in the catalogue.',
-            ],
-            [
-                'question' => 'I lost my receipt code. What should I do?',
-                'answer' => 'The receipt code is stored only in the browser of the device used for the submission. Open the home page on the same device to see this browser\'s request history, or contact the Fasilkom Administration Office with your original ID for help.',
-            ],
-            [
-                'question' => 'Will my ID card be shown publicly?',
-                'answer' => 'No. ID card and selfie photos are stored in private storage and can only be accessed by Admins for claim verification. They are never shown on public pages.',
+                'key' => 'collection',
+                'title' => 'Collection & Privacy',
+                'items' => [
+                    [
+                        'question' => 'What should I bring when collecting the item?',
+                        'answer' => 'Bring your receipt code and the same original ID used on the claim form to the Faculty of Computer Science Administration Office. Staff will check that the details match before handing over the item.',
+                    ],
+                    [
+                        'question' => 'Will my ID card be shown publicly?',
+                        'answer' => 'No. ID card and selfie photos are stored in private storage and can only be accessed by Admins for claim verification. They are never shown on public pages.',
+                    ],
+                    [
+                        'question' => 'What personal data does this site store?',
+                        'answer' => 'This site stores only the claim form data, the ID files used for verification, and your receipt history in your own device browser. Visitors have no account, so no visitor password is ever stored.',
+                    ],
+                ],
             ],
         ],
         'still_need_title' => 'Still need help?',

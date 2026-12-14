@@ -137,39 +137,87 @@ return [
     'faq' => [
         'title' => 'Tanya Jawab',
         'heading' => 'Pertanyaan Umum',
-        'intro' => 'Jawaban singkat untuk pertanyaan yang paling sering diajukan pengunjung Lost and Found Fasilkom.',
-        'items' => [
+        'intro' => 'Jawaban singkat untuk pertanyaan yang paling sering diajukan pengunjung Lost and Found Fasilkom, dikelompokkan per kategori agar mudah dicari.',
+        'categories' => [
             [
-                'question' => 'Bagaimana cara menemukan barang yang tertinggal?',
-                'answer' => 'Buka beranda, lalu cari berdasarkan nama barang atau kategori. Setiap barang tersedia menampilkan foto, kategori, dan tanggal ditemukan. Jika cocok, buka detailnya untuk memeriksa ciri-ciri sebelum mengajukan pengambilan.',
+                'key' => 'menemukan',
+                'title' => 'Menemukan Barang',
+                'items' => [
+                    [
+                        'question' => 'Di mana barang temuan disimpan?',
+                        'answer' => 'Barang yang ditemukan di lingkungan Fasilkom disimpan di Tata Usaha Fakultas Ilmu Komputer dan dicatat ke dalam katalog publik. Barang yang sudah diserahkan ke pemiliknya tetap tampil di bagian Sudah Terambil sebagai arsip.',
+                    ],
+                    [
+                        'question' => 'Bagaimana cara menemukan barang yang tertinggal?',
+                        'answer' => 'Buka beranda, lalu cari berdasarkan nama barang atau kategori. Setiap barang tersedia menampilkan foto, kategori, dan tanggal ditemukan. Jika cocok, buka detailnya untuk memeriksa ciri-ciri sebelum mengajukan pengambilan.',
+                    ],
+                    [
+                        'question' => 'Barang saya tidak ada di katalog. Apa yang harus dilakukan?',
+                        'answer' => 'Periksa kembali kata pencarian dan filter kategori, lalu coba lagi dengan nama yang lebih umum. Jika tetap tidak ditemukan, barangmu mungkin belum dicatat petugas atau sudah diambil pemilik lain. Kamu dapat menanyakannya langsung ke Tata Usaha Fasilkom.',
+                    ],
+                    [
+                        'question' => 'Berapa lama barang disimpan di Tata Usaha?',
+                        'answer' => 'Barang tersedia disimpan di Tata Usaha Fasilkom sampai diambil pemiliknya, menjadi barang terambil, atau melewati batas simpan yang berlaku dan diproses lebih lanjut oleh petugas. Segera ajukan pengambilan begitu barangmu ditemukan di katalog.',
+                    ],
+                ],
             ],
             [
-                'question' => 'Apakah saya harus membuat akun untuk mengajukan pengambilan?',
-                'answer' => 'Tidak. Pengunjung tidak memakai akun atau login. Isi formulir pengajuan, unggah foto KTP atau KTM dan swafoto, lalu kirim permohonan. Setelah berhasil, simpan kode resi yang muncul untuk melacak status.',
+                'key' => 'mengajukan',
+                'title' => 'Mengajukan Pengambilan',
+                'items' => [
+                    [
+                        'question' => 'Apakah saya harus membuat akun untuk mengajukan pengambilan?',
+                        'answer' => 'Tidak. Pengunjung tidak memakai akun atau login. Isi formulir pengajuan, unggah foto KTP atau KTM dan swafoto, lalu kirim permohonan. Setelah berhasil, simpan kode resi yang muncul untuk melacak status.',
+                    ],
+                    [
+                        'question' => 'Dokumen apa saja yang perlu disiapkan?',
+                        'answer' => 'Siapkan foto KTP atau KTM asli yang jelas beserta swafoto sambil memegang KTP atau KTM. Berkas harus berformat JPG, JPEG, atau PNG dengan ukuran maksimal 2 MB. Data ini hanya dipakai Admin untuk memverifikasi klaim.',
+                    ],
+                    [
+                        'question' => 'Mengapa foto KTP atau KTM dan swafoto diminta?',
+                        'answer' => 'Keduanya dipakai Admin untuk memastikan pemohon adalah pemilik barang yang sah sebelum penyerahan. Foto identitas memperlihatkan data diri, sedangkan swafoto sambil memegang identitas menunjukkan orang yang sama mengajukan klaim.',
+                    ],
+                    [
+                        'question' => 'Bolehkah saya mengajukan untuk barang milik orang lain?',
+                        'answer' => 'Pengajuan hanya ditujukan untuk pemilik barang yang sah. Data pemohon harus sesuai dengan identitas asli yang diunggah, karena petugas akan memeriksa kesesuaiannya saat penyerahan barang di Tata Usaha.',
+                    ],
+                ],
             ],
             [
-                'question' => 'Dokumen apa saja yang perlu disiapkan?',
-                'answer' => 'Siapkan foto KTP atau KTM asli yang jelas beserta swafoto sambil memegang KTP atau KTM. Berkas harus berformat JPG, JPEG, atau PNG dengan ukuran maksimal 2 MB. Data ini hanya dipakai Admin untuk memverifikasi klaim.',
+                'key' => 'status',
+                'title' => 'Status & Kode Resi',
+                'items' => [
+                    [
+                        'question' => 'Bagaimana cara melacak status pengajuan saya?',
+                        'answer' => 'Buka menu Cek Status, masukkan kode resi yang kamu terima setelah mengajukan pengambilan, lalu tekan tombol Cek Status. Statusnya dapat berubah menjadi Diajukan, Disetujui, Diambil, atau Ditolak.',
+                    ],
+                    [
+                        'question' => 'Kode resi saya hilang. Apa yang harus saya lakukan?',
+                        'answer' => 'Kode resi hanya tersimpan di browser perangkat yang dipakai saat pengajuan. Buka beranda pada perangkat yang sama untuk melihat riwayat permintaan di browser ini, atau hubungi Tata Usaha Fasilkom dengan membawa identitas asli agar dibantu pengecekan.',
+                    ],
+                    [
+                        'question' => 'Pengajuan saya ditolak. Apa penyebabnya dan apa yang bisa dilakukan?',
+                        'answer' => 'Alasan penolakan tidak ditampilkan di halaman publik. Umumnya berkas tidak jelas, data tidak sesuai, atau barang sudah tidak tersedia. Kamu dapat mengajukan ulang dengan berkas yang lebih jelas, atau menghubungi Tata Usaha dengan membawa kode resi dan identitas asli.',
+                    ],
+                ],
             ],
             [
-                'question' => 'Bagaimana cara melacak status pengajuan saya?',
-                'answer' => 'Buka menu Cek Status, masukkan kode resi yang kamu terima setelah mengajukan pengambilan, lalu tekan tombol Cek Status. Statusnya dapat berubah menjadi Diajukan, Disetujui, Diambil, atau Ditolak.',
-            ],
-            [
-                'question' => 'Apa yang harus dibawa saat mengambil barang?',
-                'answer' => 'Bawa kode resi dan identitas asli yang sama dengan data pada formulir pengajuan ke Tata Usaha Fakultas Ilmu Komputer. Petugas akan memeriksa kesesuaian data sebelum menyerahkan barang.',
-            ],
-            [
-                'question' => 'Berapa lama barang disimpan di Tata Usaha?',
-                'answer' => 'Barang tersedia disimpan di Tata Usaha Fasilkom sampai diambil pemiliknya, menjadi barang terambil, atau melewati batas simpan yang berlaku dan diproses lebih lanjut oleh petugas. Segera ajukan pengambilan begitu barangmu ditemukan di katalog.',
-            ],
-            [
-                'question' => 'Kode resi saya hilang. Apa yang harus saya lakukan?',
-                'answer' => 'Kode resi hanya tersimpan di browser perangkat yang dipakai saat pengajuan. Buka beranda pada perangkat yang sama untuk melihat riwayat permintaan di browser ini, atau hubungi Tata Usaha Fasilkom dengan membawa identitas asli agar dibantu pengecekan.',
-            ],
-            [
-                'question' => 'Apakah KTP atau KTM saya akan ditampilkan ke publik?',
-                'answer' => 'Tidak. Foto KTP atau KTM dan swafoto disimpan di penyimpanan privat dan hanya dapat diakses Admin untuk verifikasi klaim. Berkas tersebut tidak pernah ditampilkan di halaman publik.',
+                'key' => 'pengambilan',
+                'title' => 'Pengambilan & Privasi',
+                'items' => [
+                    [
+                        'question' => 'Apa yang harus dibawa saat mengambil barang?',
+                        'answer' => 'Bawa kode resi dan identitas asli yang sama dengan data pada formulir pengajuan ke Tata Usaha Fakultas Ilmu Komputer. Petugas akan memeriksa kesesuaian data sebelum menyerahkan barang.',
+                    ],
+                    [
+                        'question' => 'Apakah KTP atau KTM saya akan ditampilkan ke publik?',
+                        'answer' => 'Tidak. Foto KTP atau KTM dan swafoto disimpan di penyimpanan privat dan hanya dapat diakses Admin untuk verifikasi klaim. Berkas tersebut tidak pernah ditampilkan di halaman publik.',
+                    ],
+                    [
+                        'question' => 'Data pribadi apa saja yang disimpan situs ini?',
+                        'answer' => 'Situs ini hanya menyimpan data formulir pengajuan, berkas identitas untuk verifikasi, dan riwayat kode resi di browser perangkatmu sendiri. Pengunjung tidak memiliki akun, sehingga tidak ada kata sandi pengunjung yang disimpan.',
+                    ],
+                ],
             ],
         ],
         'still_need_title' => 'Masih butuh bantuan?',

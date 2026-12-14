@@ -14,7 +14,7 @@ class FaqController extends Controller
     public function index(): View
     {
         return view('faq.index', [
-            'items' => __('ui.faq.items'),
+            'categories' => __('ui.faq.categories'),
         ]);
     }
 }

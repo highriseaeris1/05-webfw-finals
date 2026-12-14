@@ -3770,3 +3770,169 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         transition: none;
     }
 }
+
+/*
+ * FAQ berkategori: indeks chip di kepala halaman dan kelompok pertanyaan
+ * dengan judul kategori. Tetap memakai token dan komponen yang sama,
+ * tanpa gradien atau bayangan baru.
+ */
+.lf-faq-page__index {
+    margin-top: 1.25rem;
+}
+
+.lf-faq-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lf-faq-index .lf-chip {
+    gap: 0.375rem;
+    text-decoration: none;
+}
+
+.lf-faq-index__count,
+.lf-faq-category__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding-inline: 0.3125rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.lf-faq-category {
+    margin-top: 2rem;
+}
+
+.lf-faq-category__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    scroll-margin-top: 5.5rem;
+}
+
+.lf-faq-category__title > span:first-child {
+    scroll-margin-top: 5.5rem;
+}
+
+.lf-faq-category .lf-faq-list {
+    margin-top: 0;
+}
+
+.lf-faq-item {
+    border-radius: 0.375rem;
+}
+
+.lf-faq-item__question {
+    border-radius: 0.375rem;
+}
+
+@media (max-width: 40rem) {
+    .lf-faq-index {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+    }
+
+    .lf-faq-index::-webkit-scrollbar {
+        display: none;
+    }
+
+    .lf-faq-index .lf-chip {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .lf-faq-category {
+        margin-top: 1.5rem;
+    }
+}
+
+/*
+ * Urutan header final: brand, switcher bahasa/tema, pemisah, lalu nav
+ * Panduan, Cek Status, Masuk Staf. Blok ini di akhir file agar menang
+ * atas aturan grid lama; di layar sempit switcher tetap di kiri Panduan.
+ */
+.lf-header__switchers {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    flex: none;
+}
+
+.lf-header__switchers form {
+    display: inline-flex;
+    align-items: center;
+}
+
+.lf-header-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.lf-header__brand {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lf-header__nav {
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+}
+
+@media (min-width: 56.01rem) {
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        grid-template-areas: "brand switchers sep nav";
+        align-items: center;
+    }
+
+    .lf-header__brand { grid-area: brand; }
+    .lf-header__switchers { grid-area: switchers; }
+    .lf-header-sep { grid-area: sep; }
+    .lf-header__nav { grid-area: nav; }
+}
+
+@media (max-width: 56rem) {
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas: "brand switchers sep" "nav nav nav";
+        align-items: center;
+        gap: 0.5625rem 0.625rem;
+    }
+
+    .lf-header__brand { grid-area: brand; }
+    .lf-header__switchers { grid-area: switchers; }
+    .lf-header-sep { grid-area: sep; }
+
+    .lf-header__nav {
+        grid-area: nav;
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
