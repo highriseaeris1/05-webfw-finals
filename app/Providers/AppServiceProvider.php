@@ -82,9 +82,19 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(
             Failed::class,
-            fn (Failed $event) => app(AuditLogger::class)->catat('auth.failed', null, [
-                'guard' => $event->guard,
-            ]),
+            function (Failed $event): void {
+                // Hanya nama kolom identifikasi yang dicatat, tidak nilainya,
+                // agar jejak audit tidak menjadi daftar akun yang diserang.
+                $kolom = array_keys(array_diff_key(
+                    is_array($event->credentials) ? $event->credentials : [],
+                    ['password' => true],
+                ));
+
+                app(AuditLogger::class)->catat('auth.failed', null, [
+                    'guard' => $event->guard,
+                    'kolom' => $kolom[0] ?? null,
+                ]);
+            },
         );
     }
 }

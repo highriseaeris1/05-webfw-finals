@@ -5,6 +5,8 @@ namespace App\Http\Requests\Auth;
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
@@ -47,10 +49,27 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
+    /**
+     * Kunci percobaan gagal per kombinasi identifier dan alamat IP.
+     * Throttle rute membatasi per IP saja, sedangkan kunci ini juga
+     * menahan serangan terdistribusi terhadap satu akun yang sama.
+     */
+    public function kunciPercobaan(): string
+    {
+        return 'login:'.Str::lower((string) $this->input('identifier')).'|'.(string) $this->ip();
+    }
+
     public function authenticate(): void
     {
         $identifier = (string) $this->input('identifier');
         $password = (string) $this->input('password');
+        $kunci = $this->kunciPercobaan();
+
+        if (RateLimiter::tooManyAttempts($kunci, 5)) {
+            throw ValidationException::withMessages([
+                'auth' => __('messages.error.auth_too_many_attempts'),
+            ]);
+        }
 
         // Coba kolom yang paling mungkin lebih dulu, lalu kolom lainnya agar username
         // yang berbentuk email maupun email domain lokal tetap dapat dipakai untuk login.
@@ -68,12 +87,16 @@ class LoginRequest extends FormRequest
         }
 
         if (! $berhasil) {
+            RateLimiter::hit($kunci, 900);
+
             throw ValidationException::withMessages([
                 'auth' => __('messages.error.auth_credentials_invalid'),
             ]);
         }
 
         $user = Auth::user();
+
+        RateLimiter::clear($kunci);
 
         if (! $user->isActive()) {
             Auth::logout();

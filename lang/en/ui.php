@@ -46,6 +46,7 @@ return [
         'supervisor_panel' => 'Supervisor panel',
         'change_password' => 'Change password',
         'sign_out' => 'Sign out',
+        'about_app' => 'About App',
         'arsip_data' => 'Data Archive',
         'coming_soon' => 'Coming soon',
         'toggle_sidebar' => 'Collapse sidebar',
@@ -132,6 +133,19 @@ return [
         'dev_heading' => 'Development',
         'university' => 'Universitas Singaperbangsa Karawang',
         'rights' => 'All rights reserved.',
+    ],
+
+    'about' => [
+        'eyebrow' => 'About the app',
+        'title' => 'About App',
+        'intro' => 'The Fasilkom UNSIKA found-item system.',
+        'version_label' => 'Version',
+        'version' => '14 December 2026 release',
+        'stack_label' => 'Technology',
+        'stack' => 'Laravel, MySQL, and Vite',
+        'manager_label' => 'Managed by',
+        'body' => 'The Fasilkom found-item catalogue. Visitors claim items without an account and track them with a receipt code.',
+        'privacy' => 'Identity files are for Admin verification only.',
     ],
 
     'faq' => [
