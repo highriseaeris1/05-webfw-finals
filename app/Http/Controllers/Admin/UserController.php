@@ -70,7 +70,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'Pengguna berhasil ditambahkan.');
+            ->with('status', __('messages.flash.user_created'));
     }
 
     /**
@@ -99,7 +99,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'Pengguna berhasil diperbarui.');
+            ->with('status', __('messages.flash.user_updated'));
     }
 
     /**
@@ -141,17 +141,17 @@ class UserController extends Controller
         if ($hasil === 'akun-sendiri') {
             return redirect()
                 ->route('admin.users.index')
-                ->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+                ->with('error', __('messages.flash.user_cannot_disable_self'));
         }
 
         if ($hasil === 'admin-terakhir') {
             return redirect()
                 ->route('admin.users.index')
-                ->with('error', 'Minimal harus ada satu Admin yang aktif.');
+                ->with('error', __('messages.flash.user_last_admin_error'));
         }
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'Status akun berhasil diperbarui.');
+            ->with('status', __('messages.flash.user_status_updated'));
     }
 }

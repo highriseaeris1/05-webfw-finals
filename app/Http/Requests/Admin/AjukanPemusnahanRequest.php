@@ -20,15 +20,4 @@ class AjukanPemusnahanRequest extends FormRequest
             'alasan' => ['nullable', 'string', 'max:500'],
         ];
     }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'alasan.string' => 'Alasan usulan harus berupa teks.',
-            'alasan.max' => 'Alasan usulan maksimal 500 karakter.',
-        ];
-    }
 }

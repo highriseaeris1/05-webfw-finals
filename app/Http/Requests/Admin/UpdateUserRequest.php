@@ -37,7 +37,7 @@ class UpdateUserRequest extends FormRequest
                 function (string $attribute, mixed $value, Closure $fail) use ($user): void {
                     // Admin tidak boleh menurunkan perannya sendiri agar tidak terkunci dari panel.
                     if ($user instanceof User && $user->is($this->user()) && $value !== UserRole::Admin->value) {
-                        $fail('Anda tidak dapat mengubah peran akun Anda sendiri menjadi Pengawas.');
+                        $fail(__('messages.error.cannot_change_own_role'));
                     }
                 },
             ],
@@ -64,35 +64,20 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'name.string' => 'Nama lengkap tidak valid.',
+            'name.required' => __('validation.required', ['attribute' => __('validation.attributes.name')]),
+            'name.string' => __('validation.string', ['attribute' => __('validation.attributes.name')]),
             'name.max' => 'Nama lengkap maksimal :max karakter.',
-            'username.required' => 'Username wajib diisi.',
-            'username.string' => 'Username tidak valid.',
+            'username.required' => __('validation.required', ['attribute' => __('validation.attributes.username')]),
+            'username.string' => __('validation.string', ['attribute' => __('validation.attributes.username')]),
             'username.max' => 'Username maksimal :max karakter.',
-            'username.unique' => 'Username sudah digunakan akun lain.',
-            'email.required' => 'Email wajib diisi.',
-            'email.string' => 'Email tidak valid.',
+            'username.unique' => __('validation.custom.username.unique'),
+            'email.required' => __('validation.required', ['attribute' => __('validation.attributes.email')]),
+            'email.string' => __('validation.string', ['attribute' => __('validation.attributes.email')]),
             'email.email' => 'Format email tidak valid.',
             'email.max' => 'Email maksimal :max karakter.',
-            'email.unique' => 'Email sudah digunakan akun lain.',
-            'role.required' => 'Peran wajib dipilih.',
+            'email.unique' => __('validation.custom.email.unique'),
+            'role.required' => __('validation.required', ['attribute' => __('validation.attributes.role')]),
             'role.in' => 'Peran yang dipilih tidak valid.',
-        ];
-    }
-
-    /**
-     * Nama atribut yang ditampilkan pada pesan validasi.
-     *
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'name' => 'nama lengkap',
-            'username' => 'username',
-            'email' => 'email',
-            'role' => 'peran',
         ];
     }
 }

@@ -1,57 +1,58 @@
 @extends('layouts.panel')
 
-@section('title', 'Kelola Barang | Lost and Found Fasilkom')
+@section('title', __('ui.admin.barang.index_title').' | Lost and Found Fasilkom')
 
 @section('content')
     <div class="flex flex-col gap-6">
-        <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header class="lf-panel-header">
             <div>
-                <h1 class="text-[22px] font-semibold leading-tight text-[#1B2430]">Kelola barang temuan</h1>
-                <p class="mt-1 text-[13px] text-[#6B7685]">
+                <h1 class="text-[22px] font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.admin.barang.index_heading') }}</h1>
+                <p class="mt-1 text-[13px] tabular-nums text-[var(--text-muted)]">
                     @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '' || $filters['lokasi'] !== '')
-                        Menampilkan {{ $barang->total() }} barang sesuai filter.
+                        {{ __('ui.admin.barang.result_count', ['count' => $barang->total()]) }}.
                     @else
-                        {{ $totalBarang }} barang temuan tercatat di Tata Usaha.
+                        {{ __('ui.admin.barang.result_count', ['count' => $totalBarang]) }}.
                     @endif
                 </p>
             </div>
 
-            <a
-                href="{{ route('admin.barang.create') }}"
-                class="inline-flex h-[41px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-            >
-                Tambah Barang
+            <a href="{{ route('admin.barang.create') }}" class="lf-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+                {{ __('ui.admin.barang.create_title') }}
             </a>
         </header>
 
         @if ($errors->any())
-            <div class="rounded-xl border border-[#B3261E] bg-[#FDE7E7] px-4 py-3 text-sm text-[#B3261E]" role="alert">
+            <div class="lf-alert lf-alert-error" role="alert">
                 {{ $errors->first() }}
             </div>
         @endif
 
-        <form method="GET" action="{{ route('admin.barang.index') }}" class="grid gap-3 rounded-2xl border border-[#DDE3EC] bg-white p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_160px_180px_auto]">
-            <div>
-                <label for="q" class="block text-xs font-medium text-[#6B7685]">Kata kunci</label>
+        <form method="GET" action="{{ route('admin.barang.index') }}" class="lf-toolbar">
+            <div class="lf-search-wrap">
+                <label for="q" class="sr-only">{{ __('ui.common.keyword') }}</label>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" />
+                    <path d="m10.5 10.5 3 3" />
+                </svg>
                 <input
                     id="q"
                     name="q"
                     type="search"
                     value="{{ $filters['q'] }}"
                     maxlength="100"
-                    placeholder="Cari nama barang, penemu, atau ciri"
-                    class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                    placeholder="{{ __('ui.admin.barang.search_placeholder') }}"
+                    class="lf-input"
                 >
             </div>
 
-            <div>
-                <label for="kategori_id" class="block text-xs font-medium text-[#6B7685]">Kategori</label>
-                <select
-                    id="kategori_id"
-                    name="kategori_id"
-                    class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
-                >
-                    <option value="">Semua kategori</option>
+            <div class="min-w-[160px]">
+                <label for="kategori_id" class="sr-only">{{ __('ui.admin.barang.filter_category_label') }}</label>
+                <select id="kategori_id" name="kategori_id" class="lf-input">
+                    <option value="">{{ __('ui.admin.barang.filter_all_categories') }}</option>
                     @foreach ($daftarKategori as $kat)
                         <option value="{{ $kat->id }}" @selected($filters['kategori_id'] === $kat->id)>
                             {{ $kat->nama_kategori }}
@@ -60,14 +61,10 @@
                 </select>
             </div>
 
-            <div>
-                <label for="status" class="block text-xs font-medium text-[#6B7685]">Status</label>
-                <select
-                    id="status"
-                    name="status"
-                    class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
-                >
-                    <option value="">Semua status</option>
+            <div class="min-w-[148px]">
+                <label for="status" class="sr-only">{{ __('ui.admin.barang.filter_status_label') }}</label>
+                <select id="status" name="status" class="lf-input">
+                    <option value="">{{ __('ui.admin.barang.filter_all_status') }}</option>
                     @foreach ($daftarStatus as $statusItem)
                         <option value="{{ $statusItem->value }}" @selected($filters['status'] === $statusItem->value)>
                             {{ $statusItem->label() }}
@@ -76,8 +73,8 @@
                 </select>
             </div>
 
-            <div>
-                <label for="lokasi" class="block text-xs font-medium text-[#6B7685]">Lokasi penemuan</label>
+            <div class="min-w-[160px]">
+                <label for="lokasi" class="sr-only">{{ __('ui.admin.barang.location_search_label') }}</label>
                 <input
                     id="lokasi"
                     name="lokasi"
@@ -85,8 +82,8 @@
                     list="lokasi-options"
                     value="{{ $filters['lokasi'] }}"
                     maxlength="150"
-                    placeholder="Cari lokasi..."
-                    class="mt-1 h-[40px] w-full rounded-[10px] border border-[#DDE3EC] bg-white px-3 text-sm text-[#1B2430] outline-none transition placeholder:text-[#6B7685] focus:border-[#1F3A5F] focus:ring-2 focus:ring-[#DDE3EC]"
+                    placeholder="{{ __('ui.admin.barang.location_search_placeholder') }}"
+                    class="lf-input"
                 >
                 <datalist id="lokasi-options">
                     @foreach ($daftarLokasi as $lokasiTersedia)
@@ -95,102 +92,86 @@
                 </datalist>
             </div>
 
-            <div class="flex items-end gap-2 sm:col-span-2 xl:col-span-1">
-                <button
-                    type="submit"
-                    class="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                >
-                    Filter
+            <div class="flex items-center gap-2">
+                <button type="submit" class="lf-btn">
+                    {{ __('ui.admin.barang.filter_submit') }}
                 </button>
 
                 @if ($filters['q'] !== '' || $filters['kategori_id'] !== null || $filters['status'] !== '' || $filters['lokasi'] !== '')
-                    <a
-                        href="{{ route('admin.barang.index') }}"
-                        class="inline-flex h-[40px] items-center justify-center rounded-[10px] border border-[#DDE3EC] bg-white px-4 text-sm font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA]"
-                    >
-                        Reset
+                    <a href="{{ route('admin.barang.index') }}" class="lf-btn lf-btn-secondary">
+                        {{ __('ui.admin.barang.filter_reset') }}
                     </a>
                 @endif
             </div>
         </form>
 
-        <div class="overflow-x-auto rounded-xl border border-[#DDE3EC] bg-white">
-            <table class="min-w-full text-left text-[13px]">
-                <thead class="bg-[#F4F6FA] text-xs font-medium text-[#6B7685]">
+        <div class="lf-table-wrap">
+            <table class="min-w-full text-left">
+                <thead>
                     <tr>
-                        <th scope="col" class="px-5 py-2.5">Barang</th>
-                        <th scope="col" class="px-5 py-2.5">Kategori</th>
-                        <th scope="col" class="px-5 py-2.5">Penemu</th>
-                        <th scope="col" class="px-5 py-2.5">Lokasi</th>
-                        <th scope="col" class="px-5 py-2.5">Tanggal ditemukan</th>
-                        <th scope="col" class="px-5 py-2.5">Status</th>
-                        <th scope="col" class="px-5 py-2.5">Aksi</th>
+                        <th scope="col">{{ __('ui.table.item_name') }}</th>
+                        <th scope="col">{{ __('ui.table.category') }}</th>
+                        <th scope="col">{{ __('ui.table.finder') }}</th>
+                        <th scope="col">{{ __('ui.table.location') }}</th>
+                        <th scope="col" class="lf-col-num">{{ __('ui.table.found_date') }}</th>
+                        <th scope="col">{{ __('ui.table.status') }}</th>
+                        <th scope="col" class="lf-col-actions">{{ __('ui.table.action') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#DDE3EC]">
+                <tbody>
                     @forelse ($barang as $item)
                         <tr>
-                            <td class="px-5 py-3.5">
+                            <td>
                                 <div class="flex items-center gap-3">
                                     @if ($item->foto !== null && Storage::disk('public')->exists($item->foto))
                                         <img
                                             src="{{ Storage::url($item->foto) }}"
-                                            alt="Foto {{ $item->nama_barang }}"
-                                            class="h-11 w-11 shrink-0 rounded-lg border border-[#DDE3EC] object-cover"
+                                            alt="{{ __('ui.table.photo') }} {{ $item->nama_barang }}"
+                                            class="h-11 w-11 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover"
                                             loading="lazy"
                                         >
                                     @else
-                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#DDE3EC] bg-[#F4F6FA] text-[10px] font-medium text-[#6B7685]">
-                                            Foto
+                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text-muted)]">
+                                            {{ __('ui.table.photo') }}
                                         </div>
                                     @endif
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-[#1B2430]">{{ $item->nama_barang }}</p>
-                                        <p class="mt-0.5 line-clamp-1 text-xs text-[#6B7685]">{{ $item->deskripsi }}</p>
+                                        <p class="font-semibold">{{ $item->nama_barang }}</p>
+                                        <p class="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">{{ $item->deskripsi }}</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->kategori?->nama_kategori ?? '—' }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->nama_penemu ?? '-' }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->lokasi_penemuan ?? '-' }}</td>
-                            <td class="px-5 py-3.5 text-[#1B2430]">{{ $item->tanggal_ditemukan->format('d M Y') }}</td>
-                            <td class="px-5 py-3.5">
+                            <td>{{ $item->kategori?->nama_kategori ?? '—' }}</td>
+                            <td>{{ $item->nama_penemu ?? '—' }}</td>
+                            <td>{{ $item->lokasi_penemuan ?? '—' }}</td>
+                            <td class="lf-col-num">{{ $item->tanggal_ditemukan->translatedFormat('d M Y') }}</td>
+                            <td>
                                 <x-badge :variant="$item->status->badgeVariant()">{{ $item->status->label() }}</x-badge>
                             </td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <a
-                                        href="{{ route('admin.barang.edit', $item) }}"
-                                        class="inline-flex h-[30px] items-center justify-center rounded-[8px] border border-[#DDE3EC] bg-white px-3 text-xs font-medium text-[#1F3A5F] transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                                    >
-                                        Edit
+                            <td class="lf-col-actions">
+                                <div>
+                                    <a href="{{ route('admin.barang.edit', $item) }}" class="lf-btn lf-btn-secondary !min-h-8 !px-3 !text-xs">
+                                        {{ __('ui.common.edit') }}
                                     </a>
 
                                     @if ($item->status === \App\Enums\StatusBarang::Tersedia)
-                                        <form
-                                            method="POST"
-                                            action="{{ route('admin.barang.destroy', $item) }}"
-                                            data-confirm="Hapus data barang ini?"
-                                        >
+                                        <form method="POST" action="{{ route('admin.barang.destroy', $item) }}" data-confirm="{{ __('ui.admin.barang.delete_title') }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button
-                                                type="submit"
-                                                class="inline-flex h-[30px] items-center justify-center rounded-[8px] border border-[#F3C1C1] bg-[#FDE7E7] px-3 text-xs font-medium text-[#B3261E] transition hover:bg-[#FBD5D5] focus:outline-none focus:ring-2 focus:ring-[#B3261E]"
-                                            >
-                                                Hapus
+                                            <button type="submit" class="lf-btn-danger !min-h-8 !px-3 !text-xs">
+                                                {{ __('ui.common.delete') }}
                                             </button>
                                         </form>
                                     @else
-                                        <span class="text-xs text-[#6B7685]">Terkunci</span>
+                                        <span class="text-xs text-[var(--text-muted)]">{{ __('ui.common.locked') }}</span>
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-sm text-[#6B7685]">
-                                Belum ada barang temuan yang tercatat atau cocok dengan filter.
+                            <td colspan="7" class="lf-empty !border-0 !bg-transparent">
+                                {{ __('ui.admin.barang.empty') }}
                             </td>
                         </tr>
                     @endforelse
@@ -199,13 +180,16 @@
         </div>
 
         @if ($barang->hasPages())
-            <div>
-                {{ $barang->links() }}
-            </div>
+            <div>{{ $barang->links() }}</div>
         @endif
 
-        <p class="text-xs text-[#6B7685]">
-            Hanya barang berstatus Tersedia yang dapat dihapus. Barang yang sedang diajukan, sudah diambil, atau dimusnahkan tetap disimpan sebagai arsip.
+        <p class="lf-hint-inline">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" />
+                <path d="M8 7.25v3.5" />
+                <path d="M8 5.25h.01" />
+            </svg>
+            <span>{{ __('ui.admin.barang.reference_note') }}</span>
         </p>
     </div>
 @endsection

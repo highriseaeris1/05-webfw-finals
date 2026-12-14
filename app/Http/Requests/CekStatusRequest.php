@@ -42,19 +42,9 @@ class CekStatusRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kode_resi.string' => 'Kode resi tidak valid.',
-            'kode_resi.regex' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
-            'kode_resi.max' => 'Kode resi maksimal 20 karakter.',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'kode_resi' => 'kode resi',
+            'kode_resi.string' => __('validation.string'),
+            'kode_resi.regex' => __('messages.error.receipt_invalid_format'),
+            'kode_resi.max' => __('validation.max.string', ['attribute' => __('validation.attributes.kode_resi'), 'max' => 20]),
         ];
     }
 }

@@ -12,10 +12,10 @@ enum StatusPermintaan: string
     public function label(): string
     {
         return match ($this) {
-            self::Diajukan => 'Diajukan',
-            self::Disetujui => 'Disetujui',
-            self::Diambil => 'Diambil',
-            self::Ditolak => 'Ditolak',
+            self::Diajukan => __('enums.status_permintaan.diajukan'),
+            self::Disetujui => __('enums.status_permintaan.disetujui'),
+            self::Diambil => __('enums.status_permintaan.diambil'),
+            self::Ditolak => __('enums.status_permintaan.ditolak'),
         };
     }
 

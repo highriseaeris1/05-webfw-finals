@@ -1,31 +1,56 @@
-<header class="border-b border-[#DDE3EC] bg-white">
-    <div class="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-4">
-        <a href="{{ route('beranda') }}" class="flex items-center gap-2.5 no-underline">
+{{--
+    Header publik: identitas sistem dengan logo Lost and Found,
+    aksi pengunjung (panduan, cek status), lalu kontrol bahasa, tema, dan masuk staf.
+--}}
+<header class="lf-header">
+    <div class="lf-header-inner">
+        <a href="{{ route('beranda') }}" class="lf-header__brand">
             <img
                 src="{{ asset('icon.png') }}"
                 alt="Logo Lost and Found Fasilkom"
-                width="36"
-                height="36"
-                class="h-9 w-9 rounded-lg object-contain"
+                width="44"
+                height="44"
+                class="lf-header__app-icon"
             >
-            <span>
-                <span class="block text-[15px] font-semibold leading-tight text-[#1B2430]">Lost and Found Fasilkom</span>
-                <span class="mt-0.5 block text-[11px] leading-tight text-[#6B7685]">Sistem Informasi Barang Temuan</span>
+            <span class="lf-header__brand-text">
+                <strong class="lf-header__brand-name">Lost and Found Fasilkom</strong>
+                <span class="lf-header__brand-sub">{{ __('ui.header.tagline') }}</span>
             </span>
         </a>
 
-        <nav class="flex flex-wrap items-center gap-4 text-[13px]" aria-label="Navigasi publik">
+        <nav class="lf-header__nav" aria-label="{{ __('ui.header.nav') }}">
+            @include('partials.locale-toggle')
+
             @include('partials.theme-toggle')
 
-            <a href="{{ route('pengajuan.cek-status') }}" class="font-medium text-[#1F3A5F] no-underline hover:underline">
-                Cek status
-            </a>
-            <a
-                href="{{ route('login') }}"
-                class="inline-flex h-[29px] items-center justify-center rounded-lg border border-[#DDE3EC] bg-white px-3 text-[13px] font-medium text-[#1F3A5F] no-underline transition hover:border-[#1F3A5F] hover:bg-[#F4F6FA]"
+            <span class="lf-header-sep" aria-hidden="true"></span>
+
+            <button
+                type="button"
+                data-dialog-open="visitor-guide-dialog"
+                class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5"
             >
-                Masuk staf
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 1.5h5l4 3.5v9.5h-13v-13h4Zm0 0v4.5h4.5M5.5 8.5h5M5.5 11h5" />
+                </svg>
+                <span>{{ __('ui.header.guide') }}</span>
+            </button>
+
+            <a href="{{ route('pengajuan.cek-status') }}" class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5 no-underline">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" />
+                    <path stroke-linecap="round" d="m10.5 10.5 3 3" />
+                </svg>
+                <span>{{ __('ui.header.track_status') }}</span>
             </a>
         </nav>
+
+            <a href="{{ route('login') }}" class="lf-nav-link lf-nav-link--primary no-underline">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="8" cy="6" r="2.75" />
+                    <path stroke-linecap="round" d="M3 14c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" />
+                </svg>
+                {{ __('ui.header.staff_sign_in') }}
+            </a>
     </div>
 </header>

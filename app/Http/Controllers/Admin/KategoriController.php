@@ -56,7 +56,7 @@ class KategoriController extends Controller
 
         return redirect()
             ->route('admin.kategori.index')
-            ->with('status', 'Kategori berhasil ditambahkan.');
+            ->with('status', __('messages.flash.kategori_created'));
     }
 
     /**
@@ -80,7 +80,7 @@ class KategoriController extends Controller
 
         return redirect()
             ->route('admin.kategori.index')
-            ->with('status', 'Kategori berhasil diperbarui.');
+            ->with('status', __('messages.flash.kategori_updated'));
     }
 
     /**
@@ -107,11 +107,11 @@ class KategoriController extends Controller
         if ($hasil === 'masih-dipakai') {
             return redirect()
                 ->route('admin.kategori.index')
-                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data barang.');
+                ->with('error', __('messages.flash.kategori_delete_error'));
         }
 
         return redirect()
             ->route('admin.kategori.index')
-            ->with('status', 'Kategori berhasil dihapus.');
+            ->with('status', __('messages.flash.kategori_deleted'));
     }
 }

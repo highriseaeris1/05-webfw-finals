@@ -1,113 +1,119 @@
-# 12 — Release Notes
+# 12: Release Notes
 
-## Rilis
+## Ringkasan rilis
 
-- **Nama:** Lost and Found Fasilkom UNSIKA — Final Release.
-- **Tanggal paket:** 5 Desember 2026 (revisi 6 Desember 2026: footer, mode gelap,
-  audit dokumentasi); deployment produksi 30 November 2026.
-- **Status:** **live** di https://fasilkom-lostfound.my.id.
-- **Branch kerja:** `devs/hideokojima`.
-- **Basis integrasi:** `dev` / `origin/dev` pada `7a6c561` (merge PR #21).
-- **Integrasi:** PR #22 (`devs/hideokojima → dev`) dan PR #23 (`dev → main`) merged;
-  `main` = `e7a4bc4` sebelum PR dokumentasi pasca-rilis. Code freeze aktif.
+- **Nama produk:** Lost and Found Fasilkom UNSIKA
+- **Versi / status:** Rilis Final (pembaruan 14 Desember 2026)
+- **Framework:** Laravel 13, PHP 8.4.1+, Tailwind CSS 4, Vite 8
 
-## Ringkasan
+Rilis ini menyatukan seluruh fitur inti barang temuan (W1 sampai W12), penguatan keamanan
+dan privasi, dukungan dua bahasa (ID/EN), panduan pengunjung, sistem desain terang/gelap
+dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
 
-Rilis ini menyelesaikan paket aplikasi Lost and Found dari fitur inti sampai kesiapan
-deployment: katalog publik, pengajuan klaim, verifikasi identitas, alur status,
-riwayat, pemusnahan, laporan, dashboard, keamanan, tema, Docker, CI, dan dokumentasi.
-Dokumentasi W12 selesai sebagai bagian Final Release; integrasi ke `dev`/`main`
-selesai lewat PR #22 dan #23, lalu instance produksi di-deploy dan diverifikasi.
+## Pembaruan 14 Desember 2026
 
-## Fitur utama
+### Pengalaman pengunjung dan riwayat resi
 
-- Publik: katalog, pencarian/filter, detail, pengajuan tanpa login, upload KTP/selfie,
-  cek resi, consent data.
-- Admin: dashboard, kategori/barang, permintaan, viewer identitas, status, umur barang,
-  riwayat, pengguna.
-- Pengawas: dashboard, pemusnahan, riwayat, laporan PDF/Excel.
-- Auth: login email/username, logout, ubah sandi, sesi aman, akun nonaktif ditolak.
+- Pengajuan klaim tetap berjalan tanpa akun atau login.
+- Riwayat kode resi (`kode_resi`) disimpan hanya di `localStorage` browser (`lf_riwayat`,
+  maksimal 10 kode).
+- Petunjuk tanpa login, anjuran memakai perangkat pribadi di luar mode penyamaran
+  (incognito), serta anjuran mencatat atau mengambil screenshot kode resi ditambahkan
+  secara konsisten pada beranda, formulir pengajuan, halaman berhasil, dan dialog panduan.
+- Penambahan dialog **Panduan Pengunjung** (`#visitor-guide-dialog`) berisi 4 langkah alur
+  klaim dan catatan privasi, dipicu dari tombol `Panduan` / `Guide` di header publik serta
+  pemicu sekunder di ringkasan formulir klaim.
 
-## Perubahan penting
+### Lokalisasi dwibahasa (ID default dan EN)
 
-- Revisi modul barang: `nama_penemu` opsional, kolom `lokasi_penemuan` + filter
-  lokasi/datalist khusus admin, foto wajib saat tambah dan wajib saat edit bila belum
-  ada; `nama_penemu`/`lokasi_penemuan` tidak tampil ke pengunjung.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) didesain ulang dan hanya
-  tampil di halaman publik/auth; panel admin/pengawas tidak memuat footer. Dukungan mode
-  gelap dipindahkan ke `resources/css/app.css` (`html.dark .footer-identitas`).
-- W9: nama barang dari `detail_permintaan` masuk tabel, PDF, dan Excel.
-- `DemoBerkasSeeder` menyediakan 60 file contoh privat tanpa biner di repo.
-- Dark mode otomatis + toggle tiga status.
-- Security: header, CSP nonce, no-store/noindex, sanitasi formula Excel, validasi
-  resi/gambar, guard hapus/pemusnahan, audit log, rate limit.
-- Branding: favicon/icon dari `icon.png`, brand mark di publik/panel/auth.
-- Tooling: helper SQLite/MySQL Linux, Docker PHP 8.4 + MySQL 8.4, CI GitHub Actions
-  (SQLite + MySQL + build image), Dependabot, contoh Nginx TLS.
-- Produksi: container non-root port 8080, proxy tepercaya default, cookie secure default,
-  log harian, migrasi terpisah dari start, backup script + systemd timer, error pages
-  404/419/429/500/503.
-- Privasi: nama di cek resi disamarkan, alasan admin tidak ditampilkan publik,
-  persetujuan pemrosesan identitas disimpan, audit akses/ekspor tidak memuat
-  nama/NIK/email/isi berkas (IP/UA tersimpan untuk audit).
-- Dependensi: patch Symfony, `composer audit` dan `npm audit` bersih.
+- Bahasa Indonesia (`id`) ditetapkan sebagai bahasa bawaan di `config/app.php`.
+- Penambahan endpoint `POST /locale` (`LocaleController`, throttle 60/menit, proteksi
+  open redirect same-host) dan middleware `SetLocale` (membaca sesi, lalu cookie
+  `lf_locale`, lalu fallback `id`, sekaligus menyetel `Carbon::setLocale()`).
+- Kamus lengkap `lang/id/` dan `lang/en/` (`ui.php`, `enums.php`, `messages.php`,
+  `validation.php`) mencakup seluruh tampilan publik, autentikasi, panel Admin, panel
+  Pengawas, label enum, pesan validasi, ekspor PDF/Excel, serta halaman galat
+  `403`, `404`, `419`, `429`, `500`, dan `503`.
 
-## Deployment produksi (30 November 2026)
+### Desain antarmuka, tema, dan tipografi
 
-- URL: https://fasilkom-lostfound.my.id (Cloudflare proxied).
-- Stack: Nginx + PHP 8.4-FPM + MariaDB 11.8 di VPS; Cloudflare SSL strict, HSTS,
-  Bot Fight Mode, managed WAF, dan blokir crawler AI.
-- TLS: Let's Encrypt (apex + www) dengan auto-renew.
-- Operasional: UFW hanya Cloudflare untuk 80/443, fail2ban, SSH key-only, backup harian
-  terenkripsi, health check `/up`.
-- Data demo/uji di instance produksi dibersihkan; akun Admin/Pengawas tetap.
-- Detail kredensial dan tutorial ada di log deployment privat (tidak di repo).
+- Sistem tema baru berbasis token CSS semantik: **Warm Architectural Paper** (terang) dan
+  **Deep Warm Charcoal** (gelap), mengikuti `prefers-color-scheme` dengan tombol ikon 34px
+  tanpa bingkai (`sistem -> terang -> gelap`, tersimpan di `localStorage` `lf-theme`) dan
+  tombol primer tema gelap seragam charcoal.
+- Tipografi beralih ke **IBM Plex Sans** (bobot 400, 500, 600) dan **IBM Plex Mono**
+  (bobot 400, 500) yang di-self-host melalui Vite `@fonts`.
+- Seluruh halaman daftar memakai templat paginasi kustom terlokalisasi
+  (`partials/pagination.blade.php`, ringkasan `Menampilkan`/`Showing`).
+- Daftar "Sudah terambil" memakai grid kolom tetap agar judul, kategori, tanggal, dan
+  badge sejajar di desktop maupun mobile; tata letak formulir pengajuan sejajar penuh
+  dengan container utama dengan tombol pilih berkas bergaya seragam di tema terang dan gelap.
+- Seluruh tampilan layar dibersihkan dari blok `<style>` dan atribut `style=` inline
+  (hanya template cetak PDF DomPDF yang mempertahankan `<style>`).
 
-## Verifikasi
+### Footer dan identitas tim
 
-- `php artisan test`: **244 passed (1182 assertions)**.
-- Pint: **PASS (148 file)**.
-- CI GitHub Actions: hijau pada PR #22 dan PR #23.
-- `npm run build`: sukses.
-- CI: suite SQLite, suite MySQL 8.4, dan build image Docker.
-- Docker build + stack MySQL: sukses; container non-root port 8080; publik/login
-  HTTP 200; seed 3 user, 40 barang, 30 permintaan.
-- QA browser: ikon/favicon, dark mode, CSP, dan konfirmasi aksi; screenshot di
-  [`docs/qa/`](./qa/).
-- `composer audit`/`npm audit`: bersih.
+- Footer (hanya pada halaman publik dan autentikasi; panel Admin/Pengawas tidak memuat
+  footer) diperbarui menjadi tiga zona:
+  - kata lambang `UNSIKA` berbingkai tipis yang otomatis mengikuti warna teks tema terang
+    maupun gelap, tanpa memuat berkas gambar sama sekali, bersama teks bertumpuk
+    `Fasilkom` / `Universitas Singaperbangsa Karawang`;
+  - empat tautan ikon sosial resmi UNSIKA (Instagram `official.unsika`, YouTube
+    `@unsikaofficial6229`) dan Fasilkom (Instagram `fasilkomunsika`, YouTube
+    `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom;
+  - tombol popover `Tim Pengembang` / `Development Team` (`#team-members-popover`, baris
+    kohort `Angkatan 2024` / `Class of 2024`) yang
+    menampilkan **Team Watcher** dengan avatar GitHub live sebagai entri unggulan
+    berlabel `Profil GitHub` / `GitHub profile`, diikuti empat anggota tim beserta NPM.
+    Tautan entri unggulan menuju `github.com/highriseaeris1`.
+
+## Ringkasan fitur inti lainnya
+
+- **Publik:** katalog barang `tersedia`, pencarian, filter kategori, paginasi, detail
+  barang, pengajuan klaim dengan unggah KTP/KTM + selfie + `consent_at`, dan cek status
+  dengan nama pemohon tersamar.
+- **Admin:** dashboard nyata, CRUD kategori dan barang (`nama_penemu` opsional,
+  `lokasi_penemuan` + filter khusus Admin, foto wajib saat tambah dan saat edit bila belum
+  ada), pengelolaan permintaan, viewer berkas privat `no-store`, pemantauan umur barang
+  (>1/2/3 tahun), pengajuan pemusnahan, riwayat pengambilan, dan kelola pengguna.
+- **Pengawas:** dashboard pemantauan, persetujuan/penolakan pemusnahan, riwayat
+  pengambilan, dan laporan periode dengan ekspor PDF serta Excel (memuat nama barang dan
+  sanitasi formula).
+- **Keamanan dan operasional:** CSP nonce script, header keamanan, `no-store`/`noindex`
+  pada halaman sensitif, `audit_logs`, rate limit, `php artisan admin:create`, guard seeder
+  produksi, helper SQLite/MySQL lokal, Docker non-root (`www-data`, port 8080), skrip
+  backup, dan CI GitHub Actions (SQLite, MySQL 8.4, dan Docker).
+
+## Hasil verifikasi
+
+- `php artisan test`: **276 passed (1527 assertions)**.
+- `vendor/bin/pint --test`: **PASS**.
+- `npm run build`: **PASS** (aset CSS/JS dan manifest font self-hosted IBM Plex Sans +
+  IBM Plex Mono).
+- Cache Laravel (`config:cache`, `route:cache`, `view:cache`, `optimize:clear`): **PASS**.
+- `npm audit`: 0 vulnerability (`composer audit` mencatat advisory rendah/menengah pada
+  lockfile yang dipantau berkala).
+- Pemeriksaan browser desktop (1440 px) dan mobile (390 px): 0 console error, 0 page
+  error, 0 pelanggaran CSP, 0 horizontal overflow, tema terang/gelap dan bahasa ID/EN
+  berjalan normal.
 
 ## Catatan upgrade
 
-- PHP minimum sekarang **8.4.1+**.
-- Migration baru: `consent_at`, `audit_logs`, dan
-  `2026_12_04_000001_add_lokasi_penemuan_and_make_nama_penemu_nullable_to_barang_table`.
-- `barang.nama_penemu` sekarang nullable; `barang.lokasi_penemuan` ditambahkan.
-- Seeder demo (semua seeder demo) dilewati dengan warning saat `APP_ENV=production`.
-- Admin pertama produksi dibuat dengan `php artisan admin:create`; opsi `--password`
-  ditolak di produksi, gunakan prompt.
-- `laravel/tinker` sekarang dev-only.
-- Docker: image berjalan sebagai `www-data`, port internal 8080 (host tetap 8000),
-  `RUN_MIGRATIONS=false` untuk produksi; jalankan migrasi sebagai langkah rilis terpisah.
-- Template produksi: `TRUSTED_PROXIES` default (Docker `172.16.0.0/12`, non-Docker
-  `127.0.0.1`), cookie secure default, `LOG_STACK=daily`, `QUEUE_CONNECTION=sync`.
-- Backup: `scripts/backup/backup.sh` + contoh systemd timer; drill restore bulanan.
-- `.env.docker` adalah file lokal; jangan commit. Profil produksi:
-  salin `.env.docker.production.example` menjadi `.env.docker`, lalu isi rahasia.
-- `RUN_SEEDER` default `false`; demo lokal boleh `true`.
+- PHP minimum: **8.4.1+** (selaras dengan dependensi Symfony 8.x).
+- Pastikan `npm run build` dijalankan agar aset CSS/JS terbaru serta berkas font
+  self-hosted (`public/build/fonts-manifest.json`) ikut terbangun.
+- Variabel bahasa default pada `config/app.php` adalah `APP_LOCALE=id` dan
+  `APP_FALLBACK_LOCALE=id`.
+- Migration `2026_12_04_000001` menambahkan kolom `lokasi_penemuan` dan menjadikan
+  `nama_penemu` nullable pada tabel `barang`.
+- Pada produksi, buat Admin pertama memakai `php artisan admin:create` secara interaktif
+  (opsi `--password` ditolak di produksi); seeder demo otomatis dilewati saat
+  `APP_ENV=production`.
+- Untuk Docker produksi, salin `.env.docker.production.example` menjadi `.env.docker`,
+  isi kredensial, dan biarkan `RUN_MIGRATIONS=false` agar migrasi dijalankan terpisah.
 
-## Langkah rilis (selesai)
+## Keterbatasan yang diketahui
 
-1. Commit perubahan mengikuti grup di `reqs.txt` — selesai.
-2. Push `devs/hideokojima` — selesai.
-3. **PR #22**: `devs/hideokojima → dev` — merged, CI hijau.
-4. Merge PR #22 ke `dev` — selesai (`957c02c`).
-5. **PR #23**: `dev → main` — merged, CI hijau (`e7a4bc4`).
-6. Deploy ke produksi dan verifikasi — selesai; code freeze aktif.
-
-Perubahan pasca-rilis harus lewat PR baru.
-
-## Known issues
-
-Lihat [11-known-gaps.md](./11-known-gaps.md). Yang paling penting: bukti keputusan dua
-peran, race condition MySQL, CSP style inline, retensi/enkripsi PII, MFA, captcha,
-restore drill, dan pemantauan produksi berkelanjutan.
+Lihat [11-known-gaps.md](./11-known-gaps.md) untuk daftar lengkap gap dan residual risk,
+termasuk desain dua peran berakun, race condition multi-proses MySQL, pengetatan CSP
+`style-src`, enkripsi dan retensi otomatis PII, MFA, captcha, serta pemantauan produksi.

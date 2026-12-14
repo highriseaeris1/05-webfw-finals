@@ -1,11 +1,11 @@
 @if (session('status'))
-    <div class="mb-5 rounded-[10px] border border-[#B8E0C8] bg-[#E3F4EA] px-3 py-2 text-sm text-[#1E7B45]" role="status">
+    <div class="mb-5 rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-3 py-2 text-sm text-[var(--status-success-text)]" role="status">
         {{ session('status') }}
     </div>
 @endif
 
 @if (session('error'))
-    <div class="mb-5 rounded-[10px] border border-[#F3C1C1] bg-[#FDE7E7] px-3 py-2 text-sm text-[#B3261E]" role="alert">
+    <div class="mb-5 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-sm text-[var(--status-danger-text)]" role="alert">
         {{ session('error') }}
     </div>
 @endif

@@ -1,63 +1,76 @@
 # Lost and Found Fasilkom UNSIKA
 
 Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapat
-mencari barang temuan dan mengajukan pengambilan tanpa akun; Admin mengelola data dan
-memverifikasi identitas; Pengawas memantau, menyetujui pemusnahan, dan membuat laporan.
+mencari barang temuan dan mengajukan pengambilan tanpa akun. Admin mengelola data
+dan memverifikasi identitas pemohon. Pengawas memantau proses, menyetujui pemusnahan,
+dan menyusun laporan.
 
-> Status: **Final Release — revisi 6 Desember 2026**, **live** di
-> <https://fasilkom-lostfound.my.id>. PR #22 (`devs/hideokojima → dev`) dan
-> PR #23 (`dev → main`) sudah merged; code freeze aktif. Dokumentasi lengkap ada di
-> [`docs/README.md`](docs/README.md), status deployment di
+> Status: **Rilis Final (pembaruan 14 Desember 2026)**. Dokumentasi lengkap tersedia di
+> [`docs/README.md`](docs/README.md) dan ringkasan perubahan di
 > [`docs/12-release-notes.md`](docs/12-release-notes.md).
 >
-> **Catatan riwayat repositori:** repositori ini diinisialisasi ulang satu kali pada
-> 5 Desember 2026 setelah insiden privasi pada riwayat lama. Repositori lama
-> (`05-webfw-finals-old`) diarsipkan private dan penomoran PR dimulai ulang. Detail:
+> **Catatan migrasi repositori:** Repositori ini diinisialisasi ulang pada 5 Desember 2026
+> setelah insiden privasi pada riwayat lama. Detail lengkap ada di
 > [`docs/MIGRATION.md`](docs/MIGRATION.md).
 
 ## Fitur
 
-### Publik (tanpa akun)
+### Publik (tanpa akun atau login)
 
-- Katalog barang tersedia, pencarian, filter kategori, pagination.
-- Detail barang dan status “sudah terambil”.
-- Pengajuan pengambilan dengan nama, email, NPM/NIK, foto KTP/KTM, selfie, dan
-  persetujuan pemrosesan data.
-- Kode resi `LF-YYYYMMDD-NNNN` dan cek status dengan nama pemohon tersamar.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di halaman publik dan auth,
-  tampil tepat satu kali; panel admin/pengawas tidak memuat footer.
-- Tema terang/gelap otomatis + toggle manual.
+- Katalog barang berstatus `tersedia` dengan pencarian, filter kategori, dan paginasi.
+- Detail barang dan daftar barang berstatus sudah terambil.
+- Pengajuan pengambilan tanpa akun: isi nama, email, NPM/NIK, unggah foto KTP/KTM dan
+  selfie, lalu centang persetujuan pemrosesan data.
+- Kode resi `LF-YYYYMMDD-NNNN` untuk cek status dengan nama pemohon tersamar.
+- Riwayat resi disimpan hanya di `localStorage` browser (`lf_riwayat`, maksimal 10 kode).
+  Petunjuk tanpa login, anjuran perangkat pribadi non-incognito, dan anjuran screenshot
+  kode resi tampil di beranda, formulir klaim, halaman berhasil, serta dialog Panduan
+  Pengunjung (`#visitor-guide-dialog`, 4 langkah, dipicu dari tombol Panduan/Guide di
+  header).
+- Dukungan dua bahasa: Bahasa Indonesia (default) dan Bahasa Inggris melalui tombol
+  bahasa (`POST /locale`, cookie `lf_locale`), mencakup antarmuka, enum, pesan validasi,
+  ekspor laporan, dan halaman galat.
+- Tema terang **Warm Architectural Paper** dan tema gelap **Deep Warm Charcoal** mengikuti
+  preferensi sistem dengan tombol ikon 34px tanpa bingkai (`sistem -> terang -> gelap`),
+  tombol primer tema gelap seragam charcoal, serta paginasi kustom terlokalisasi
+  (`Menampilkan`/`Showing`) di seluruh halaman daftar.
+- Tipografi **IBM Plex Sans** dan **IBM Plex Mono** di-self-host lewat Vite `@fonts`.
+- Footer di halaman publik dan autentikasi (tidak tampil di panel Admin/Pengawas): memuat
+  kata lambang `UNSIKA` yang mengikuti warna tema aktif bersama teks bertumpuk
+  `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
+  resmi UNSIKA dan Fasilkom, serta popover `Tim Pengembang` / `Development Team` dengan baris kohort
+  `Angkatan 2024` / `Class of 2024`.
 
 ### Admin / Tata Usaha
 
-- Login email/username, logout, ubah kata sandi, proteksi sesi.
-- Dashboard ringkasan nyata.
-- CRUD kategori dan barang dengan pencarian, filter kategori/status/lokasi, dan
-  pagination; foto wajib saat tambah dan wajib saat edit bila belum ada; nama penemu
-  opsional; lokasi penemuan khusus panel admin.
-- Kelola permintaan: cari/filter/pagination, viewer identitas privat, setujui/tolak,
-  tandai diambil.
-- Pemantauan umur barang, usulan pemusnahan, riwayat pengambilan.
-- Kelola pengguna dan proteksi minimal satu Admin aktif.
+- Login email atau username, logout, ubah kata sandi, dan proteksi sesi aktif.
+- Dashboard ringkasan data nyata.
+- CRUD kategori dan barang dengan pencarian, filter kategori/status/lokasi penemuan, serta
+  paginasi. Foto wajib saat tambah barang dan saat edit bila belum ada; nama penemu
+  opsional; lokasi penemuan hanya tampil di panel Admin.
+- Kelola permintaan: pencarian, filter status/tanggal, paginasi, viewer berkas identitas
+  privat, persetujuan/penolakan, dan penandaan sudah diambil.
+- Pemantauan umur barang (>1, >2, >3 tahun), pengajuan pemusnahan, dan riwayat pengambilan.
+- Kelola pengguna dengan proteksi minimal satu Admin aktif.
 
 ### Pengawas
 
 - Dashboard pemantauan dan kandidat pemusnahan.
-- Persetujuan/penolakan usulan pemusnahan.
-- Riwayat pengambilan.
-- Laporan rekap periode + PDF + Excel (nama barang, sanitasi formula).
+- Persetujuan dan penolakan usulan pemusnahan.
+- Riwayat pengambilan barang.
+- Laporan rekap periode dengan ekspor PDF dan Excel (memuat nama barang dan sanitasi formula).
 
 ## Stack
 
 - PHP **8.4.1+**, Laravel 13
-- MySQL 8.4 (produksi/Docker) atau SQLite (lokal/test)
-- Blade, Tailwind CSS 4, Vite 8
+- MySQL 8.4 (produksi/Docker) atau SQLite (lokal/pengujian)
+- Blade, Tailwind CSS 4, Vite 8 dengan self-hosted `@fonts` (IBM Plex Sans, IBM Plex Mono)
 - DomPDF dan Maatwebsite Excel
 - PHPUnit 12
 - Docker (PHP 8.4 + Apache) dan MySQL 8.4
-- GitHub Actions + Dependabot
+- GitHub Actions dan Dependabot
 
-## Quick start — SQLite
+## Quick start: SQLite
 
 ```bash
 composer install
@@ -80,11 +93,10 @@ php artisan serve
 
 Buka `http://127.0.0.1:8000`.
 
-## Quick start — MySQL
+## Quick start: MySQL
 
-Selesaikan dulu `composer install`, `cp .env.example .env`, `php artisan key:generate`,
-`php artisan storage:link`, `npm install`, dan `npm run build` seperti pada SQLite.
-Setelah itu:
+Jalankan `composer install`, `cp .env.example .env`, `php artisan key:generate`,
+`php artisan storage:link`, `npm install`, dan `npm run build` terlebih dahulu, lalu:
 
 ```bash
 ./scripts/local/mysql.sh use
@@ -92,30 +104,29 @@ Setelah itu:
 php artisan serve
 ```
 
-Helper menerima parameter: `mysql.sh use [database] [username] [password] [host] [port]`.
-`.env` lama dibackup ke `storage/app/private/env-backups/`.
+Helper menerima argumen: `mysql.sh use [database] [username] [password] [host] [port]`.
+Salinan `.env` sebelumnya disimpan ke `storage/app/private/env-backups/`.
 
 ## Docker
 
 ```bash
 cp .env.docker.example .env.docker
 
-# Isi APP_KEY
+# Buat APP_KEY
 php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 
 # Wajib isi DB_PASSWORD dan DB_ROOT_PASSWORD di .env.docker
 # Demo lokal: RUN_SEEDER=false; RUN_MIGRATIONS=true
-# Produksi: RUN_SEEDER=false; RUN_MIGRATIONS=false (migrasi lewat langkah rilis)
+# Produksi: RUN_SEEDER=false; RUN_MIGRATIONS=false (migrasi dijalankan terpisah)
 docker compose --env-file .env.docker build
 docker compose --env-file .env.docker up -d
 ```
 
-Buka `http://localhost:8000`. Container berjalan sebagai `www-data` dengan port internal
-8080. Untuk profil produksi:
-`cp .env.docker.production.example .env.docker` (bukan hanya `--env-file`), isi
-rahasia, gunakan reverse proxy TLS, dan jangan memakai `RUN_SEEDER=true`.
+Buka `http://localhost:8000`. Container berjalan sebagai `www-data` pada port internal
+8080. Untuk profil produksi, salin `.env.docker.production.example` menjadi `.env.docker`,
+isi kredensial, pasang reverse proxy TLS, dan biarkan `RUN_SEEDER=false`.
 
-Reset total **menghapus volume database dan storage/KTP**:
+Reset total (menghapus volume database dan berkas KTP/selfie):
 `docker compose --env-file .env.docker down -v`.
 
 ## Akun demo
@@ -126,7 +137,8 @@ Reset total **menghapus volume database dan storage/KTP**:
 | `pengawas@contoh.id` | `pengawas` | Pengawas | Aktif | `password` |
 | `admin2@contoh.id` | `admin2` | Admin | Nonaktif | `password` |
 
-Seeder demo dilewati (warning, exit 0) saat `APP_ENV=production`. Ganti/hapus akun demo sebelum produksi.
+Seeder demo otomatis dilewati saat `APP_ENV=production`. Buat akun Admin produksi melalui
+`php artisan admin:create`.
 
 ## Helper database Linux
 
@@ -135,12 +147,12 @@ Seeder demo dilewati (warning, exit 0) saat `APP_ENV=production`. Ganti/hapus ak
 ./scripts/local/mysql.sh use|seed|clear
 ```
 
-- `use` — set `.env`, backup, buat database, migrasi.
-- `seed` — migrasi + data demo idempotent.
-- `clear` — reset database lokal + hapus `contoh-*.jpg`; butuh konfirmasi atau
-  `--force`. **Destruktif; jangan dijalankan di produksi.**
+- `use`: atur `.env`, backup `.env` lama, buat database, jalankan migrasi.
+- `seed`: jalankan migrasi dan isi data demo secara idempotent.
+- `clear`: reset database lokal dan hapus berkas contoh (`contoh-*.jpg`); meminta
+  konfirmasi atau `--force`. Jangan jalankan di produksi.
 
-## Test dan kualitas
+## Pengujian dan kualitas
 
 ```bash
 php artisan test
@@ -150,55 +162,50 @@ npm audit
 npm run build
 ```
 
-Hasil verifikasi terakhir: **244 passed (1182 assertions)**; Pint 148 file, build, dan
-audit dependensi bersih. Lihat [`docs/07-testing-qa.md`](docs/07-testing-qa.md).
+Hasil verifikasi terakhir: **276 passed (1527 assertions)**, Laravel Pint bersih,
+`npm run build` sukses, dan `npm audit` 0 vulnerability. Detail ada di
+[`docs/07-testing-qa.md`](docs/07-testing-qa.md).
 
 ## Dokumentasi
 
 - [Indeks dokumentasi](docs/README.md)
 - [Overview](docs/01-overview.md)
-- [Fitur & UC](docs/02-features.md)
+- [Fitur dan pemetaan UC](docs/02-features.md)
 - [Alur bisnis](docs/03-business-flows.md)
 - [Arsitektur](docs/04-architecture.md)
 - [Database](docs/05-database.md)
-- [Keamanan & privasi](docs/06-security-privacy.md)
-- [Testing & QA](docs/07-testing-qa.md)
+- [Keamanan dan privasi](docs/06-security-privacy.md)
+- [Testing dan QA](docs/07-testing-qa.md)
 - [Deployment](docs/08-deployment.md)
 - [Operasional](docs/09-operations.md)
 - [Pemetaan tim](docs/10-team-and-task-mapping.md)
-- [Gap & residual risk](docs/11-known-gaps.md)
+- [Gap dan residual risk](docs/11-known-gaps.md)
 - [Release notes](docs/12-release-notes.md)
-- [Rekomendasi pesan commit dan PR](reqs.txt)
 
-Dokumen historis (Workflow, Pemetaan lama, referensi PDF/XLSX, mockup, prompt log lama)
-ada di [`docs/archive/`](docs/archive/README.md).
+Dokumen historis tersimpan di [`docs/archive/`](docs/archive/README.md).
 
 ## Keamanan dan privasi
 
-- KTP/KTM dan selfie disimpan privat, hanya Admin dapat membuka.
-- Halaman sensitif `no-store` + `noindex`; CSP nonce; security headers; rate limit.
-- Cek resi publik menyamarkan nama pemohon; persetujuan pemrosesan data disimpan.
-- Audit trail akses berkas/ekspor/aksi sensitif tersedia.
-- **Belum** ada enkripsi at-rest KTP, retensi otomatis, MFA, captcha, atau pentest
-  independen. Baca [docs/06-security-privacy.md](docs/06-security-privacy.md).
+- KTP/KTM dan selfie tersimpan di disk privat dan hanya dapat dibuka oleh Admin.
+- Halaman sensitif memakai `Cache-Control: no-store`, `X-Robots-Tag: noindex`, CSP nonce,
+  header keamanan, dan rate limit.
+- Cek resi publik menyamarkan nama pemohon; persetujuan pemrosesan data tersimpan di basis data.
+- Akses berkas privat, ekspor laporan, dan aksi sensitif dicatat ke `audit_logs`.
+- Enkripsi at-rest KTP, retensi otomatis, MFA, captcha, dan pengujian penetrasi independen
+  belum tersedia. Baca [`docs/06-security-privacy.md`](docs/06-security-privacy.md).
 
-## Tim
+## Tim pengembang
 
-| Anggota | Branch | Peran | Fitur |
-| :--- | :--- | :--- | :--- |
-| Atika | `devs/atika` | Kontributor | W5, W7 |
-| Ratu | `devs/ratu` | Kontributor | W1, W2, W3 |
-| Ibnu | `devs/ibnu` | Kontributor | W9, W10 |
-| Dean | `devs/dean` | Kontributor | W6, W11 |
-| Hideo Kojima | `devs/hideokojima` | Maintainer | W4, W8, W12, rilis |
+| Anggota | Identitas | Branch | Peran | Lingkup fitur |
+| :--- | :--- | :--- | :--- | :--- |
+| **Hideo Kojima** | [github.com/highriseaeris1](https://github.com/highriseaeris1) | `devs/hideokojima` | Repository Maintainer | W4, W8, W12, rilis |
+| **Atika Sari Ramadhani** | `2410631170013` | `devs/atika` | Kontributor | W5, W7 |
+| **Ratu Bilqis Febriyani** | `2410631170044` | `devs/ratu` | Kontributor | W1, W2, W3 |
+| **Ibnu Rahman Mulmuflihun** | `2410631170075` | `devs/ibnu` | Kontributor | W9, W10 |
+| **Deandra Putra Yuriansyah** | `2410631170133` | `devs/dean` | Kontributor | W6, W11 |
 
-## Catatan status
+## Catatan desain peran
 
-- W1–W11 memenuhi syarat minimum dengan catatan **W2/W11 memakai 2 peran berakun**
-  (Admin + Pengawas; 3 akun = 2 Admin + 1 Pengawas). Dasar: arahan dosen yang tercatat
-  di prompt log, sementara checklist resmi masih menulis 3 peran.
-- W12 selesai melalui README dan dokumentasi final ini.
-- Integrasi rilis selesai lewat PR #22 (`devs/hideokojima → dev`) dan PR #23
-  (`dev → main`); instance produksi live di <https://fasilkom-lostfound.my.id>.
-  Data demo/uji di instance produksi sudah dibersihkan, akun Admin/Pengawas tetap.
-  Code freeze aktif; perubahan berikutnya harus lewat PR.
+Modul W1 sampai W12 telah diimplementasikan. Untuk W2 dan W11, aplikasi menggunakan dua
+peran berakun (Admin dan Pengawas; 3 akun contoh: 2 Admin dan 1 Pengawas), sementara
+Pengunjung berinteraksi tanpa akun atau login sesuai desain akhir proyek.

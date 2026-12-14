@@ -70,6 +70,50 @@ class DashboardSummaryTest extends TestCase
             ->assertViewHas('pengawasAktif', 1);
     }
 
+    public function test_dashboard_admin_memuat_kpi_tertaut_dan_aksi_cepat_id_dan_en(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('lf-panel-header', false)
+            ->assertSee('lf-kpi', false)
+            ->assertSee('lf-metric-strip', false)
+            ->assertSee('Kelola permintaan')
+            ->assertSee('Lihat riwayat')
+            ->assertSee(route('admin.permintaan.index'), false)
+            ->assertSee(route('admin.riwayat.index'), false);
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'en'])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Manage requests')
+            ->assertSee('View history')
+            ->assertDontSee('Kelola permintaan');
+    }
+
+    public function test_dashboard_pengawas_memuat_label_kpi_baru_id_dan_en(): void
+    {
+        $pengawas = User::factory()->pengawas()->create();
+
+        $this->actingAs($pengawas)
+            ->get(route('pengawas.dashboard'))
+            ->assertOk()
+            ->assertSee('lf-kpi', false)
+            ->assertSee('Barang masuk bulan ini')
+            ->assertSee('Dimusnahkan tahun ini');
+
+        $this->actingAs($pengawas)
+            ->withSession(['locale' => 'en'])
+            ->get(route('pengawas.dashboard'))
+            ->assertOk()
+            ->assertSee('Items logged this month')
+            ->assertSee('Disposed this year')
+            ->assertDontSee('Barang masuk bulan ini');
+    }
+
     public function test_dashboard_pengawas_menampilkan_angka_nyata_dan_form_laporan(): void
     {
         $admin = User::factory()->admin()->create();

@@ -32,18 +32,18 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
     public function headings(): array
     {
         return [
-            'No',
-            'Kode Resi',
-            'Nomor Permintaan',
-            'Nama Pemohon',
-            'Barang',
-            'Email',
-            'NPM/NIK',
-            'Status',
-            'Tanggal Pengajuan',
-            'Diproses Oleh',
-            'Tanggal Diproses',
-            'Alasan Admin',
+            __('messages.excel.heading.no'),
+            __('messages.excel.heading.receipt'),
+            __('messages.excel.heading.request_number'),
+            __('messages.excel.heading.applicant'),
+            __('messages.excel.heading.item'),
+            __('messages.excel.heading.email'),
+            __('messages.excel.heading.id_number'),
+            __('messages.excel.heading.status'),
+            __('messages.excel.heading.submitted_at'),
+            __('messages.excel.heading.processed_by'),
+            __('messages.excel.heading.processed_at'),
+            __('messages.excel.heading.admin_reason'),
         ];
     }
 
@@ -63,10 +63,10 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
             $this->amanUntukExcel($permintaan->daftarNamaBarang()),
             $this->amanUntukExcel($permintaan->email),
             $this->amanUntukExcel($permintaan->npm_nik),
-            $permintaan->status->label(),
-            $permintaan->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-',
+            $permintaan->status?->label() ?? __('messages.export.empty_value'),
+            $permintaan->tanggal_pengajuan?->format('d/m/Y H:i') ?? __('messages.export.empty_value'),
             $this->amanUntukExcel($permintaan->pemroses?->name),
-            $permintaan->tanggal_diproses?->format('d/m/Y H:i') ?? '-',
+            $permintaan->tanggal_diproses?->format('d/m/Y H:i') ?? __('messages.export.empty_value'),
             $this->amanUntukExcel($permintaan->alasan_admin),
         ];
     }
@@ -79,7 +79,7 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
         $teks = (string) ($nilai ?? '');
 
         if ($teks === '') {
-            return '-';
+            return __('messages.export.empty_value');
         }
 
         return preg_match('/^[=+\-@\t\r]/', $teks) === 1 ? "'".$teks : $teks;

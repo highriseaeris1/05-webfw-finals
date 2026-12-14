@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
         <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('icon.png') }}">
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-        <meta name="theme-color" content="#1F3A5F">
+        <meta name="theme-color" content="#0a0f16">
 
         @include('partials.theme-script')
 
@@ -18,8 +18,10 @@
 
         @stack('styles')
     </head>
-    <body class="flex min-h-screen flex-col bg-[#F4F6FA] text-[#1B2430] antialiased">
+    <body class="flex min-h-screen flex-col bg-[var(--surface-page)] text-[var(--text-primary)] antialiased">
         @yield('content')
+
+        @include('partials.visitor-guide')
 
         @include('partials.footer')
     </body>

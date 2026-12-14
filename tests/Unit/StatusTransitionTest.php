@@ -4,10 +4,19 @@ namespace Tests\Unit;
 
 use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class StatusTransitionTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Label enum kini memakai translator(); TestCase Laravel menyediakan
+        // binding tersebut agar label dapat dibaca dalam locale Indonesia.
+        $this->app->setLocale('id');
+    }
+
     public function test_permintaan_hanya_boleh_berubah_secara_bertahap(): void
     {
         $this->assertTrue(StatusPermintaan::Diajukan->bolehBerubahKe(StatusPermintaan::Disetujui));

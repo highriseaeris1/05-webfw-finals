@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Akses Ditolak | Lost and Found Fasilkom')
+@section('title', __('ui.errors.403.title'))
 
 @section('content')
     <main class="flex flex-1 items-center justify-center px-4 py-10">
@@ -14,27 +14,23 @@
                     class="h-9 w-9 rounded-lg object-contain"
                 >
                 <div>
-                    <p class="text-base font-semibold text-[#1B2430]">Lost and Found Fasilkom</p>
-                    <p class="text-xs text-[#6B7685]">Panel staf</p>
+                    <p class="text-base font-semibold text-[var(--text-primary)]">Lost and Found Fasilkom</p>
+                    <p class="text-xs text-[var(--text-muted)]">{{ __('ui.errors.shared.subtitle_panel') }}</p>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-[#DDE3EC] bg-white p-6 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-[#B3261E]">Error 403</p>
-                <h1 class="mt-2 text-lg font-semibold text-[#1B2430]">Akses ditolak</h1>
-                <p class="mt-1 text-sm text-[#6B7685]">
-                    Anda tidak memiliki izin untuk membuka halaman ini. Halaman khusus Admin hanya dapat diakses Admin, dan halaman khusus Pengawas hanya dapat diakses Pengawas.
+            <div class="lf-card p-6">
+                <p class="text-xs font-medium tabular-nums text-[var(--status-danger-text)]">{{ __('ui.errors.shared.error_label', ['code' => 403]) }}</p>
+                <h1 class="mt-2 text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.errors.403.heading') }}</h1>
+                <p class="mt-1 text-sm text-[var(--text-muted)]">
+                    {{ __('ui.errors.403.body') }}
                 </p>
-
-                <a
-                    href="{{ route('dashboard') }}"
-                    class="mt-5 flex h-[41px] w-full items-center justify-center rounded-[10px] bg-[#1F3A5F] px-4 text-sm font-medium text-white transition hover:bg-[#2C4A73] focus:outline-none focus:ring-2 focus:ring-[#1F3A5F]"
-                >
-                    Kembali ke panel
+                <a href="{{ route('dashboard') }}" class="lf-btn mt-5 w-full">
+                    {{ __('ui.errors.403.action') }}
                 </a>
             </div>
 
-            <p class="mt-6 text-center text-xs text-[#6B7685]">2026 Fasilkom UNSIKA</p>
+            <p class="mt-6 text-center text-xs tabular-nums text-[var(--text-muted)]">2026 Fasilkom UNSIKA</p>
         </div>
     </main>
 @endsection

@@ -45,7 +45,7 @@ class PemusnahanController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return back()->with('status', "Barang {$usulan->barang?->nama_barang} ditandai dimusnahkan.");
+        return back()->with('status', __('messages.flash.pemusnahan_approved', ['nama' => $usulan->barang?->nama_barang ?? '-']));
     }
 
     public function tolak(TolakPemusnahanRequest $request, UsulanPemusnahan $usulan, PemusnahanService $service): RedirectResponse
@@ -56,6 +56,6 @@ class PemusnahanController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return back()->with('status', "Usulan pemusnahan {$usulan->barang?->nama_barang} ditolak.");
+        return back()->with('status', __('messages.flash.pemusnahan_rejected', ['nama' => $usulan->barang?->nama_barang ?? '-']));
     }
 }

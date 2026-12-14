@@ -38,7 +38,7 @@ class BerkasPengajuanService
         $path = $berkas->store($folder, self::DISK);
 
         if ($path === false) {
-            throw new RuntimeException('Gagal menyimpan berkas pengajuan.');
+            throw new RuntimeException(__('messages.error.file_store_failed'));
         }
 
         return $path;

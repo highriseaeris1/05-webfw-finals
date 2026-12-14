@@ -11,9 +11,9 @@ enum StatusUsulanPemusnahan: string
     public function label(): string
     {
         return match ($this) {
-            self::Diajukan => 'Menunggu persetujuan',
-            self::Disetujui => 'Disetujui',
-            self::Ditolak => 'Ditolak',
+            self::Diajukan => __('enums.status_usulan_pemusnahan.diajukan'),
+            self::Disetujui => __('enums.status_usulan_pemusnahan.disetujui'),
+            self::Ditolak => __('enums.status_usulan_pemusnahan.ditolak'),
         };
     }
 

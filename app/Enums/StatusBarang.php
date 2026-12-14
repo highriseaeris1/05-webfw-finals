@@ -9,13 +9,16 @@ enum StatusBarang: string
     case Terambil = 'terambil';
     case Dimusnahkan = 'dimusnahkan';
 
+    /**
+     * Label status barang sesuai locale aktif.
+     */
     public function label(): string
     {
         return match ($this) {
-            self::Tersedia => 'Tersedia',
-            self::Diajukan => 'Diajukan',
-            self::Terambil => 'Terambil',
-            self::Dimusnahkan => 'Dimusnahkan',
+            self::Tersedia => __('enums.status_barang.tersedia'),
+            self::Diajukan => __('enums.status_barang.diajukan'),
+            self::Terambil => __('enums.status_barang.terambil'),
+            self::Dimusnahkan => __('enums.status_barang.dimusnahkan'),
         };
     }
 

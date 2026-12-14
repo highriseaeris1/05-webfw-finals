@@ -53,41 +53,24 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'name.string' => 'Nama lengkap tidak valid.',
+            'name.required' => __('validation.required', ['attribute' => __('validation.attributes.name')]),
+            'name.string' => __('validation.string', ['attribute' => __('validation.attributes.name')]),
             'name.max' => 'Nama lengkap maksimal :max karakter.',
-            'username.required' => 'Username wajib diisi.',
-            'username.string' => 'Username tidak valid.',
+            'username.required' => __('validation.required', ['attribute' => __('validation.attributes.username')]),
+            'username.string' => __('validation.string', ['attribute' => __('validation.attributes.username')]),
             'username.max' => 'Username maksimal :max karakter.',
-            'username.unique' => 'Username sudah digunakan akun lain.',
-            'email.required' => 'Email wajib diisi.',
-            'email.string' => 'Email tidak valid.',
+            'username.unique' => __('validation.custom.username.unique'),
+            'email.required' => __('validation.required', ['attribute' => __('validation.attributes.email')]),
+            'email.string' => __('validation.string', ['attribute' => __('validation.attributes.email')]),
             'email.email' => 'Format email tidak valid.',
             'email.max' => 'Email maksimal :max karakter.',
-            'email.unique' => 'Email sudah digunakan akun lain.',
+            'email.unique' => __('validation.custom.email.unique'),
             'password.required' => 'Kata sandi wajib diisi.',
             'password.string' => 'Kata sandi tidak valid.',
             'password.min' => 'Kata sandi minimal :min karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'role.required' => 'Peran wajib dipilih.',
+            'role.required' => __('validation.required', ['attribute' => __('validation.attributes.role')]),
             'role.in' => 'Peran yang dipilih tidak valid.',
-        ];
-    }
-
-    /**
-     * Nama atribut yang ditampilkan pada pesan validasi.
-     *
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'name' => 'nama lengkap',
-            'username' => 'username',
-            'email' => 'email',
-            'password' => 'kata sandi',
-            'password_confirmation' => 'konfirmasi kata sandi',
-            'role' => 'peran',
         ];
     }
 }

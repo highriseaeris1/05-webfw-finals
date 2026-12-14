@@ -14,6 +14,7 @@ Direktori ini menyimpan dokumentasi historis sebelum restrukturisasi rilis
 | `docs/Pemetaan-Anggota.md` | [`archive/Pemetaan-Anggota.md`](./Pemetaan-Anggota.md) |
 | `docs/examples/` | [`archive/examples/`](./examples/) |
 | `docs/references/` | [`archive/references/`](./references/) |
+| `docs/prompt-logs/` | [`archive/prompt-logs/`](./prompt-logs/) |
 
 ## Catatan
 
@@ -21,6 +22,6 @@ Direktori ini menyimpan dokumentasi historis sebelum restrukturisasi rilis
   rilis final; beberapa path dan status sudah usang.
 - PDF/XLSX di `references/` adalah dokumen sumber dosen dan wawancara, bukan dokumentasi
   teknis final.
-- Prompt log tidak diarsipkan. Seluruh prompt log historis dan sesi rilis berada di
-  `docs/prompt-logs/` dan dipertahankan verbatim.
+- Seluruh prompt log historis dan sesi rilis diarsipkan verbatim di
+  `docs/archive/prompt-logs/`. Pencatatan prompt log baru sudah dihentikan.
 - Jangan menambah dokumen baru ke arsip kecuali memang berniat mengarsipkannya.

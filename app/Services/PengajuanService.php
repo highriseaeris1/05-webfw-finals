@@ -39,7 +39,7 @@ class PengajuanService
 
                 if ($barangTerkunci->status !== StatusBarang::Tersedia) {
                     throw ValidationException::withMessages([
-                        'barang' => 'Barang ini tidak tersedia untuk diajukan.',
+                        'barang' => __('messages.error.barang_not_available'),
                     ]);
                 }
 
@@ -55,7 +55,7 @@ class PengajuanService
 
                 if ($adaPermintaanAktif) {
                     throw ValidationException::withMessages([
-                        'barang' => 'Barang ini sudah memiliki permintaan pengambilan yang sedang diproses.',
+                        'barang' => __('messages.error.barang_has_active_claim'),
                     ]);
                 }
 
