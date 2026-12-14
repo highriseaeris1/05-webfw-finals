@@ -63,7 +63,7 @@ dengan font self-hosted, serta paket Docker dan dokumentasi operasional.
     `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom;
   - tombol popover `Tim Pengembang` / `Development Team` (`#team-members-popover`, baris
     kohort `Angkatan 2024` / `Class of 2024`) yang
-    menampilkan **Team Watcher** dengan avatar GitHub live sebagai entri unggulan
+    menampilkan entri unggulan pemelihara dengan avatar GitHub live (label kini `Link GitHub` / `GitHub link` di halaman `/tim-pengembang`)
     berlabel `Profil GitHub` / `GitHub profile`, diikuti empat anggota tim beserta NPM.
     Tautan entri unggulan menuju `github.com/highriseaeris1`.
 

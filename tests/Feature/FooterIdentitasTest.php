@@ -103,23 +103,24 @@ class FooterIdentitasTest extends TestCase
 
     public function test_halaman_tim_memuat_lima_anggota_resmi(): void
     {
+        // Nama pemelihara diambil dinamis dari GitHub; jangan kunci ke username login.
         $response = $this->get(route('tim-pengembang'));
 
         $response->assertOk()
-            ->assertSee('Team Watcher')
-            ->assertSee('https://avatars.githubusercontent.com/u/289398232?s=96&amp;v=4', false)
             ->assertSee('https://github.com/highriseaeris1', false)
-            ->assertSee('Profil GitHub')
             ->assertSee('Angkatan 2024')
-            ->assertSee('Atika Sari Ramadhani')
+            ->assertSee('Atika')
             ->assertSee('2410631170013')
-            ->assertSee('Ratu Bilqis Febriyani')
+            ->assertSee('Ratu')
             ->assertSee('2410631170044')
-            ->assertSee('Ibnu Rahman Mulmuflihun')
+            ->assertSee('Ibnu')
             ->assertSee('2410631170075')
-            ->assertSee('Deandra Putra Yuriansyah')
+            ->assertSee('Deandra')
             ->assertSee('2410631170133')
-            ->assertDontSee('Hideo Kojima')
+            ->assertDontSee('Atika Sari Ramadhani')
+            ->assertDontSee('Ratu Bilqis Febriyani')
+            ->assertDontSee('Ibnu Rahman Mulmuflihun')
+            ->assertDontSee('Deandra Putra Yuriansyah')
             ->assertDontSee('@highriseaeris1')
             ->assertDontSee('Leader')
             ->assertDontSee('Ketua')

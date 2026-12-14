@@ -10,11 +10,6 @@
  * Palet Deep Navy Blue (terang) dan Midnight Blue (gelap).
  * Blok html.dark menimpa token yang sama agar komponen .lf-* netral terhadap mode.
  */
-/*
- * Token semantik bersama untuk seluruh halaman publik dan panel.
- * Palet Deep Navy Blue (terang) dan Midnight Blue (gelap).
- * Blok html.dark menimpa token yang sama agar komponen .lf-* netral terhadap mode.
- */
 :root {
     color-scheme: light;
     --surface-page: #f5f7fa;
@@ -310,7 +305,18 @@ html.dark aside.bg-\[\#1F3A5F\] { background-color: #0a0f16 !important; border-c
 }
 
 @media (max-width: 32.5rem) {
-    .lf-stats { grid-template-columns: 1fr; }
+    .lf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .lf-stat {
+        min-height: 4.75rem;
+        padding: 0.875rem 1rem;
+    }
+}
+
+/* Halaman beranda: kontainer ringkas di HP agar tidak bertumpuk. */
+@media (max-width: 40rem) {
+    .lf-container { width: min(70rem, calc(100% - 1.5rem)); }
+    .lf-hero { padding-block: 1.5rem 1.25rem; }
 }
 
 .lf-stat {
@@ -355,6 +361,33 @@ html.dark aside.bg-\[\#1F3A5F\] { background-color: #0a0f16 !important; border-c
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.5rem;
+}
+
+@media (max-width: 32.5rem) {
+    .lf-search { flex-wrap: nowrap; }
+
+    .lf-search .lf-btn {
+        flex: none;
+        align-self: stretch;
+        min-height: 2.5rem;
+    }
+
+    .lf-search-wrap { flex-basis: auto; flex-grow: 1; }
+}
+
+/* Form inline kecil seperti hasil + tombol di kartu/daftar: baris tetap. */
+.lf-form-inline { flex-wrap: nowrap; }
+
+@media (max-width: 32.5rem) {
+    .lf-form-inline { align-items: stretch; }
+
+    .lf-form-inline > label { min-width: 0; }
+
+    .lf-form-inline .lf-btn {
+        flex: none;
+        align-self: stretch;
+        min-height: 2.75rem;
+    }
 }
 
 .lf-search-input {
@@ -717,6 +750,10 @@ html.dark .lf-btn-danger:hover {
         grid-row: 2;
         justify-self: end;
     }
+
+    /* HP: deretan baris kategori membungkus rapi, bukan memotong. */
+    .lf-list-row { padding: 0.625rem 0.75rem; }
+    .lf-list-row:not(.lf-list-row--receipt) .lf-list-cat { white-space: normal; }
 }
 
 /* Catatan tenang satu baris untuk petunjuk penyimpanan resi di browser. */
@@ -1022,6 +1059,7 @@ html.dark .lf-input-error:focus {
 
 .lf-table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-hairline);
     border-radius: 0.75rem;
     background: var(--surface-card);
@@ -1245,8 +1283,15 @@ html.dark .lf-input-error:focus {
     color: var(--text-muted);
 }
 
+.lf-team-members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border-hairline);
+}
+
 .lf-team-page__section-title {
-    margin: 2rem 0 0.875rem;
+    margin: 1.5rem 0 0.5rem;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -1254,36 +1299,68 @@ html.dark .lf-input-error:focus {
     color: var(--text-muted);
 }
 
-.lf-team-members {
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--border-hairline);
-}
-
 .lf-team-member {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1.5rem;
-    padding-block: 0.875rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.5rem;
     border-bottom: 1px solid var(--border-hairline);
+    border-radius: 0.375rem;
+    margin-inline: -0.5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s var(--ease-out);
+}
+
+.lf-team-member:hover { background: var(--surface-card); }
+
+.lf-team-member--link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.lf-team-member__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.625rem;
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+}
+
+.lf-team-member__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lf-team-member__avatar--placeholder svg {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 .lf-team-member__name {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.4;
     color: var(--text-primary);
 }
 
-.lf-team-member__npm {
+.lf-team-member__npm,
+.lf-team-member__github {
+    flex: none;
+    max-width: 45%;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+    text-align: right;
 }
 
 /*
@@ -1321,19 +1398,10 @@ html.dark .lf-input-error:focus {
     height: 3.5rem;
 }
 
-.lf-team-member {
-    padding-inline: 0.5rem;
-    margin-inline: -0.5rem;
-    border-radius: 0.375rem;
-    border-bottom-color: var(--border-hairline);
-    transition: background-color 0.15s var(--ease-out);
-}
+.lf-team-member { transition: background-color 0.15s var(--ease-out); }
 
-.lf-team-member:hover {
-    background: var(--surface-card);
-}
-
-.lf-team-member__npm {
+.lf-team-member__npm,
+.lf-team-member__github {
     color: var(--text-secondary);
 }
 
@@ -1498,7 +1566,7 @@ html.dark .lf-input-error:focus {
 .guide-dialog {
     width: min(36rem, calc(100vw - 2rem));
     box-shadow: var(--shadow-float);
-    max-height: min(44rem, calc(100dvh - 3rem));
+    max-height: min(52rem, calc(100dvh - 3rem));
     overflow: hidden;
     margin: auto;
     padding: 0;
@@ -1514,7 +1582,7 @@ html.dark .lf-input-error:focus {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    max-height: min(44rem, calc(100dvh - 3rem));
+    max-height: min(52rem, calc(100dvh - 3rem));
 }
 
 .guide-dialog::backdrop {
@@ -1642,13 +1710,36 @@ body {
 
 .lf-header-inner {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
+    gap: 0.75rem;
     width: min(70rem, calc(100% - 2.5rem));
     min-height: 4.5rem;
     margin-inline: auto;
     padding-block: 0.625rem;
+}
+
+@media (min-width: 56.01rem) {
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas: "brand nav controls";
+    }
+
+    .lf-header__brand {
+        grid-area: brand;
+    }
+
+    .lf-header__nav {
+        grid-area: nav;
+        width: auto;
+        justify-content: flex-end;
+    }
+
+    .lf-header__controls {
+        grid-area: controls;
+        margin-left: 0;
+    }
 }
 
 .lf-header__brand {
@@ -1656,6 +1747,8 @@ body {
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
+    grid-column: 1;
+    grid-row: 1;
     text-decoration: none;
     color: inherit;
 }
@@ -1700,7 +1793,19 @@ body {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+}
+
+.lf-header__controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
     margin-left: auto;
+}
+
+.lf-header__controls form {
+    display: inline-flex;
+    align-items: center;
 }
 
 .lf-header__actions {
@@ -1711,17 +1816,78 @@ body {
 }
 
 @media (max-width: 56rem) {
-    .lf-header__nav { order: 3; width: 100%; margin-left: 0; }
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand controls" "nav nav";
+        align-items: center;
+        gap: 0.625rem 0.75rem;
+    }
+
+    .lf-header__brand {
+        grid-area: brand;
+    }
+
+    .lf-header__controls {
+        grid-area: controls;
+    }
+
+    .lf-header__nav {
+        grid-area: nav;
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+    }
 
     .lf-header__actions { margin-left: auto; }
 }
 
 @media (max-width: 34rem) {
-    .lf-header-inner { gap: 0.625rem; }
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand controls" "nav nav";
+        align-items: center;
+        width: min(70rem, calc(100% - 1.25rem));
+        gap: 0.5rem 0.625rem;
+    }
 
-    .lf-header__brand-name { font-size: 0.9375rem; }
+    .lf-header__brand { gap: 0.5rem; }
+
+    .lf-header__controls { gap: 0.25rem; }
+
+    .lf-header__app-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .lf-header__brand-name {
+        font-size: 0.875rem;
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+
+    .lf-header__brand-sub {
+        font-size: 0.6875rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     .lf-header__nav { gap: 0.375rem; }
+
+    .lf-header__controls { gap: 0.25rem; }
+
+    .lf-header__controls .lf-nav-link--primary {
+        padding-inline: 0.5625rem;
+        white-space: nowrap;
+        font-size: 0.75rem;
+    }
+
+    .lf-header__controls .lf-locale-btn { padding-inline: 0.25rem; }
+
+    .lf-header__controls .lf-icon-btn { width: 2rem; height: 2rem; }
 }
 
 .lf-nav-link {
@@ -2047,6 +2213,58 @@ body {
     padding-top: 0.75rem;
 }
 
+@media (max-width: 32.5rem) {
+    .lf-card-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.375rem;
+    }
+
+    .lf-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .lf-card-actions .lf-btn {
+        width: auto;
+        min-height: 2.5rem;
+        padding-inline: 0.5rem;
+    }
+}
+
+/* Mockup panduan: jaga agar tidak meluber di HP. */
+.guide-mock-form { min-width: 0; }
+.guide-mock-form > label { min-width: 0; }
+.guide-mock-form > .lf-btn { flex: none; align-self: stretch; }
+
+@media (max-width: 32.5rem) {
+    .guide-mock-form { flex-wrap: nowrap; }
+    .guide-mock-form > label { flex: 1 1 auto; }
+    .guide-mock-form > .lf-btn { align-self: stretch; min-height: 2.75rem; }
+}
+
+/* Kartu di mockup panduan: aksi satu baris, foto dan teks tidak meluber. */
+.guide-mock-real .lf-card-body { min-width: 0; }
+.guide-mock-real .lf-card-head { min-width: 0; }
+.guide-mock-real .lf-card-head h4, .guide-mock-real .lf-card-head h3 { min-width: 0; overflow-wrap: anywhere; }
+.guide-mock-real .lf-card-meta { overflow-wrap: anywhere; }
+.guide-mock-real .lf-card-actions { display: flex; flex-wrap: nowrap; gap: 0.5rem; }
+.guide-mock-real .lf-card-actions .lf-btn { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-mock-real .lf-search { flex-wrap: nowrap; }
+.guide-mock-real .lf-search-wrap { flex: 1 1 auto; min-width: 0; }
+.guide-mock-real .lf-search .lf-btn { flex: none; align-self: stretch; }
+.guide-mock-real .lf-chips { flex-wrap: nowrap; overflow-x: auto; }
+.guide-mock-real img { max-width: 100%; }
+.guide-mock-real .lf-code { font-size: clamp(1.25rem, 5.5vw, 1.75rem); }
+.guide-mock-real .lf-definition-grid dd { overflow-wrap: anywhere; word-break: break-word; }
+.guide-mock-real .lf-input { min-width: 0; }
+.guide-mock-real .lf-field > label { overflow-wrap: anywhere; }
+
+/* Hasil cek status + halaman berhasil: kartu ramping di HP, kode resi tidak meluber. */
+.lf-card .lf-code { overflow-wrap: anywhere; word-break: break-all; }
+.lf-card .lf-definition-grid dd { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (max-width: 34rem) {
+    .guide-mock-real .lf-card-actions .lf-btn { padding-inline: 0.5rem; font-size: 0.8125rem; }
+}
+
 /* Tombol primer taktil, sekunder tenang, dan chip aktif di mode gelap. */
 html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
     border-color: rgba(198, 214, 236, 0.24);
@@ -2240,13 +2458,23 @@ a.lf-kpi:focus-visible { outline: none; box-shadow: var(--focus-ring); }
  * dan lencana akses, zona bawah memuat formulir. Struktur mengikuti pola
  * halaman SSO universitas, tetapi warna dan isinya milik sistem ini.
  */
+:root {
+    --surface-page: #eef1f6;
+}
+
 .lf-auth-page {
     display: flex;
     flex: 1;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     width: 100%;
-    padding: 2.5rem 1.25rem 3rem;
+    padding: 1.25rem 1.25rem 2rem;
+}
+
+@media (max-width: 34rem) {
+    .lf-auth-page { padding-inline: 0.75rem; }
+
+    .lf-auth-shell { border-radius: 0.875rem; }
 }
 
 .lf-auth-shell {
@@ -2280,22 +2508,6 @@ html.dark .lf-auth-hero {
     border-radius: 0.875rem;
     background: rgba(255, 255, 255, 0.94);
     object-fit: contain;
-}
-
-.lf-auth-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4375rem;
-    min-height: 1.625rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid var(--footer-line);
-    border-radius: 999px;
-    background: rgba(198, 214, 236, 0.10);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--footer-heading);
 }
 
 .lf-auth-hero-text {
@@ -2366,48 +2578,6 @@ html.dark .lf-auth-hero {
     box-shadow: var(--focus-ring);
 }
 
-.lf-auth-notes {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1.375rem;
-}
-
-.lf-auth-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0.4375rem 0.75rem;
-    border: 1px solid var(--border-hairline);
-    border-radius: 0.5rem;
-    background: var(--surface-subtle);
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: var(--text-secondary);
-}
-
-.lf-auth-note svg {
-    flex: none;
-    color: var(--text-muted);
-}
-
-.lf-auth-access-note {
-    margin: 1.125rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-hairline);
-    font-size: 0.75rem;
-    line-height: 1.55;
-    text-align: center;
-    color: var(--text-muted);
-}
-
-.lf-auth-back {
-    margin: 0.875rem 0 0;
-    text-align: center;
-}
-
 .lf-auth-foot {
     padding: 0.875rem 1.75rem 1.125rem;
     border-top: 1px solid var(--border-hairline);
@@ -2423,11 +2593,16 @@ html.dark .lf-auth-hero {
 }
 
 @media (max-width: 30rem) {
-    .lf-auth-hero { padding: 1.625rem 1.25rem 1.375rem; }
+    .lf-auth-hero { padding: 1.25rem 1rem 1.125rem; }
 
-    .lf-auth-body { padding: 1.375rem 1.25rem 1.25rem; }
+    .lf-auth-body { padding: 1.25rem 1rem 1.25rem; }
 
-    .lf-auth-foot { padding-inline: 1.25rem; }
+    .lf-auth-foot { padding-inline: 1rem; }
+
+    .lf-auth-logo {
+        width: 3.75rem;
+        height: 3.75rem;
+    }
 }
 
 .lf-btn-sm {
@@ -2437,6 +2612,434 @@ html.dark .lf-auth-hero {
 }
 
 /* Isi popover tim dan dialog panduan. */
+.guide-dialog--wide {
+    width: min(44rem, calc(100vw - 2rem));
+}
+
+.guide-eyebrow {
+    margin: 0 0 0.25rem;
+    color: var(--accent-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.guide-stepper-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+.guide-stepper-dots {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-stepper-dots li {
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--border-hairline);
+    transition: background-color 0.2s var(--ease-out);
+}
+
+.guide-stepper-dots li.is-active { background: var(--accent); }
+
+.guide-stepper-footer { justify-content: space-between; }
+
+.guide-stepper-footer [data-guide-browse],
+.guide-stepper-footer [data-guide-track] { margin-left: 0; }
+
+/* Mockup panduan = replika halaman asli dengan kelas .lf-* yang sama. */
+.guide-mock-real {
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.625rem;
+    background: var(--surface-card);
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-card);
+}
+
+/* Caption mockup: tampil di urutan normal (di atas konten mockup). */
+.guide-mock-caption {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.125rem;
+    margin: 0 0 0.75rem;
+    padding: 0 0 0.625rem;
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.guide-mock-caption strong {
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.guide-mock-caption span { color: var(--text-muted); }
+
+.guide-mock-real-card { margin-top: 0.75rem; }
+
+/* Tombol di dalam mockup tampil seperti tombol asli di beranda/cek-status. */
+.guide-mock-real .lf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.guide-guided-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.guide-guided-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-guided-step {
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.75rem;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+}
+
+.guide-guided-copy {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem 1rem 0.875rem;
+}
+
+.guide-guided-copy > div { min-width: 0; }
+
+.guide-mock {
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.625rem;
+    background: var(--surface-card);
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-card);
+}
+
+.guide-mock figcaption {
+    display: grid;
+    gap: 0.125rem;
+    margin-bottom: 0.625rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.guide-mock figcaption strong {
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.guide-mock figcaption span {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.guide-mock-search {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.125rem;
+    margin-bottom: 0.625rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.5rem;
+    background: var(--surface-input);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.guide-mock-search span { color: var(--text-muted); }
+
+.guide-mock-search strong {
+    flex: none;
+    padding: 0.125rem 0.625rem;
+    border-radius: 0.375rem;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.guide-mock-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+}
+
+.guide-mock-chips span {
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.guide-mock-chips .is-active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.guide-mock-card {
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.625rem;
+    background: var(--surface-card);
+}
+
+.guide-mock-photo {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--surface-subtle);
+}
+
+.guide-mock-photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.guide-mock-card-body { padding: 0.625rem; }
+
+.guide-mock-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.guide-mock-row strong {
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.guide-mock-card-body p,
+.guide-mock-field p {
+    margin: 0.25rem 0 0;
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.guide-mock-card-body > p { color: var(--text-muted); }
+
+.guide-mock-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+    margin-top: 0.625rem;
+}
+
+.guide-mock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.guide-mock-btn--soft {
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-card);
+    color: var(--accent-ink);
+}
+
+.guide-mock-field {
+    margin-bottom: 0.625rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.guide-mock-field:last-of-type { border-bottom: 0; }
+
+.guide-mock-field > span,
+.guide-mock-upload span,
+.guide-mock-receipt-label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.guide-mock-upload {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+    padding: 0.625rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 0.625rem;
+    background: var(--surface-subtle);
+}
+
+.guide-mock-upload strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.guide-mock-upload b {
+    flex: none;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.5rem;
+    background: var(--surface-card);
+    color: var(--accent-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.guide-mock-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.guide-mock--receipt { text-align: center; }
+
+.guide-mock-receipt-value {
+    margin: 0.375rem 0 0;
+    padding: 0.625rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.5rem;
+    background: var(--surface-subtle);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.guide-mock-receipt-note {
+    margin: 0.625rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.guide-mock-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+}
+
+.guide-mock-pickup {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 56rem) {
+    .guide-guided-list { grid-template-columns: 1fr; }
+    .guide-dialog--wide { width: min(36rem, calc(100vw - 2rem)); }
+}
+
+@media (max-width: 34rem) {
+    .guide-dialog__body { padding-inline: 0.75rem; }
+    .guide-dialog__header { padding-inline: 1rem; }
+    .guide-dialog__footer { padding-inline: 0.75rem; }
+    .guide-mock-upload { align-items: flex-start; flex-direction: column; }
+    .guide-stepper-footer { flex-wrap: nowrap; }
+    .guide-stepper-footer .lf-btn { flex: 1 1 0; min-width: 0; min-height: 2.5rem; padding-inline: 0.5rem; white-space: nowrap; font-size: 0.8125rem; }
+    .guide-stepper-footer [data-guide-browse],
+    .guide-stepper-footer [data-guide-track] { margin-left: 0; }
+    /* HP: dialog selebar layar penuh minus jarak kecil, body ramping. */
+    .guide-dialog { width: calc(100vw - 0.75rem); margin-inline: auto; }
+    .guide-dialog--wide { width: calc(100vw - 0.75rem); }
+    .guide-stepper-body { padding: 1rem 0.75rem 1.25rem; }
+    .guide-guided-copy { padding: 0.75rem 0.75rem 0.5rem; }
+    .guide-mock-real { margin: 0 0.25rem 0.5rem; padding: 0.625rem; }
+    .guide-mock-card-pad { padding: 1rem !important; }
+}
+
+/* Mockup panduan: jaga agar tidak meluber di HP. */
+.guide-mock-form { min-width: 0; }
+.guide-mock-form > label { min-width: 0; }
+.guide-mock-form > .lf-btn { flex: none; align-self: stretch; }
+
+@media (max-width: 32.5rem) {
+    .guide-mock-form { flex-wrap: nowrap; }
+    .guide-mock-form > label { flex: 1 1 auto; }
+    .guide-mock-form > .lf-btn { align-self: stretch; min-height: 2.75rem; }
+}
+
+/* Kartu di mockup panduan: aksi satu baris, foto dan teks tidak meluber. */
+.guide-mock-real .lf-card-body { min-width: 0; }
+.guide-mock-real .lf-card-head { min-width: 0; }
+.guide-mock-real .lf-card-head h4, .guide-mock-real .lf-card-head h3 { min-width: 0; overflow-wrap: anywhere; }
+.guide-mock-real .lf-card-meta { overflow-wrap: anywhere; }
+.guide-mock-real .lf-card-actions { display: flex; flex-wrap: nowrap; gap: 0.5rem; }
+.guide-mock-real .lf-card-actions .lf-btn { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; }
+.guide-mock-real .lf-search { flex-wrap: nowrap; }
+.guide-mock-real .lf-search-wrap { flex: 1 1 auto; min-width: 0; }
+.guide-mock-real .lf-search .lf-btn { flex: none; align-self: stretch; }
+.guide-mock-real .lf-chips { flex-wrap: nowrap; overflow-x: auto; }
+.guide-mock-real img { max-width: 100%; }
+.guide-mock-real .lf-code { font-size: clamp(1.25rem, 5.5vw, 1.75rem); }
+.guide-mock-real .lf-definition-grid dd { overflow-wrap: anywhere; word-break: break-word; }
+.guide-mock-real .lf-input { min-width: 0; }
+.guide-mock-real .lf-field > label { overflow-wrap: anywhere; }
+
+/* Hasil cek status + halaman berhasil: kartu ramping di HP, kode resi tidak meluber. */
+.lf-card .lf-code { overflow-wrap: anywhere; word-break: break-all; }
+.lf-card .lf-definition-grid dd { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (max-width: 34rem) {
+    .guide-mock-real .lf-card-actions .lf-btn { padding-inline: 0.5rem; font-size: 0.8125rem; }
+    .guide-mock-real .lf-search .lf-btn { padding-inline: 0.75rem; font-size: 0.8125rem; }
+}
+
 .guide-dialog__header {
     display: flex;
     align-items: flex-start;
@@ -2464,6 +3067,25 @@ html.dark .lf-auth-hero {
     padding: 1rem 1.5rem 1.25rem;
     border-top: 1px solid var(--border-hairline);
     flex-shrink: 0;
+}
+
+/*
+ * Mobile guide: body + footer dipertahankan di urutan setelah header agar
+ * tidak tertimpa oleh aturan desktop yang muncul belakangan di file.
+ */
+@media (max-width: 34rem) {
+    .guide-dialog__body { padding-inline: 0.75rem; }
+    .guide-dialog__header { padding-inline: 1rem; }
+    .guide-dialog__footer { padding-inline: 0.75rem; }
+}
+
+@media (max-width: 34rem) {
+    .guide-dialog__footer:not(.guide-stepper-footer) { justify-content: stretch; }
+
+    .guide-dialog__footer:not(.guide-stepper-footer) .lf-btn {
+        flex: 1 1 100%;
+        width: 100%;
+    }
 }
 
 .guide-dialog__step {
@@ -2667,3 +3289,395 @@ html.dark .lf-page-btn--active {
 [data-theme-icon] { width: 1rem; height: 1rem; }
 
 .lf-locale-switch { background: transparent; border-color: transparent; }
+
+/*
+ * FINAL mobile + alignment: header satu baris, sidebar jadi bilah geser,
+ * kartu aksi rata, dan teks panduan tidak meluber. Blok ini di akhir file
+ * agar menang atas aturan lama yang muncul lebih dulu.
+ */
+
+/* Header: selalu satu baris, brand memotong dengan ellipsis di layar sempit. */
+.lf-header-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+.lf-header__brand { min-width: 0; flex: 1 1 auto; }
+.lf-header__brand-text { min-width: 0; }
+.lf-header__brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lf-header__brand-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lf-header__controls { flex: none; }
+.lf-header__nav {
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+}
+.lf-header__nav .lf-nav-link { white-space: nowrap; }
+.lf-header__nav .lf-nav-link span { white-space: nowrap; }
+
+@media (min-width: 56.01rem) {
+    .lf-header-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas: "brand nav controls";
+    }
+    .lf-header__brand { grid-area: brand; }
+    .lf-header__nav { grid-area: nav; }
+    .lf-header__controls { grid-area: controls; }
+}
+
+/* Halaman publik: kontainer dan hero tidak bertumpuk di HP. */
+@media (max-width: 40rem) {
+    .lf-container { width: min(70rem, calc(100% - 1.25rem)); }
+    .lf-hero { padding-block: 1.25rem 1rem; }
+    .lf-hero-title { font-size: 1.625rem; }
+    .lf-section { padding-block: 0.5rem 1.75rem; }
+    .lf-auth-body { padding: 1.25rem 1rem 1.25rem; }
+    .lf-auth-hero { padding: 1.125rem 1rem 1.125rem; }
+    .lf-auth-logo { width: 3.75rem; height: 3.75rem; }
+    .lf-auth-foot { padding-inline: 1rem; }
+    .lf-card .p-7 { padding: 1.25rem 1rem !important; }
+}
+
+/* Kartu statistik: tetap 2 kolom di HP dengan tinggi sejajar, bukan 1 kolom kosong. */
+@media (max-width: 32.5rem) {
+    .lf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lf-stat { min-height: 4.75rem; }
+}
+
+/* Search: input memanjang, tombol Cari tidak sempit dan tinggi sejajar. */
+@media (max-width: 32.5rem) {
+    .lf-search { flex-wrap: nowrap; align-items: stretch; }
+    .lf-search-wrap { flex: 1 1 auto; }
+    .lf-search .lf-btn {
+        flex: none;
+        align-self: stretch;
+        min-height: 2.5rem;
+        padding-inline: 0.875rem;
+        white-space: nowrap;
+    }
+}
+
+/* Daftar barang terambil: kolom tidak luber di HP. */
+@media (max-width: 40rem) {
+    .lf-list-row:not(.lf-list-row--receipt) .lf-list-title {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+}
+
+/* Kartu barang: judul + badge satu baris, aksi dua kolom rata. */
+.lf-card-head { min-width: 0; }
+.lf-card-head h3, .lf-card-head h4 { min-width: 0; overflow-wrap: anywhere; }
+.lf-card-actions { min-width: 0; }
+.lf-card-actions .lf-btn {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Footer: brand rata tengah di HP, kolom menumpuk rapi. */
+@media (max-width: 60rem) {
+    .footer-identitas__inner { grid-template-columns: 1fr 1fr; }
+    .footer-identitas__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 38rem) {
+    .footer-identitas__inner { grid-template-columns: 1fr; gap: 1.25rem; }
+    .footer-identitas__brand { justify-content: flex-start; }
+    .footer-identitas__bottom { justify-content: flex-start; }
+}
+
+/* Dialog panduan: padding depan kiri seimbang, footer di HP tidak offset. */
+.guide-dialog__body { padding-inline: 1.25rem; }
+.guide-dialog__header { padding-inline: 1.25rem; }
+.guide-dialog__footer { padding-inline: 1.25rem; }
+.guide-mock-real { margin-inline: 0; }
+.guide-stepper-footer { justify-content: space-between; }
+@media (max-width: 34rem) {
+    .guide-dialog {
+        width: calc(100vw - 1rem);
+        margin-inline: auto;
+    }
+    .guide-dialog--wide { width: calc(100vw - 1rem); }
+    .guide-dialog__body { padding-inline: 0.75rem; }
+    .guide-dialog__header { padding-inline: 1rem; }
+    .guide-dialog__footer { padding-inline: 0.75rem; }
+    .guide-stepper-footer {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+    .guide-stepper-footer .lf-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-inline: 0.5rem;
+        white-space: nowrap;
+        font-size: 0.8125rem;
+    }
+    .guide-mock-real { padding: 0.625rem; }
+    .guide-mock-card-pad { padding: 1rem !important; }
+}
+
+/* Panel: sidebar jadi bilah geser di HP (bukan menumpuk penuh), konten bebas luber. */
+.panel-shell { min-width: 0; }
+.panel-main { min-width: 0; }
+.panel-main .lf-table-wrap { max-width: 100%; }
+@media (max-width: 47.99rem) {
+    .panel-shell { flex-direction: column; }
+    .lf-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: min(17rem, 85vw);
+        height: 100dvh;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.22s var(--ease-out);
+        box-shadow: var(--shadow-float);
+    }
+    .lf-sidebar[data-collapsed='0'] { transform: translateX(0); }
+    .lf-sidebar[data-collapsed='1'] { transform: translateX(-105%); }
+    .lf-sidebar-toggle { align-self: flex-start; }
+    .panel-main { padding: 1rem 0.875rem 2rem; }
+}
+
+/* Bilah hamburger hanya tampil di HP; di desktop sidebar tetap di samping. */
+.panel-mobile-bar { display: none; }
+@media (max-width: 47.99rem) {
+    .panel-mobile-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.875rem;
+    }
+}
+
+/*
+ * FINAL 2: sumbu kiri sidebar dan kepala cek-status dibikin satu garis.
+ * Semua blok di sidebar berbagi padding kiri yang sama, ikon menu sejajar
+ * dengan logo dan ikon pengguna, dan kontrol kaki tidak lagi melompat.
+ */
+.lf-sidebar {
+    --lf-sidebar-pad: 1rem;
+    --lf-sidebar-icon: 2rem;
+    --lf-sidebar-row-pad: 0.75rem;
+    --lf-sidebar-axis: calc(var(--lf-sidebar-pad) + var(--lf-sidebar-row-pad));
+    padding-inline: var(--lf-sidebar-pad);
+}
+
+.lf-sidebar__brand {
+    padding-inline: var(--lf-sidebar-row-pad);
+    margin-inline: calc(-1 * var(--lf-sidebar-row-pad));
+}
+
+.lf-sidebar__brand-icon {
+    margin-left: 0;
+}
+
+.lf-sidebar__nav {
+    align-items: stretch;
+}
+
+.lf-sidebar__nav > a,
+.lf-sidebar__nav > span[aria-disabled] {
+    padding-inline: var(--lf-sidebar-row-pad);
+}
+
+.lf-sidebar__nav > a > svg,
+.lf-sidebar__nav > span[aria-disabled] > svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+}
+
+.lf-sidebar-toggle {
+    align-self: flex-start;
+    margin-inline: var(--lf-sidebar-row-pad);
+}
+
+.lf-sidebar__footer-extra {
+    padding-inline: var(--lf-sidebar-row-pad);
+    margin-inline: calc(-1 * var(--lf-sidebar-row-pad));
+}
+
+.lf-sidebar__user {
+    min-height: 2rem;
+}
+
+.lf-sidebar__user > svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.lf-sidebar__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2rem;
+}
+
+.lf-sidebar__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-top: 0.25rem;
+}
+
+.lf-sidebar__links form {
+    display: block;
+}
+
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        --lf-sidebar-pad: 0.75rem;
+        --lf-sidebar-row-pad: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra {
+        padding-inline: 0;
+        margin-inline: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar-toggle {
+        margin-inline: 0;
+        align-self: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] {
+        padding-inline: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        transform: translateX(-105%);
+    }
+
+    .lf-sidebar[data-collapsed='0'] {
+        transform: translateX(0);
+    }
+
+    .panel-mobile-bar .lf-btn {
+        min-height: 2.5rem;
+    }
+}
+
+/* Halaman cek status: label dan tombol sejajar rapi di semua lebar layar. */
+.lf-cek-status .lf-form-inline {
+    align-items: flex-end;
+}
+
+.lf-cek-status .lf-form-inline > label {
+    min-width: 0;
+}
+
+.lf-cek-status .lf-form-inline .lf-btn {
+    flex: none;
+    min-height: 2.5rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 32.5rem) {
+    .lf-cek-status .lf-form-inline {
+        flex-wrap: nowrap;
+        align-items: stretch;
+    }
+
+    .lf-cek-status .lf-form-inline .lf-btn {
+        align-self: flex-end;
+        min-height: 2.5rem;
+    }
+}
+
+/*
+ * FINAL 3 premium tipis: cukup bayangan berlapis, kilau permukaan, dan
+ * aksen emas footer agar terasa mahal tanpa ramai. Nilai ini menimpa token
+ * lama di kedua tema; tidak mengubah tata letak sama sekali.
+ */
+:root {
+    --shadow-card: 0 1px 2px rgba(16, 29, 48, 0.05), 0 6px 18px rgba(16, 29, 48, 0.05), 0 18px 36px -18px rgba(16, 29, 48, 0.10);
+    --shadow-card-hover: 0 2px 4px rgba(16, 29, 48, 0.06), 0 12px 28px rgba(16, 29, 48, 0.08), 0 24px 48px -20px rgba(16, 29, 48, 0.14);
+    --shadow-float: 0 2px 6px rgba(16, 29, 48, 0.06), 0 20px 44px rgba(16, 29, 48, 0.10), 0 36px 72px -28px rgba(16, 29, 48, 0.16);
+    --accent-gold: #b08d3e;
+}
+
+html.dark {
+    --shadow-card: inset 0 1px 0 rgba(198, 214, 236, 0.07), 0 6px 20px rgba(0, 0, 0, 0.34), 0 18px 40px -18px rgba(0, 0, 0, 0.42);
+    --shadow-card-hover: inset 0 1px 0 rgba(198, 214, 236, 0.09), 0 12px 30px rgba(0, 0, 0, 0.40), 0 26px 54px -22px rgba(0, 0, 0, 0.48);
+    --shadow-float: inset 0 1px 0 rgba(198, 214, 236, 0.08), 0 22px 56px rgba(0, 0, 0, 0.46), 0 40px 84px -28px rgba(0, 0, 0, 0.55);
+    --accent-gold: #c9a45c;
+}
+
+/* Permukaan kartu dan tombol primer dapat kilau vertikal yang sangat tipis. */
+.lf-card,
+.lf-panel-header,
+.lf-table-wrap {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%);
+}
+
+html.dark .lf-card,
+html.dark .lf-panel-header,
+html.dark .lf-table-wrap {
+    background-image: linear-gradient(180deg, rgba(198, 214, 236, 0.05), rgba(198, 214, 236, 0) 42%);
+}
+
+.lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px -8px rgba(16, 29, 48, 0.45);
+}
+
+html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
+    background-image: linear-gradient(180deg, rgba(198, 214, 236, 0.14), rgba(198, 214, 236, 0) 55%);
+}
+
+/* Kepala halaman publik dan panel diberi garis aksen tipis di bawah judul. */
+.lf-hero-title,
+.lf-panel-header h1,
+.lf-page-title {
+    text-wrap: balance;
+}
+
+.lf-hero {
+    background-image: radial-gradient(60rem 18rem at 18% -6rem, var(--accent-soft), transparent 62%);
+    background-repeat: no-repeat;
+}
+
+/* Footer institusional: garis emas halus tepat di atas pita biru. */
+.footer-identitas {
+    border-top: 2px solid var(--accent-gold);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Fokus selalu jelas dan tidak pernah hilang di permukaan mana pun. */
+.lf-btn:focus-visible,
+.lf-nav-link:focus-visible,
+.lf-chip:focus-visible,
+a.lf-stat--interactive:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lf-card,
+    .lf-stat--interactive,
+    .lf-btn {
+        transition: none;
+    }
+}

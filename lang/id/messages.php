@@ -30,7 +30,7 @@ return [
         'file_not_found' => 'Berkas :label tidak ditemukan.',
         'barang_not_available' => 'Barang ini tidak tersedia untuk diajukan.',
         'barang_has_active_claim' => 'Barang ini sudah memiliki permintaan pengambilan yang sedang diproses.',
-        'receipt_invalid_format' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
+        'receipt_invalid_format' => 'Format kode resi tidak valid. Contoh: LF-99991120-001.',
         'invalid_transition' => 'Permintaan :kode berstatus :asal tidak dapat diubah menjadi :tujuan.',
         'disposal_already_processed' => 'Usulan pemusnahan ini sudah diproses sebelumnya.',
         'disposal_item_not_available' => 'Barang sudah tidak berstatus tersedia sehingga tidak dapat dimusnahkan.',

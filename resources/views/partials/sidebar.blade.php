@@ -40,7 +40,7 @@
             alt="Logo Lost and Found Fasilkom"
             width="32"
             height="32"
-            class="h-8 w-8 rounded-lg object-contain"
+            class="lf-sidebar__brand-icon h-8 w-8 rounded-lg object-contain"
         >
         <div class="lf-sidebar__brand-text min-w-0">
             <p class="text-sm font-semibold text-[var(--text-primary)]">Lost and Found</p>
@@ -54,7 +54,7 @@
         </svg>
     </button>
 
-    <nav class="flex flex-1 flex-col gap-1" aria-label="{{ $isAdmin ? __('ui.nav.admin_menu') : __('ui.nav.supervisor_menu') }}">
+    <nav class="lf-sidebar__nav flex flex-1 flex-col gap-1" aria-label="{{ $isAdmin ? __('ui.nav.admin_menu') : __('ui.nav.supervisor_menu') }}">
         @foreach ($menu as $item)
             @php
                 $active = isset($item['route']) && request()->routeIs($item['active'] ?? $item['route']);
@@ -91,20 +91,20 @@
     </nav>
 
     <div class="lf-sidebar__footer-extra mt-auto flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
-        <div class="flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+        <div class="lf-sidebar__user flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
             <svg class="h-4 w-4 shrink-0 text-[var(--text-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2.2 0 4 1.1 4 3v1H4v-1c0-1.9 1.8-3 4-3Z" />
             </svg>
             <span class="truncate">{{ $user->name }}</span>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="lf-sidebar__controls">
             @include('partials.locale-toggle')
 
             @include('partials.theme-toggle')
         </div>
 
-        <div class="flex flex-col gap-1.5 pt-1">
+        <div class="lf-sidebar__links">
             <a href="{{ route('password.edit') }}" class="text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)]">
                 {{ __('ui.nav.change_password') }}
             </a>

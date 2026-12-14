@@ -30,7 +30,7 @@ return [
         'file_not_found' => ':label file not found.',
         'barang_not_available' => 'This item is not available to claim.',
         'barang_has_active_claim' => 'This item already has a claim being processed.',
-        'receipt_invalid_format' => 'Receipt code format is invalid. Example: LF-20261129-0001.',
+        'receipt_invalid_format' => 'Receipt code format is invalid. Example: LF-99991120-001.',
         'invalid_transition' => 'Request :kode with status :asal cannot be changed to :tujuan.',
         'disposal_already_processed' => 'This disposal proposal has already been processed.',
         'disposal_item_not_available' => 'The item is no longer available and cannot be disposed of.',
