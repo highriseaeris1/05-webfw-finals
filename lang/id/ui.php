@@ -137,7 +137,7 @@ return [
     'faq' => [
         'title' => 'Tanya Jawab',
         'heading' => 'Pertanyaan Umum',
-        'intro' => 'Jawaban singkat untuk pertanyaan yang paling sering diajukan pengunjung Lost and Found Fasilkom, dikelompokkan per kategori agar mudah dicari.',
+        'intro' => 'Jawaban atas pertanyaan yang paling sering ditanyakan seputar barang temuan, pengajuan, status, dan pengambilan.',
         'categories' => [
             [
                 'key' => 'menemukan',

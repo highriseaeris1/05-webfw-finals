@@ -137,7 +137,7 @@ return [
     'faq' => [
         'title' => 'FAQ',
         'heading' => 'Frequently Asked Questions',
-        'intro' => 'Short answers to the questions visitors ask most often about Lost and Found Fasilkom, grouped by category so they are easy to find.',
+        'intro' => 'Answers to the most common questions about found items, claims, status, and collection.',
         'categories' => [
             [
                 'key' => 'finding',
