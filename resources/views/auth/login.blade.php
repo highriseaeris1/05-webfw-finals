@@ -3,6 +3,42 @@
 @section('title', __('ui.auth.login_title'))
 
 @section('content')
+    {{-- Header sama seperti homepage, tapi tanpa tombol Panduan/Cek Status dan tanpa tombol Masuk Staf agar tindak redundan. --}}
+    <header class="lf-header">
+        <div class="lf-header-inner">
+            <a href="{{ route('beranda') }}" class="lf-header__brand">
+                <img
+                    src="{{ asset('icon.png') }}"
+                    alt="Logo Lost and Found Fasilkom"
+                    width="44"
+                    height="44"
+                    class="lf-header__app-icon"
+                >
+                <span class="lf-header__brand-text">
+                    <strong class="lf-header__brand-name">Lost and Found Fasilkom</strong>
+                    <span class="lf-header__brand-sub">{{ __('ui.header.tagline') }}</span>
+                </span>
+            </a>
+
+            <div class="lf-header__switchers" aria-label="{{ __('ui.header.nav') }}">
+                @include('partials.locale-toggle')
+
+                @include('partials.theme-toggle')
+            </div>
+
+            <span class="lf-header-sep" aria-hidden="true"></span>
+
+            <nav class="lf-header__nav" aria-label="{{ __('ui.header.nav') }}">
+                <a href="{{ route('beranda') }}" class="lf-nav-link lf-nav-link--soft inline-flex items-center gap-1.5 no-underline">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6.5 3.5 2 8l4.5 4.5M2.5 8H14" />
+                    </svg>
+                    <span>{{ __('ui.auth.back_home') }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
     <main class="lf-auth-page">
         <div class="lf-auth-shell lf-auth-card">
             {{-- Zona atas mengikuti struktur referensi SSO, tetapi memakai lambang sistem sendiri dan palet biru internal. --}}
@@ -14,12 +50,6 @@
                     height="72"
                     class="lf-auth-logo"
                 >
-                <span class="lf-auth-badge">
-                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                        <circle cx="8" cy="8" r="3.2" />
-                    </svg>
-                    {{ __('ui.auth.access_label') }}
-                </span>
                 <p class="lf-auth-hero-text">{{ __('ui.auth.login_intro') }}</p>
             </div>
 
@@ -102,28 +132,15 @@
                     </button>
                 </form>
 
-                <div class="lf-auth-notes">
-                    <p class="lf-auth-note">
-                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <rect x="3" y="7" width="10" height="7" rx="1.6" />
-                            <path stroke-linecap="round" d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                <div class="mt-5 text-center">
+                    <a href="{{ route('beranda') }}" class="lf-link inline-flex items-center gap-1.5 text-[13px]">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6.5 3.5 2 8l4.5 4.5M2.5 8H14" />
                         </svg>
-                        <span>{{ __('ui.auth.security_note_1') }}</span>
-                    </p>
-                    <p class="lf-auth-note">
-                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <rect x="2" y="3.5" width="12" height="9" rx="1.6" />
-                            <path stroke-linecap="round" d="M5.5 14h5" />
-                        </svg>
-                        <span>{{ __('ui.auth.security_note_2') }}</span>
-                    </p>
+                        {{ __('ui.auth.back_home') }}
+                    </a>
                 </div>
 
-                <p class="lf-auth-access-note">{{ __('ui.auth.access_note') }}</p>
-
-                <p class="lf-auth-back">
-                    <a href="{{ url('/') }}" class="lf-link text-xs">&larr; {{ __('ui.barang.back_home') }}</a>
-                </p>
             </div>
 
             <div class="lf-auth-foot">

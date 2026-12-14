@@ -30,7 +30,7 @@ return [
         'file_not_found' => 'Berkas :label tidak ditemukan.',
         'barang_not_available' => 'Barang ini tidak tersedia untuk diajukan.',
         'barang_has_active_claim' => 'Barang ini sudah memiliki permintaan pengambilan yang sedang diproses.',
-        'receipt_invalid_format' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
+        'receipt_invalid_format' => 'Format kode resi tidak valid. Contoh: LF-99991120-001.',
         'invalid_transition' => 'Permintaan :kode berstatus :asal tidak dapat diubah menjadi :tujuan.',
         'disposal_already_processed' => 'Usulan pemusnahan ini sudah diproses sebelumnya.',
         'disposal_item_not_available' => 'Barang sudah tidak berstatus tersedia sehingga tidak dapat dimusnahkan.',
@@ -97,5 +97,22 @@ return [
     ],
     'export' => [
         'empty_value' => '-',
+    ],
+
+    'arsip' => [
+        'format_invalid' => 'Berkas bukan arsip ZIP yang valid.',
+        'unsupported_version' => 'Versi arsip tidak didukung.',
+        'missing_file' => 'Berkas :name tidak ditemukan di dalam arsip.',
+        'invalid_json' => 'Berkas :name bukan JSON yang valid.',
+        'too_many_files' => 'Jumlah berkas di dalam arsip melebihi batas (maksimal 25 berkas).',
+        'file_too_large' => 'Berkas :name melebihi batas ukuran 5 MB.',
+        'archive_too_large' => 'Ukuran total arsip melebihi batas 50 MB.',
+        'unsafe_path' => 'Arsip mengandung jalur berkas yang tidak aman.',
+        'unexpected_file' => 'Arsip mengandung berkas tak terduga: :name.',
+        'invalid_image' => 'Berkas :name bukan gambar yang valid.',
+        'invalid_category' => 'Data kategori di dalam arsip tidak valid.',
+        'invalid_item' => 'Data barang di dalam arsip tidak valid.',
+        'invalid_request' => 'Data permintaan di dalam arsip tidak valid.',
+        'import_success' => 'Impor selesai: :kategori kategori, :barang barang, dan :permintaan permintaan diproses.',
     ],
 ];

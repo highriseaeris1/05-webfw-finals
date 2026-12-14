@@ -7,14 +7,14 @@
 @section('content')
 @include('partials.public-header')
 
-<main class="lf-container max-w-[48rem] py-8">
+<main class="lf-container lf-cek-status max-w-[48rem] py-8 pb-12">
     <a class="lf-link inline-block text-[13px]" href="{{ url('/') }}">&larr; {{ __('ui.cek_status.back_home') }}</a>
 
     <h1 class="mt-3 mb-1.5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.cek_status.title') }}</h1>
     <p class="m-0 text-sm leading-relaxed text-[var(--text-secondary)]">{{ __('ui.cek_status.intro') }}</p>
 
     <section class="lf-card mt-5 p-5">
-        <form class="flex flex-wrap items-end gap-3" method="GET" action="{{ route('pengajuan.cek-status') }}" role="search">
+        <form class="lf-search lf-form-inline" method="GET" action="{{ route('pengajuan.cek-status') }}" role="search">
             <label class="grid flex-1 gap-1.5 text-xs font-medium text-[var(--text-muted)]">
                 {{ __('ui.cek_status.receipt_code') }}
                 <input
@@ -101,6 +101,5 @@
         @endif
     </section>
 
-    <a class="lf-link mt-5 inline-block text-[13px]" href="{{ url('/') }}">{{ __('ui.cek_status.back_home') }}</a>
 </main>
 @endsection

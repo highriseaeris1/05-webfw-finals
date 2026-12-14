@@ -30,7 +30,7 @@ return [
         'file_not_found' => ':label file not found.',
         'barang_not_available' => 'This item is not available to claim.',
         'barang_has_active_claim' => 'This item already has a claim being processed.',
-        'receipt_invalid_format' => 'Receipt code format is invalid. Example: LF-20261129-0001.',
+        'receipt_invalid_format' => 'Receipt code format is invalid. Example: LF-99991120-001.',
         'invalid_transition' => 'Request :kode with status :asal cannot be changed to :tujuan.',
         'disposal_already_processed' => 'This disposal proposal has already been processed.',
         'disposal_item_not_available' => 'The item is no longer available and cannot be disposed of.',
@@ -97,5 +97,22 @@ return [
     ],
     'export' => [
         'empty_value' => '-',
+    ],
+
+    'arsip' => [
+        'format_invalid' => 'The file is not a valid ZIP archive.',
+        'unsupported_version' => 'Unsupported archive version.',
+        'missing_file' => 'File :name was not found in the archive.',
+        'invalid_json' => 'File :name is not valid JSON.',
+        'too_many_files' => 'The archive contains too many files (maximum 25 files).',
+        'file_too_large' => 'File :name exceeds the 5 MB limit.',
+        'archive_too_large' => 'The total archive size exceeds the 50 MB limit.',
+        'unsafe_path' => 'The archive contains an unsafe file path.',
+        'unexpected_file' => 'The archive contains an unexpected file: :name.',
+        'invalid_image' => 'File :name is not a valid image.',
+        'invalid_category' => 'The category data in the archive is invalid.',
+        'invalid_item' => 'The item data in the archive is invalid.',
+        'invalid_request' => 'The request data in the archive is invalid.',
+        'import_success' => 'Import complete: :kategori categories, :barang items, and :permintaan requests processed.',
     ],
 ];

@@ -91,7 +91,7 @@ class CekStatusTest extends TestCase
         ]));
 
         $response->assertSessionHasErrors([
-            'kode_resi' => 'Format kode resi tidak valid. Contoh: LF-20261129-0001.',
+            'kode_resi' => 'Format kode resi tidak valid. Contoh: LF-99991120-001.',
         ]);
     }
 }

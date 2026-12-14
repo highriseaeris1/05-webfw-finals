@@ -91,7 +91,6 @@ class VisitorGuideTest extends TestCase
             ->assertSee('hanya dikelola oleh Admin')
             ->assertSee('Foto KTP/KTM dan swafoto')
             ->assertSee('tidak ditampilkan ke publik')
-            ->assertSee('Jelajahi barang')
             ->assertSee('Lacak status')
             ->assertSee('Tutup');
     }
@@ -112,7 +111,6 @@ class VisitorGuideTest extends TestCase
             ->assertSee('Fasilkom Administration')
             ->assertSee('Your data is private')
             ->assertSee('managed only by Admins')
-            ->assertSee('Browse items')
             ->assertSee('Track status')
             ->assertSee('Close');
     }

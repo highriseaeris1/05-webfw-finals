@@ -89,7 +89,66 @@ const openDialog = (dialog, opener) => {
 
     dialog.dataset.returnFocus = opener ? '1' : '';
 
+    const stepper = dialog.querySelector('[data-guide-panel]');
+
+    if (stepper) {
+        resetGuideStepper(dialog);
+    }
+
     focusTarget(dialog);
+};
+
+/* Stepper panduan pengajuan: satu langkah aktif per panel, [Sebelumnya] [Berikutnya]. */
+const GUIDE_STEPS = 4;
+
+const resetGuideStepper = (dialog) => {
+    const setStep = (index) => {
+        const clamped = Math.max(0, Math.min(GUIDE_STEPS - 1, index));
+
+        dialog.querySelectorAll('[data-guide-panel]').forEach((panel) => {
+            panel.hidden = panel.getAttribute('data-guide-panel') !== String(clamped);
+        });
+
+        dialog.querySelectorAll('[data-guide-dot]').forEach((dot) => {
+            dot.classList.toggle('is-active', dot.getAttribute('data-guide-dot') === String(clamped));
+        });
+
+        const counter = dialog.querySelector('[data-guide-counter]');
+
+        if (counter) {
+            counter.textContent = `${clamped + 1}/${GUIDE_STEPS}`;
+        }
+
+        const prev = dialog.querySelector('[data-guide-prev]');
+
+        if (prev instanceof HTMLButtonElement) {
+            prev.disabled = clamped === 0;
+        }
+
+        const next = dialog.querySelector('[data-guide-next]');
+
+        if (next) {
+            next.hidden = clamped === GUIDE_STEPS - 1;
+        }
+
+        const track = dialog.querySelector('[data-guide-track]');
+
+        if (track) {
+            track.hidden = clamped !== GUIDE_STEPS - 1;
+        }
+
+        dialog.dataset.guideStep = String(clamped);
+    };
+
+    setStep(0);
+
+    const prev = dialog.querySelector('[data-guide-prev]');
+    const next = dialog.querySelector('[data-guide-next]');
+
+    const current = () => Number.parseInt(dialog.dataset.guideStep ?? '0', 10) || 0;
+
+    prev?.addEventListener('click', () => setStep(current() - 1));
+    next?.addEventListener('click', () => setStep(current() + 1));
 };
 
 document.addEventListener('click', (event) => {
@@ -352,7 +411,7 @@ window.addEventListener('storage', (event) => {
     }
 });
 
-// Easter egg kecil pada avatar Team Watcher: animasi pop singkat tanpa menghalangi tautan GitHub.
+// Easter egg kecil pada avatar pemelihara: animasi pop singkat tanpa menghalangi tautan GitHub.
 document.addEventListener('click', (event) => {
     const target = event.target;
 
@@ -401,6 +460,7 @@ document.addEventListener('animationend', (event) => {
 
     const kunci = 'lf-sidebar-collapsed';
     const ikon = toggle.querySelector('svg');
+    const pemicuMobile = document.querySelector('[data-sidebar-toggle-mobile]');
 
     const baca = () => {
         try {
@@ -417,9 +477,25 @@ document.addEventListener('animationend', (event) => {
         if (ikon instanceof SVGElement) {
             ikon.style.transform = terlipat ? 'rotate(180deg)' : '';
         }
+
+        if (pemicuMobile instanceof HTMLButtonElement) {
+            pemicuMobile.setAttribute('aria-expanded', String(!terlipat));
+        }
     };
 
-    terapkan(baca());
+    const isMobile = () => window.matchMedia('(max-width: 47.99rem)').matches;
+
+    // Di HP sidebar berupa bilah geser: mulai tertutup agar konten tidak tertimpa.
+    if (isMobile()) {
+        // Biarkan bilah tertutup di awal; state simpanan tetap berlaku di desktop.
+        if (sidebar.dataset.collapsed === undefined) {
+            terapkan(true);
+        } else {
+            terapkan(sidebar.dataset.collapsed === '1');
+        }
+    } else {
+        terapkan(baca());
+    }
 
     toggle.addEventListener('click', () => {
         const berikutnya = sidebar.dataset.collapsed !== '1';
@@ -429,6 +505,29 @@ document.addEventListener('animationend', (event) => {
             window.localStorage.setItem(kunci, berikutnya ? '1' : '0');
         } catch {
             // Mode privat bisa memblokir localStorage; lipatan tetap berfungsi untuk sesi ini.
+        }
+    });
+
+    // Tombol hamburger di bilah mobile membuka/menutup bilah yang sama.
+    pemicuMobile?.addEventListener('click', () => {
+        const berikutnya = sidebar.dataset.collapsed !== '1';
+        terapkan(berikutnya);
+
+        try {
+            window.localStorage.setItem(kunci, berikutnya ? '1' : '0');
+        } catch {
+            // Diamkan kegagalan penyimpanan di mode privat.
+        }
+    });
+
+    // Klik di luar bilah HP menutup bilah agar konten bisa dipakai lagi.
+    document.addEventListener('click', (event) => {
+        if (!isMobile() || sidebar.dataset.collapsed !== '0') {
+            return;
+        }
+        const target = event.target;
+        if (target instanceof Node && !sidebar.contains(target) && target !== toggle && !toggle.contains(target) && target !== pemicuMobile && !(pemicuMobile instanceof Node && pemicuMobile.contains(target))) {
+            terapkan(true);
         }
     });
 })();

@@ -34,6 +34,9 @@
                     <a href="{{ route('tim-pengembang') }}" class="footer-identitas__link">{{ __('ui.footer.team') }}</a>
                 </li>
                 <li>
+                    <a href="{{ route('faq') }}" class="footer-identitas__link">{{ __('ui.footer.faq') }}</a>
+                </li>
+                <li>
                     <a href="{{ route('login') }}" class="footer-identitas__link">{{ __('ui.header.staff_sign_in') }}</a>
                 </li>
             </ul>

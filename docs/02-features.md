@@ -67,11 +67,11 @@
   resmi UNSIKA (Instagram `official.unsika`, YouTube `@unsikaofficial6229`)
   dan Fasilkom (Instagram `fasilkomunsika`, YouTube
   `@fasilkomunsikaofficial8915`) yang dikelompokkan berlabel UNSIKA dan Fasilkom, serta
-  popover `Tim Pengembang` / `Development Team`
-  (`#team-members-popover`, baris kohort `Angkatan 2024` / `Class of 2024`) yang menampilkan
-  **Team Watcher** dengan avatar GitHub live
-  sebagai entri unggulan berlabel `Profil GitHub` / `GitHub profile`, diikuti empat
-  kontributor beserta NPM. Tautan entri unggulan menuju `github.com/highriseaeris1`.
+  tautan `Tim Pengembang` / `Development Team` menuju halaman `/tim-pengembang`
+  (baris kohort `Angkatan 2024` / `Class of 2024`) yang menampilkan lima anggota resmi
+  dengan avatar GitHub live; entri pemelihara memakai nama tampilan GitHub dinamis
+  berlabel `Link GitHub` / `GitHub link`, diikuti empat kontributor beserta NPM,
+  dan semua avatar berikut tautannya diambil dinamis dari GitHub API.
 
 ## Fitur per kelompok
 
@@ -92,6 +92,7 @@
   atau mengambil screenshot kode resi tampil di beranda, formulir klaim, halaman berhasil,
   dan langkah ketiga dialog Panduan Pengunjung.
 - Halaman cek status publik dengan nama pemohon tersamar.
+- Halaman Tanya Jawab (`/faq`) berisi delapan pertanyaan umum pengunjung; tautannya tersedia sebagai tautan teks di footer, bukan tombol header.
 
 ### Admin
 
@@ -114,6 +115,10 @@
 - Persetujuan dan penolakan usulan pemusnahan dengan alasan.
 - Riwayat pengambilan barang.
 - Laporan rekap per periode: ringkasan status, tabel nama barang, serta ekspor PDF dan Excel.
+- Arsip data ZIP (`/admin/arsip`): ekspor kategori, barang, dan foto ke satu berkas
+  `manifest.json` + JSON terstruktur, serta impor berkas hasil ekspor yang sama.
+  Seluruh isi arsip divalidasi (jalur, ukuran, MIME, sidik jari SHA-256) sebelum
+  disimpan, dan setiap ekspor/impor dicatat di audit log.
 
 ## Akun demo
 

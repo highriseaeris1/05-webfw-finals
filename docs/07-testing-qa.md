@@ -20,7 +20,7 @@ Suite pengujian memakai SQLite in-memory sesuai `phpunit.xml` (`DB_CONNECTION=sq
 
 ## Hasil verifikasi terakhir
 
-- `php artisan test`: **276 passed (1527 assertions)**.
+- `php artisan test`: **279 passed (1531 assertions)**.
 - `vendor/bin/pint --test`: **PASS**.
 - `npm run build`: **PASS**, menghasilkan aset Vite dan manifest font self-hosted
   (`public/build/fonts-manifest.json` untuk IBM Plex Sans dan IBM Plex Mono).
@@ -44,7 +44,8 @@ Suite pengujian memakai SQLite in-memory sesuai `phpunit.xml` (`DB_CONNECTION=sq
 | Laporan | `LaporanTest` (PDF, Excel, nama barang, sanitasi formula) |
 | Data contoh | `DataContohSeederTest` (60 berkas demo privat, viewer, dashboard, pemusnahan, riwayat) |
 | Keamanan dan konfigurasi | `SecurityHeadersTest`, `BerkasPermintaanTest`, `AuditLogTest`, `RateLimitIsolationTest`, `TrustedHostPatternTest` |
-| UI, tema, lokalisasi, panduan | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest`, `FooterIdentitasTest`, `LocalizationTest`, `VisitorGuideTest` |
+| UI, tema, lokalisasi, panduan | `BerandaTest`, `CekStatusTest`, `ThemeTest`, `BrandingTest`, `FooterIdentitasTest`, `LocalizationTest`, `VisitorGuideTest`, `FaqTest` |
+| Arsip data Admin | `ArsipDataTest` (ekspor ZIP, impor valid, penolakan ZIP rusak/traversal/bukan gambar, akses tamu dan Pengawas) |
 
 ## Verifikasi browser
 
