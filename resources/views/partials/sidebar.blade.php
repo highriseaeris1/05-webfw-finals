@@ -14,7 +14,6 @@
         'pemusnahan' => 'M3.5 4h9M6.5 4V2.5h3V4M4.5 4l.5 9.5h6L11.5 4M6.5 6.5v4M9.5 6.5v4',
         'laporan' => 'M4 13.5v-4M8 13.5v-8M12 13.5V2.5',
         'arsip' => 'M2.5 5.5h11v8h-11zM2.5 5.5 5 2.5h6l2.5 3M5.5 8.5h5M5.5 11h3',
-        'tentang' => 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 4.2v4M8 11.8h.01',
     ];
 
     $menu = $isAdmin
@@ -27,7 +26,6 @@
             ['label' => __('ui.nav.riwayat'), 'route' => 'admin.riwayat.index', 'icon' => 'riwayat'],
             ['label' => __('ui.nav.pengguna'), 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'pengguna'],
             ['label' => __('ui.nav.arsip_data'), 'route' => 'admin.arsip.index', 'active' => 'admin.arsip.*', 'icon' => 'arsip'],
-            ['label' => __('ui.nav.about_app'), 'dialog' => 'about-app-dialog', 'icon' => 'tentang'],
         ]
         : [
             ['label' => __('ui.nav.dashboard'), 'route' => 'pengawas.dashboard', 'icon' => 'dashboard'],
@@ -79,17 +77,6 @@
                     </svg>
                     <span class="lf-sidebar__label truncate">{{ $item['label'] }}</span>
                 </a>
-            @elseif (isset($item['dialog']))
-                <button
-                    type="button"
-                    data-dialog-open="{{ $item['dialog'] }}"
-                    class="flex min-h-9 w-full items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-left text-sm font-normal text-[var(--text-muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
-                >
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $ikon[$item['icon']] }}" />
-                    </svg>
-                    <span class="lf-sidebar__label truncate">{{ $item['label'] }}</span>
-                </button>
             @else
                 <span
                     aria-disabled="true"
@@ -123,6 +110,16 @@
             <a href="{{ route('password.edit') }}" class="text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)]">
                 {{ __('ui.nav.change_password') }}
             </a>
+
+            @if ($isAdmin)
+                <button
+                    type="button"
+                    data-dialog-open="about-app-dialog"
+                    class="text-left text-xs text-[var(--text-muted)] underline underline-offset-2 transition hover:text-[var(--text-primary)] focus-visible:outline-none"
+                >
+                    {{ __('ui.nav.about_app') }}
+                </button>
+            @endif
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
