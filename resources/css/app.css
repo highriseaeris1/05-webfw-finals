@@ -3619,20 +3619,6 @@ html.dark .footer-identitas {
     border-top-color: #c9a45c;
 }
 
-.lf-hero {
-    position: relative;
-}
-
-.lf-hero::after {
-    content: '';
-    display: block;
-    width: 3.25rem;
-    height: 0.1875rem;
-    margin-top: 1rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-}
-
 .lf-hero-title,
 .lf-panel-header h1,
 .lf-page-title,
