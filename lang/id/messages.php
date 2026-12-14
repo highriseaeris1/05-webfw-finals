@@ -38,6 +38,7 @@ return [
         'disposal_item_too_new' => 'Barang belum memenuhi batas umur 3 tahun untuk diusulkan pemusnahan.',
         'auth_credentials_invalid' => 'Email/username atau kata sandi salah.',
         'auth_account_inactive' => 'Akun ini tidak aktif. Hubungi Admin Tata Usaha.',
+        'auth_too_many_attempts' => 'Terlalu banyak percobaan login gagal untuk akun ini. Coba lagi nanti.',
         'auth_no_panel_access' => 'Akun ini tidak memiliki akses ke panel staf.',
         'cannot_change_own_role' => 'Anda tidak dapat mengubah peran akun Anda sendiri menjadi Pengawas.',
     ],

@@ -12,7 +12,12 @@ residual risk yang belum ditutup. Pembaruan terakhir: 14 Desember 2026.
 - Logout membatalkan sesi dan meregenerasi token CSRF.
 - `AuthenticateSession` mencabut sesi perangkat lain ketika kata sandi diubah.
 - `EnsureUserIsActive` memutus sesi akun yang dinonaktifkan.
-- `POST /login` dibatasi `throttle:5,1`.
+- `POST /login` dibatasi `throttle:5,1` per IP, ditambah kunci per akun
+  (`login:{identifier}|{ip}`, maks 5 kegagalan, jendela 900 detik) yang
+  menahan serangan terdistribusi terhadap satu akun yang sama.
+- Kegagalan login dicatat audit (`auth.failed`) hanya dengan nama kolom
+  identifikasi, tidak dengan nilainya, agar jejak audit tidak menjadi
+  daftar akun yang diserang.
 - Cookie sesi memakai `http_only=true`, `same_site=lax`, dan serialisasi JSON; konfigurasi
   produksi menerapkan `SESSION_ENCRYPT=true` dan `SESSION_SECURE_COOKIE=true`.
 
