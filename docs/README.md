@@ -4,10 +4,9 @@ Status dokumen: **Final Release, revisi 6 Desember 2026** — live di
 https://fasilkom-lostfound.my.id (deployment 30 November 2026; code freeze).
 
 Dokumentasi ini adalah acuan aktif untuk kondisi kode saat ini. Seluruh dokumen lama
-(`Workflow.md`, `Pemetaan-Anggota.md`, referensi PDF/XLSX, dan mockup) telah dipindahkan
-ke [`docs/archive/`](./archive/) dan tetap dilacak Git. Arsip tersebut adalah snapshot
-historis; jangan memakai status di dalamnya sebagai status rilis terbaru. Prompt log
-tidak diarsipkan; semuanya berada di [`docs/prompt-logs/`](./prompt-logs/).
+(`Workflow.md`, `Pemetaan-Anggota.md`, referensi PDF/XLSX, mockup, dan prompt log historis)
+telah dipindahkan ke [`docs/archive/`](./archive/) dan tetap dilacak Git. Arsip tersebut
+adalah snapshot historis; jangan memakai status di dalamnya sebagai status rilis terbaru.
 
 ## Peta dokumentasi
 
@@ -26,7 +25,6 @@ tidak diarsipkan; semuanya berada di [`docs/prompt-logs/`](./prompt-logs/).
 | [11-known-gaps.md](./11-known-gaps.md) | Gap dan risiko yang belum ditutup, ditulis jujur tanpa klaim berlebihan |
 | [12-release-notes.md](./12-release-notes.md) | Ringkasan perubahan rilis, status deployment produksi, hasil verifikasi, dan integrasi PR #22/#23 |
 | [MIGRATION.md](./MIGRATION.md) | Catatan migrasi repositori dan insiden privasi |
-| [prompt-logs/](./prompt-logs/) | Prompt log verbatim seluruh sesi (historis dan rilis) |
 | [qa/](./qa/) | Bukti screenshot QA browser |
 
 ## Bukti verifikasi terakhir
@@ -56,3 +54,4 @@ residual risk dan [12-release-notes.md](./12-release-notes.md) untuk status depl
 - [docs/archive/Pemetaan-Anggota.md](./archive/Pemetaan-Anggota.md) — pemetaan historis.
 - [docs/archive/Workflow.md](./archive/Workflow.md) — workflow tim sebelum rilis.
 - [docs/archive/references/](./archive/references/) — PDF/XLSX/mockup sumber.
+- [docs/archive/prompt-logs/](./archive/prompt-logs/) — arsip prompt log verbatim (pencatatan log baru dihentikan).

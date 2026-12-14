@@ -15,8 +15,8 @@ diselesaikan oleh Hideo dengan dokumentasi aktif dan README.
 
 ## Kontribusi per anggota
 
-Seluruh berkas prompt log di bawah berada di `docs/prompt-logs/`; tidak ada prompt log
-yang disimpan di `docs/archive/`.
+Seluruh berkas prompt log di bawah diarsipkan di `docs/archive/prompt-logs/`
+(pencatatan prompt log baru sudah dihentikan).
 
 ### Atika — W5/W7
 
@@ -25,7 +25,7 @@ yang disimpan di `docs/archive/`.
 - Daftar permintaan Admin: pencarian kode/nama/nama barang, filter status/tanggal,
   pagination, proteksi route Admin.
 - Beranda publik, detail barang, UI pengelolaan permintaan, viewer identitas integrasi.
-- Prompt log: `docs/prompt-logs/20261125_142935_atika_room-b451619d.md`.
+- Prompt log: `docs/archive/prompt-logs/20261125_142935_atika_room-b451619d.md`.
 - Commit/PR utama: `e1f75e5`, `5682670`, `63fd943`, `16232a2`, `97a92d8`, PR #1/#13/#20.
 
 #### Permintaan pihak TU (Desember 2026)
@@ -75,7 +75,10 @@ Commit terkait: `5837087` (revisi modul barang), `7c8a4ee` (footer identitas),
   `DemoBerkasSeeder`, dark mode, security hardening, CSP, Docker, CI, dokumentasi rilis.
 - Prompt log: `20261127_163321_hideokojima_room-c0399aed.md`,
   `20261127_165549_hideokojima_room-6343dad7.md`,
-  `20261129_201958_hideokojima_room-9c4e2a.md` (arsip), serta prompt log rilis baru.
+  `20261129_201958_hideokojima_room-9c4e2a.md`,
+  `20261129_235806_hideokojima_goal-release.md`,
+  `20261205_101351_hideokojima_room-7e2184.md`, serta log sesi 6 Desember 2026
+  (`20261206_*_hideokojima_room-84f846c1.md`).
 - Commit/PR: `cb2519e`, `4b3480b`, `088ee68`, PR #7/#14/#21, dan commit rilis terkini.
 
 ## Pemetaan W ke UC
@@ -135,4 +138,4 @@ presentasi, lampirkan bukti arahan tersebut atau jelaskan sebagai penyesuaian de
 
 Pemetaan historis lengkap ada di
 [`docs/archive/Pemetaan-Anggota.md`](./archive/Pemetaan-Anggota.md). Seluruh prompt log
-historis ada di [`docs/prompt-logs/`](./prompt-logs/).
+historis ada di [`docs/archive/prompt-logs/`](./archive/prompt-logs/).
