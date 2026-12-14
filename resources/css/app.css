@@ -4419,3 +4419,94 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         padding-inline: 1rem;
     }
 }
+
+/*
+ * FINAL 10 rel terlipat: kunci ke tengah rel, cabut semua geseran lama.
+ * Blok-blok FINAL 4/7 sebelumnya masih menyisakan padding-left di brand,
+ * footer, dan toggle, sehingga ikon logo, panah, dan menu tidak berbagi
+ * satu sumbu. Di sini semuanya dinolkan lalu diratakan ke tengah ruang
+ * isi rel (lebar 4.5rem, padding tepi 0.75rem). Tautan teks kaki tetap
+ * disembunyikan; ikon pengguna, bahasa, dan tema tetap sejajar tengah.
+ */
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] {
+        --lf-sidebar-w: 4.5rem;
+        padding-inline: 0.75rem;
+        align-items: stretch;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand {
+        justify-content: center;
+        padding-left: 0;
+        margin-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__brand-icon {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar-toggle {
+        align-self: center;
+        margin-left: 0;
+        margin-inline: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav {
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] {
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+        margin-inline: auto;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > a > svg,
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__nav > span[aria-disabled] > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra {
+        padding-left: 0;
+        margin-left: 0;
+        align-items: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra > div {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__user > svg {
+        margin-inline: auto;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        margin-left: 0;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__controls form {
+        display: inline-flex;
+        justify-content: center;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__links {
+        display: none;
+    }
+}
