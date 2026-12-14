@@ -4508,3 +4508,22 @@ html.dark .lf-btn:not(.lf-btn-secondary):not(.lf-btn-danger) {
         display: none;
     }
 }
+
+/*
+ * FINAL 11 kaki rel terlipat: jangan tampilkan tautan teks sama sekali.
+ * Blok FINAL 7/10 sebelumnya menyembunyikan .lf-sidebar__links, tetapi
+ * aturan lama di blok collapsed awal masih memaksa div kaki menjadi
+ * flex-column selebar rel sehingga teks tetap muncul terpotong.
+ * Di sini seluruh blok tautan kaki dimatikan total saat terlipat;
+ * yang tampil hanya ikon pengguna, bahasa, dan tema — semuanya sejajar
+ * di tengah rel. Tautan kembali muncul otomatis saat sidebar dibuka.
+ */
+@media (min-width: 48rem) {
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__links {
+        display: none !important;
+    }
+
+    .lf-sidebar[data-collapsed='1'] .lf-sidebar__footer-extra > div:last-child {
+        display: none !important;
+    }
+}
