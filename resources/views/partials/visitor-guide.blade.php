@@ -244,6 +244,9 @@
                 <span>{{ __('ui.guide.privacy_title') }}</span>
             </h3>
             <p class="mt-1">{{ __('ui.guide.privacy_body') }}</p>
+            <p class="mt-2">
+                <a href="{{ route('faq') }}" class="lf-link text-[13px]">{{ __('ui.guide.faq_link') }} &rarr;</a>
+            </p>
         </div>
     </div>
 

@@ -26,7 +26,6 @@
     <section class="lf-card lf-faq-help" aria-labelledby="faq-help-heading">
         <h2 id="faq-help-heading" class="lf-faq-help__title">{{ __('ui.faq.still_need_title') }}</h2>
         <p class="lf-faq-help__body">{{ __('ui.faq.still_need_body') }}</p>
-        <p class="lf-faq-help__note">{{ __('ui.faq.contact_note') }}</p>
         <div class="lf-faq-help__actions">
             <button type="button" class="lf-btn lf-btn-sm" data-dialog-open="visitor-guide-dialog">
                 {{ __('ui.header.guide') }}

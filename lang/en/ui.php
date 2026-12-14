@@ -111,6 +111,7 @@ return [
         'privacy_body' => 'ID card and selfie photos are managed only by Admins for claim verification and are never shown publicly.',
         'browse' => 'Browse items',
         'track' => 'Track status',
+        'faq_link' => 'See the FAQ',
         'close' => 'Close',
         'open_button' => 'Item Claim Guide',
         'strip_title' => 'How to claim an item',
@@ -173,7 +174,6 @@ return [
         ],
         'still_need_title' => 'Still need help?',
         'still_need_body' => 'Read the step-by-step guide if needed, or visit the Fasilkom Administration Office on campus.',
-        'contact_note' => 'Official contact details are in this site\'s footer.',
     ],
 
     // The team page is split from the footer popover so the group identity has room of its own.

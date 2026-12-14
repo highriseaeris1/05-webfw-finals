@@ -111,6 +111,7 @@ return [
         'privacy_body' => 'Foto KTP/KTM dan swafoto hanya dikelola oleh Admin untuk verifikasi klaim dan tidak ditampilkan ke publik.',
         'browse' => 'Jelajahi barang',
         'track' => 'Lacak status',
+        'faq_link' => 'Lihat Tanya Jawab',
         'close' => 'Tutup',
         'open_button' => 'Panduan Pengajuan Barang',
         'strip_title' => 'Panduan mengajukan barang',
@@ -173,7 +174,6 @@ return [
         ],
         'still_need_title' => 'Masih butuh bantuan?',
         'still_need_body' => 'Baca panduan langkah demi langkah bila perlu, atau temui Tata Usaha Fasilkom langsung di kampus.',
-        'contact_note' => 'Kontak resmi tersedia di footer situs ini.',
     ],
 
     // Halaman Tim Pengembang dipisah dari popover footer agar identitas kelompok punya ruang sendiri.
