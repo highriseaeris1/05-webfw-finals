@@ -1,198 +1,106 @@
 @extends('layouts.public')
 
 @section('title')
-Cek Status Permintaan - Lost and Found Fasilkom
+{{ __('ui.cek_status.title_suffix') }}
 @endsection
-
-@push('styles')
-<style>
-* { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f4f6fa;
-            color: #1b2430;
-            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        }
-        .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
-        .back {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: #1f3a5f;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .back:hover { text-decoration: underline; }
-        h1 { margin: 0 0 6px; font-size: 24px; }
-        .muted { color: #6b7685; font-size: 14px; line-height: 1.6; }
-        .card {
-            margin-top: 20px;
-            padding: 20px;
-            background: #ffffff;
-            border: 1px solid #dde3ec;
-            border-radius: 14px;
-        }
-        .search-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-        .search-row label { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: #6b7685; }
-        .search-row input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #dde3ec;
-            border-radius: 10px;
-            font: inherit;
-            color: #1b2430;
-            background: #ffffff;
-        }
-        .button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 16px;
-            border: 1px solid #1f3a5f;
-            border-radius: 10px;
-            background: #1f3a5f;
-            color: #ffffff;
-            font: inherit;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .button:hover { background: #2c4a73; }
-        .alert { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
-        .alert.error { background: #fde7e7; border: 1px solid #f3c1c1; color: #b3261e; }
-        .alert.warning { background: #fff1d6; border: 1px solid #f0d49b; color: #8a5a00; }
-        .result { margin-top: 20px; }
-        .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-        .result-head h2 { margin: 0; font-size: 18px; }
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 11px;
-            font-weight: 500;
-        }
-        .badge-warning { background: #fff1d6; color: #8a5a00; }
-        .badge-info { background: #e5eefb; color: #1f4fa3; }
-        .badge-neutral { background: #f4f6fa; color: #6b7685; }
-        .badge-danger { background: #fde7e7; color: #b3261e; }
-        dl { margin: 16px 0 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-        dt { color: #6b7685; font-size: 12px; }
-        dd { margin: 3px 0 0; font-size: 14px; }
-        .items { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-        .items li { padding: 10px 12px; border-radius: 8px; background: #f4f6fa; font-size: 14px; }
-        .reason { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #fde7e7; color: #b3261e; font-size: 14px; }
-        .note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #eef2f7; color: #334155; font-size: 13px; line-height: 1.6; }
-        .home { display: inline-block; margin-top: 18px; color: #1f3a5f; font-size: 13px; font-weight: 600; text-decoration: none; }
-        .home:hover { text-decoration: underline; }
-</style>
-@endpush
 
 @section('content')
 @include('partials.public-header')
 
-<div class="wrap">
-        <a class="back" href="{{ url('/') }}">&larr; Kembali ke beranda</a>
+<main class="lf-container max-w-[48rem] py-8">
+    <a class="lf-link inline-block text-[13px]" href="{{ url('/') }}">&larr; {{ __('ui.cek_status.back_home') }}</a>
 
-        <h1>Cek Status Permintaan</h1>
-        <p class="muted">Masukkan kode resi yang kamu terima setelah mengajukan pengambilan barang.</p>
+    <h1 class="mt-3 mb-1.5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.cek_status.title') }}</h1>
+    <p class="m-0 text-sm leading-relaxed text-[var(--text-secondary)]">{{ __('ui.cek_status.intro') }}</p>
 
-        <section class="card">
-            <form class="search-row" method="GET" action="{{ route('pengajuan.cek-status') }}">
-                <label>
-                    Kode resi
-                    <input
-                        type="text"
-                        name="kode_resi"
-                        value="{{ old('kode_resi', $kodeResi ?? '') }}"
-                        maxlength="20"
-                        required
-                        placeholder="Contoh: LF-20261129-0001"
-                        autocomplete="off"
-                    >
-                </label>
-                <button class="button" type="submit">Cek status</button>
-            </form>
+    <section class="lf-card mt-5 p-5">
+        <form class="flex flex-wrap items-end gap-3" method="GET" action="{{ route('pengajuan.cek-status') }}" role="search">
+            <label class="grid flex-1 gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+                {{ __('ui.cek_status.receipt_code') }}
+                <input
+                    class="lf-input tabular-nums"
+                    type="text"
+                    name="kode_resi"
+                    value="{{ old('kode_resi', $kodeResi ?? '') }}"
+                    maxlength="20"
+                    required
+                    placeholder="{{ __('ui.cek_status.receipt_placeholder') }}"
+                    autocomplete="off"
+                >
+            </label>
+            <button class="lf-btn" type="submit">{{ __('ui.cek_status.submit') }}</button>
+        </form>
 
-            @if ($errors->any())
-                <div class="alert error" role="alert">{{ $errors->first() }}</div>
-            @endif
+        @if ($errors->any())
+            <div class="lf-alert lf-alert-error mt-4" role="alert">{{ $errors->first() }}</div>
+        @endif
 
-            @if ($tidakDitemukan)
-                <div class="alert warning" role="alert">
-                    Kode resi tidak ditemukan. Periksa kembali kode yang kamu simpan.
+        @if ($tidakDitemukan)
+            <div class="lf-alert lf-alert-warning mt-4" role="alert">
+                {{ __('ui.cek_status.not_found') }}
+            </div>
+        @endif
+
+        @if ($permintaan)
+            @php
+                $badgeClasses = [
+                    'diajukan' => 'warning',
+                    'disetujui' => 'info',
+                    'diambil' => 'neutral',
+                    'ditolak' => 'danger',
+                ];
+            @endphp
+
+            <div class="mt-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.result_title') }}</h2>
+                    <span class="lf-badge lf-badge-{{ $badgeClasses[$permintaan->status->value] ?? 'neutral' }}">
+                        {{ $permintaan->status->label() }}
+                    </span>
                 </div>
-            @endif
 
-            @if ($permintaan)
-                @php
-                    $badgeClasses = [
-                        'diajukan' => 'badge-warning',
-                        'disetujui' => 'badge-info',
-                        'diambil' => 'badge-neutral',
-                        'ditolak' => 'badge-danger',
-                    ];
-                @endphp
+                <dl class="lf-definition-grid mt-4">
+                    <dt>{{ __('ui.cek_status.receipt_code') }}</dt>
+                    <dd class="font-mono">{{ $permintaan->kode_resi }}</dd>
+                    <dt>{{ __('ui.cek_status.request_number') }}</dt>
+                    <dd>{{ $permintaan->nomor_permintaan }}</dd>
+                    <dt>{{ __('ui.cek_status.applicant') }}</dt>
+                    <dd>{{ $permintaan->nama_pemohon }}</dd>
+                    <dt>{{ __('ui.cek_status.submitted_at') }}</dt>
+                    <dd>{{ $permintaan->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</dd>
+                </dl>
 
-                <div class="result">
-                    <div class="result-head">
-                        <h2>Status permintaan</h2>
-                        <span class="badge {{ $badgeClasses[$permintaan->status->value] ?? 'badge-neutral' }}">
-                            {{ $permintaan->status->label() }}
-                        </span>
+                <h3 class="mt-5 text-sm font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.item_section') }}</h3>
+                <ul class="mt-3 grid list-none gap-2 p-0">
+                    @forelse ($permintaan->detailPermintaan as $detail)
+                        <li class="lf-list-row lf-list-row--receipt">
+                            <span class="lf-list-title">{{ $detail->barang?->nama_barang ?? __('ui.cek_status.detail_missing') }}</span>
+                            @if ($detail->barang?->kategori)
+                                <span class="lf-list-cat">{{ $detail->barang->kategori->nama_kategori }}</span>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="lf-list-row lf-list-row--receipt">
+                            <span class="lf-list-cat">{{ __('ui.cek_status.detail_missing') }}</span>
+                        </li>
+                    @endforelse
+                </ul>
+
+                @if ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak)
+                    <div class="lf-alert mt-4">
+                        {{ __('ui.cek_status.rejection_note') }}
                     </div>
+                @endif
 
-                    <dl>
-                        <div>
-                            <dt>Kode resi</dt>
-                            <dd>{{ $permintaan->kode_resi }}</dd>
-                        </div>
-                        <div>
-                            <dt>Nomor permintaan</dt>
-                            <dd>{{ $permintaan->nomor_permintaan }}</dd>
-                        </div>
-                        <div>
-                            <dt>Nama pemohon</dt>
-                            <dd>{{ $permintaan->nama_pemohon }}</dd>
-                        </div>
-                        <div>
-                            <dt>Tanggal permintaan</dt>
-                            <dd>{{ $permintaan->tanggal_pengajuan?->format('d/m/Y H:i') ?? '-' }}</dd>
-                        </div>
-                    </dl>
-
-                    <h3 style="margin: 18px 0 0; font-size: 14px;">Barang yang diajukan</h3>
-                    <ul class="items">
-                        @forelse ($permintaan->detailPermintaan as $detail)
-                            <li>
-                                {{ $detail->barang?->nama_barang ?? 'Barang tidak ditemukan' }}
-                                @if ($detail->barang?->kategori)
-                                    <span class="muted">— {{ $detail->barang->kategori->nama_kategori }}</span>
-                                @endif
-                            </li>
-                        @empty
-                            <li>Detail barang tidak tersedia.</li>
-                        @endforelse
-                    </ul>
-
-                    @if ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak)
-                        <div class="note">
-                            Alasan penolakan tidak ditampilkan di halaman publik.
-                            Silakan hubungi Tata Usaha dengan membawa kode resi.
-                        </div>
-                    @endif
-
-                    <div class="note">
-                        Bawa kode resi dan KTP/KTM asli saat mengambil barang di Tata Usaha.
-                    </div>
+                <div class="lf-alert mt-4">
+                    {{ __('ui.berhasil.pickup_note') }}
                 </div>
-            @elseif (! $tidakDitemukan && $kodeResi === '')
-                <p class="muted" style="margin-top: 16px;">Belum ada kode resi yang dicek.</p>
-            @endif
-        </section>
+            </div>
+        @elseif (! $tidakDitemukan && $kodeResi === '')
+            <p class="mt-4 text-sm text-[var(--text-muted)]">{{ __('ui.cek_status.empty') }}</p>
+        @endif
+    </section>
 
-        <a class="home" href="{{ url('/') }}">Kembali ke beranda</a>
-    </div>
+    <a class="lf-link mt-5 inline-block text-[13px]" href="{{ url('/') }}">{{ __('ui.cek_status.back_home') }}</a>
+</main>
 @endsection

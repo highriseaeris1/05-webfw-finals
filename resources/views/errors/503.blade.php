@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sedang Pemeliharaan | Lost and Found Fasilkom')
+@section('title', __('ui.errors.503.title'))
 
 @section('content')
     <main class="flex flex-1 items-center justify-center px-4 py-10">
@@ -14,20 +14,20 @@
                     class="h-9 w-9 rounded-lg object-contain"
                 >
                 <div>
-                    <p class="text-base font-semibold text-[#1B2430]">Lost and Found Fasilkom</p>
-                    <p class="text-xs text-[#6B7685]">Lost and Found Fasilkom</p>
+                    <p class="text-base font-semibold text-[var(--text-primary)]">Lost and Found Fasilkom</p>
+                    <p class="text-xs text-[var(--text-muted)]">{{ __('ui.errors.shared.subtitle_site') }}</p>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-[#DDE3EC] bg-white p-6 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-[#B3261E]">Error 503</p>
-                <h1 class="mt-2 text-lg font-semibold text-[#1B2430]">Sedang pemeliharaan</h1>
-                <p class="mt-1 text-sm text-[#6B7685]">
-                    Layanan sedang diperbarui. Silakan kembali beberapa saat lagi.
+            <div class="lf-card p-6">
+                <p class="text-xs font-medium tabular-nums text-[var(--status-danger-text)]">{{ __('ui.errors.shared.error_label', ['code' => 503]) }}</p>
+                <h1 class="mt-2 text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.errors.503.heading') }}</h1>
+                <p class="mt-1 text-sm text-[var(--text-muted)]">
+                    {{ __('ui.errors.503.body') }}
                 </p>
             </div>
 
-            <p class="mt-6 text-center text-xs text-[#6B7685]">2026 Fasilkom UNSIKA</p>
+            <p class="mt-6 text-center text-xs tabular-nums text-[var(--text-muted)]">2026 Fasilkom UNSIKA</p>
         </div>
     </main>
 @endsection
