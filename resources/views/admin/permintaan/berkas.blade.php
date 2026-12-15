@@ -16,7 +16,13 @@
             </div>
         </header>
 
-        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        @if ($errors->any())
+            <div class="lf-alert lf-alert-error" role="alert">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div class="flex flex-col gap-6">
                 <section class="lf-card p-6">
                     <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.admin.permintaan.verify_title') }}</h2>
@@ -39,13 +45,23 @@
                             <dd class="break-all">{{ $permintaan->email }}</dd>
                         </div>
                         <div>
-                            <dt>{{ app()->getLocale() === 'en' ? 'NPM or National ID' : 'NPM atau NIK' }}</dt>
+                            <dt>{{ __('ui.admin.permintaan.whatsapp') }}</dt>
+                            <dd class="tabular-nums">{{ $permintaan->nomor_whatsapp ?: '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ __('ui.table.id_number') }}</dt>
                             <dd class="tabular-nums">{{ $permintaan->npm_nik }}</dd>
                         </div>
                         <div>
                             <dt>{{ __('ui.table.submitted_at') }}</dt>
                             <dd class="tabular-nums">{{ $permintaan->tanggal_pengajuan?->translatedFormat('d/m/Y H:i') ?? '—' }}</dd>
                         </div>
+                        @if ($permintaan->diproses_oleh !== null)
+                            <div>
+                                <dt>{{ __('ui.table.processed_by') }}</dt>
+                                <dd>{{ $permintaan->pemroses?->name ?? '—' }}</dd>
+                            </div>
+                        @endif
                     </dl>
                 </section>
 
@@ -132,17 +148,90 @@
                             {{ $permintaan->status->label() }}
                         </x-badge>
                     </div>
-                    <p class="mt-3 text-[13px] text-[var(--text-muted)]">
-                        {{ __('ui.admin.permintaan.verify_hint') }}
-                    </p>
+
+                    @if ($permintaan->status === \App\Enums\StatusPermintaan::Diajukan)
+                        <p class="mt-3 text-[13px] leading-relaxed text-[var(--text-muted)]">
+                            {{ __('ui.admin.permintaan.verify_hint') }}
+                        </p>
+
+                        <div class="mt-4 flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-4">
+                            <form method="POST" action="{{ route('admin.permintaan.setujui', $permintaan) }}">
+                                @csrf
+                                @method('PATCH')
+                                <button class="lf-btn w-full" type="submit">{{ __('ui.admin.permintaan.approve') }}</button>
+                            </form>
+
+                            <details @if ($errors->has('alasan_admin')) open @endif>
+                                <summary class="lf-btn lf-btn-secondary w-full cursor-pointer justify-center text-[var(--status-danger-text)]">
+                                    {{ __('ui.admin.permintaan.reject') }}
+                                </summary>
+                                <form method="POST" action="{{ route('admin.permintaan.tolak', $permintaan) }}" class="mt-3 flex flex-col gap-2.5">
+                                    @csrf
+                                    @method('PATCH')
+                                    <label class="text-xs font-medium text-[var(--text-muted)]" for="alasan-admin-verifikasi">
+                                        {{ __('ui.admin.permintaan.reject_reason_label') }}
+                                    </label>
+                                    <textarea
+                                        id="alasan-admin-verifikasi"
+                                        name="alasan_admin"
+                                        rows="3"
+                                        minlength="5"
+                                        maxlength="1000"
+                                        required
+                                        placeholder="{{ __('ui.admin.permintaan.reject_reason_placeholder') }}"
+                                        class="lf-textarea @error('alasan_admin') lf-input-error @enderror"
+                                    >{{ old('alasan_admin') }}</textarea>
+                                    @error('alasan_admin')
+                                        <p class="lf-error-text">{{ $message }}</p>
+                                    @enderror
+                                    <button class="lf-btn lf-btn-danger w-full" type="submit">{{ __('ui.admin.permintaan.reject_submit') }}</button>
+                                </form>
+                            </details>
+                        </div>
+                    @elseif ($permintaan->status === \App\Enums\StatusPermintaan::Disetujui)
+                        <p class="mt-3 text-[13px] leading-relaxed text-[var(--text-muted)]">
+                            {{ __('ui.admin.permintaan.approval_note') }}
+                        </p>
+                        <form method="POST" action="{{ route('admin.permintaan.diambil', $permintaan) }}" class="mt-4 border-t border-[var(--border-hairline)] pt-4">
+                            @csrf
+                            @method('PATCH')
+                            <button class="lf-btn w-full" type="submit">{{ __('ui.admin.permintaan.mark_collected') }}</button>
+                        </form>
+                    @elseif ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak && $permintaan->alasan_admin)
+                        <div class="mt-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <p class="font-medium text-[var(--text-primary)]">{{ __('ui.admin.permintaan.reject_reason_label') }}</p>
+                            <p class="mt-1">{{ $permintaan->alasan_admin }}</p>
+                        </div>
+                    @elseif ($permintaan->tanggal_diproses !== null)
+                        <p class="mt-3 text-xs tabular-nums text-[var(--text-muted)]">
+                            {{ __('ui.table.processed_at') }}: {{ $permintaan->tanggal_diproses->translatedFormat('d/m/Y H:i') }}
+                        </p>
+                    @endif
                 </div>
 
                 <div class="lf-card p-5">
                     <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.table.item') }}</h2>
 
-                    <ul class="mt-3 flex flex-col gap-2 text-[13px] text-[var(--text-primary)]">
+                    <ul class="mt-3 flex flex-col gap-3 text-[13px] text-[var(--text-primary)]">
                         @forelse ($permintaan->detailPermintaan as $detail)
-                            <li>{{ $detail->barang?->nama_barang ?? '—' }}</li>
+                            @php
+                                $barang = $detail->barang;
+                            @endphp
+                            <li class="flex flex-col gap-2">
+                                @if ($barang?->foto)
+                                    <img
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                        class="aspect-[4/3] w-full rounded-lg border border-[var(--border-hairline)] object-cover bg-[var(--surface-subtle)]"
+                                    >
+                                @endif
+                                <div>
+                                    <p class="font-medium text-[var(--text-primary)]">{{ $barang?->nama_barang ?? '—' }}</p>
+                                    @if ($barang?->kategori)
+                                        <p class="text-xs text-[var(--text-muted)]">{{ $barang->kategori->nama_kategori }}</p>
+                                    @endif
+                                </div>
+                            </li>
                         @empty
                             <li class="text-[var(--text-muted)]">{{ __('ui.admin.permintaan.detail_missing') }}</li>
                         @endforelse

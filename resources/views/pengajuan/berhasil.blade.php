@@ -19,9 +19,10 @@
                 <p class="lf-code font-mono">{{ session('kode_resi') }}</p>
             </div>
 
-            <p class="m-0 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {{ __('ui.berhasil.save_note') }}
-            </p>
+            <div class="lf-alert lf-alert-warning" role="alert">
+                <p class="m-0">{!! __('ui.berhasil.local_storage_warning') !!}</p>
+            </div>
+
 
             <div class="mt-4">
                 <button

@@ -70,6 +70,26 @@
                     </div>
 
                     <div class="lf-field">
+                        <label for="nomor_whatsapp">{{ __('ui.pengajuan.whatsapp_number') }}</label>
+                        <input
+                            class="lf-input @error('nomor_whatsapp') lf-input-error @enderror"
+                            id="nomor_whatsapp"
+                            name="nomor_whatsapp"
+                            type="tel"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            value="{{ old('nomor_whatsapp') }}"
+                            maxlength="20"
+                            placeholder="{{ __('ui.pengajuan.whatsapp_placeholder') }}"
+                            @error('nomor_whatsapp') aria-invalid="true" aria-describedby="nomor-whatsapp-error" @enderror
+                        >
+                        <p class="mt-1.5 text-xs text-[var(--text-muted)]">{{ __('ui.pengajuan.whatsapp_help') }}</p>
+                        @error('nomor_whatsapp')
+                            <p id="nomor-whatsapp-error" class="lf-error-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="lf-field">
                         <label for="npm_nik">{{ __('ui.pengajuan.id_number') }}</label>
                         <input
                             class="lf-input @error('npm_nik') lf-input-error @enderror"
@@ -146,6 +166,24 @@
 
         <aside class="lf-card p-5">
             <h2 class="mb-3 text-[17px] font-semibold text-[var(--text-primary)]">{{ __('ui.pengajuan.summary_title') }}</h2>
+
+            @if ($barang->foto)
+                <img
+                    class="lf-detail-photo mb-4"
+                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                    alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                >
+            @else
+                <div class="lf-detail-photo lf-card-photo-empty mb-4" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <circle cx="8.5" cy="10" r="1.5" />
+                        <path d="m4 17 5-5 3.5 3 2.5-2 5 4" />
+                    </svg>
+                    <span>{{ __('ui.beranda.photo_missing') }}</span>
+                </div>
+            @endif
+
             <dl class="lf-definition-grid">
                 <dt>{{ __('ui.pengajuan.item_name') }}</dt>
                 <dd>{{ $barang->nama_barang }}</dd>

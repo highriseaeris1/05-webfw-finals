@@ -7,14 +7,14 @@
 @section('content')
 @include('partials.public-header')
 
-<main class="lf-container lf-cek-status max-w-[48rem] py-8 pb-12">
+<main class="lf-container lf-cek-status py-8 pb-12">
     <a class="lf-link inline-block text-[13px]" href="{{ url('/') }}">&larr; {{ __('ui.cek_status.back_home') }}</a>
 
     <h1 class="mt-3 mb-1.5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">{{ __('ui.cek_status.title') }}</h1>
     <p class="m-0 text-sm leading-relaxed text-[var(--text-secondary)]">{{ __('ui.cek_status.intro') }}</p>
 
     <section class="lf-card mt-5 p-5">
-        <form class="lf-search lf-form-inline" method="GET" action="{{ route('pengajuan.cek-status') }}" role="search">
+        <form class="lf-search lf-form-inline mt-0" method="GET" action="{{ route('pengajuan.cek-status') }}" role="search">
             <label class="grid flex-1 gap-1.5 text-xs font-medium text-[var(--text-muted)]">
                 {{ __('ui.cek_status.receipt_code') }}
                 <input
@@ -43,23 +43,28 @@
 
         @if ($permintaan)
             @php
-                $badgeClasses = [
+                $bannerVariants = [
                     'diajukan' => 'warning',
-                    'disetujui' => 'info',
-                    'diambil' => 'neutral',
+                    'disetujui' => 'success',
+                    'diambil' => 'info',
                     'ditolak' => 'danger',
                 ];
+                $statusKey = $permintaan->status->value;
+                $variant = $bannerVariants[$statusKey] ?? 'info';
             @endphp
 
-            <div class="mt-6">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.result_title') }}</h2>
-                    <span class="lf-badge lf-badge-{{ $badgeClasses[$permintaan->status->value] ?? 'neutral' }}">
-                        {{ $permintaan->status->label() }}
-                    </span>
+            <div class="mt-6 border-t border-[var(--border-hairline)] pt-5">
+                <div class="lf-status-header" role="status">
+                    <div class="lf-status-header__row">
+                        <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.result_title') }}</h2>
+                        <span class="lf-badge lf-badge--prominent lf-badge-{{ $variant }}">
+                            {{ $permintaan->status->label() }}
+                        </span>
+                    </div>
+                    <p class="lf-status-header__summary">{{ __('ui.cek_status.status_summary.'.$statusKey) }}</p>
                 </div>
 
-                <dl class="lf-definition-grid mt-4">
+                <dl class="lf-definition-grid mt-5">
                     <dt>{{ __('ui.cek_status.receipt_code') }}</dt>
                     <dd class="font-mono">{{ $permintaan->kode_resi }}</dd>
                     <dt>{{ __('ui.cek_status.request_number') }}</dt>
@@ -85,16 +90,6 @@
                         </li>
                     @endforelse
                 </ul>
-
-                @if ($permintaan->status === \App\Enums\StatusPermintaan::Ditolak)
-                    <div class="lf-alert mt-4">
-                        {{ __('ui.cek_status.rejection_note') }}
-                    </div>
-                @endif
-
-                <div class="lf-alert mt-4">
-                    {{ __('ui.berhasil.pickup_note') }}
-                </div>
             </div>
         @elseif (! $tidakDitemukan && $kodeResi === '')
             <p class="mt-4 text-sm text-[var(--text-muted)]">{{ __('ui.cek_status.empty') }}</p>

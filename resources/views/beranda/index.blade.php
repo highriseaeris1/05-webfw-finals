@@ -7,9 +7,13 @@
 @section('content')
 @include('partials.public-header')
 
-<main class="lf-container">
+<div class="lf-hero-ambience" aria-hidden="true">
+    <span class="lf-hero-orb lf-hero-orb--a"></span>
+    <span class="lf-hero-orb lf-hero-orb--b"></span>
+</div>
+
+<main class="lf-container lf-beranda-main">
     <section class="lf-hero">
-        <p class="lf-meta-label">{{ __('ui.beranda.eyebrow') }}</p>
         <h1 class="lf-hero-title">{{ __('ui.beranda.heading') }}</h1>
         <p>{{ __('ui.beranda.intro') }}</p>
 
@@ -158,14 +162,6 @@
     <section class="lf-list-card mb-10" aria-labelledby="riwayat-title">
         <h2 class="mb-1 text-base font-semibold text-[var(--text-primary)]" id="riwayat-title">{{ __('ui.history.title') }}</h2>
         <p class="mb-2 text-[13px] text-[var(--text-muted)]">{{ __('ui.history.intro') }}</p>
-        <p class="lf-hint-inline mb-4">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="8" cy="8" r="6.25" />
-                <path d="M8 7.25v3.5" />
-                <path d="M8 5.25h.01" />
-            </svg>
-            <span>{{ __('ui.history.device_tip') }}</span>
-        </p>
 
         {{-- Riwayat resi diisi app.js dari atribut data-* agar tidak perlu inline script. --}}
         <div

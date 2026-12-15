@@ -112,7 +112,7 @@
                         <th scope="col">{{ __('ui.table.request_number') }}</th>
                         <th scope="col">{{ __('ui.table.applicant') }}</th>
                         <th scope="col">{{ __('ui.table.item') }}</th>
-                        <th scope="col" class="lf-col-num">{{ __('ui.table.request_number_long') === 'Nomor permintaan' ? 'NPM/NIK' : __('ui.table.request_number_long') }}</th>
+                        <th scope="col" class="lf-col-num">{{ __('ui.table.id_number') }}</th>
                         <th scope="col" class="lf-col-num">{{ __('ui.table.submitted_at') }}</th>
                         <th scope="col">{{ __('ui.table.status') }}</th>
                         <th scope="col">{{ __('ui.table.processed_by') }}</th>

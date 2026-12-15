@@ -1,4 +1,6 @@
-// Konfirmasi terpusat agar tidak ada inline event handler yang diblokir CSP.
+// Konfirmasi terpusat memakai dialog bergaya aplikasi (bukan alert browser bawaan).
+let pendingConfirm = null;
+
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
@@ -8,9 +10,76 @@ document.addEventListener('submit', (event) => {
 
     const pesan = form.dataset.confirm;
 
-    if (pesan && !window.confirm(pesan)) {
-        event.preventDefault();
+    if (!pesan) {
+        return;
     }
+
+    if (form.dataset.confirmAccepted === '1') {
+        delete form.dataset.confirmAccepted;
+
+        return;
+    }
+
+    const dialog = document.querySelector('[data-confirm-dialog]');
+    const messageEl = dialog?.querySelector('[data-confirm-message]');
+
+    if (!(dialog instanceof HTMLDialogElement) || !(messageEl instanceof HTMLElement)) {
+        if (!window.confirm(pesan)) {
+            event.preventDefault();
+        }
+
+        return;
+    }
+
+    event.preventDefault();
+    messageEl.textContent = pesan;
+    pendingConfirm = {
+        form,
+        submitter: event.submitter instanceof HTMLElement ? event.submitter : null,
+    };
+
+    dialog.showModal();
+});
+
+document.addEventListener('click', (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) {
+        return;
+    }
+
+    const acceptBtn = target.closest('[data-confirm-accept]');
+
+    if (acceptBtn) {
+        const dialog = document.querySelector('[data-confirm-dialog]');
+
+        if (!pendingConfirm) {
+            if (dialog instanceof HTMLDialogElement && dialog.open) {
+                dialog.close();
+            }
+
+            return;
+        }
+
+        const { form, submitter } = pendingConfirm;
+        pendingConfirm = null;
+
+        if (dialog instanceof HTMLDialogElement && dialog.open) {
+            dialog.close();
+        }
+
+        form.dataset.confirmAccepted = '1';
+
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit(submitter && form.contains(submitter) ? submitter : undefined);
+        } else {
+            form.submit();
+        }
+    }
+});
+
+document.querySelector('[data-confirm-dialog]')?.addEventListener('close', () => {
+    pendingConfirm = null;
 });
 
 const supportsDiscreteOverlay = () => {
@@ -55,6 +124,10 @@ const closeTopLayer = async (layer, returnFocusTo) => {
     layer.dataset.closing = '';
 
     const finish = () => {
+        if (layer.dataset.closing === undefined) {
+            return;
+        }
+
         delete layer.dataset.closing;
 
         if (layer instanceof HTMLDialogElement && layer.open) {
@@ -81,11 +154,21 @@ const closeTopLayer = async (layer, returnFocusTo) => {
 };
 
 const openDialog = (dialog, opener) => {
-    if (!(dialog instanceof HTMLDialogElement) || dialog.open) {
+    if (!(dialog instanceof HTMLDialogElement)) {
         return;
     }
 
-    dialog.showModal();
+    const reopeningClosing = dialog.open && dialog.dataset.closing !== undefined;
+
+    if (dialog.open && !reopeningClosing) {
+        return;
+    }
+
+    delete dialog.dataset.closing;
+
+    if (!dialog.open) {
+        dialog.showModal();
+    }
 
     dialog.dataset.returnFocus = opener ? '1' : '';
 
@@ -101,54 +184,81 @@ const openDialog = (dialog, opener) => {
 /* Stepper panduan pengajuan: satu langkah aktif per panel, [Sebelumnya] [Berikutnya]. */
 const GUIDE_STEPS = 4;
 
-const resetGuideStepper = (dialog) => {
-    const setStep = (index) => {
-        const clamped = Math.max(0, Math.min(GUIDE_STEPS - 1, index));
+const setGuideStep = (dialog, index) => {
+    const panels = dialog.querySelectorAll('[data-guide-panel]');
+    const total = panels.length || GUIDE_STEPS;
+    const clamped = Math.max(0, Math.min(total - 1, index));
+    const stepChanged = dialog.dataset.guideStep !== String(clamped);
 
-        dialog.querySelectorAll('[data-guide-panel]').forEach((panel) => {
-            panel.hidden = panel.getAttribute('data-guide-panel') !== String(clamped);
-        });
+    panels.forEach((panel) => {
+        panel.hidden = panel.getAttribute('data-guide-panel') !== String(clamped);
+    });
 
-        dialog.querySelectorAll('[data-guide-dot]').forEach((dot) => {
-            dot.classList.toggle('is-active', dot.getAttribute('data-guide-dot') === String(clamped));
-        });
+    dialog.querySelectorAll('[data-guide-dot]').forEach((dot) => {
+        dot.classList.toggle('is-active', dot.getAttribute('data-guide-dot') === String(clamped));
+    });
 
-        const counter = dialog.querySelector('[data-guide-counter]');
+    const counter = dialog.querySelector('[data-guide-counter]');
 
-        if (counter) {
-            counter.textContent = `${clamped + 1}/${GUIDE_STEPS}`;
-        }
+    if (counter) {
+        counter.textContent = `${clamped + 1}/${total}`;
+    }
 
-        const prev = dialog.querySelector('[data-guide-prev]');
+    const heading = dialog.querySelector('[data-guide-heading]');
+    const panelAktif = dialog.querySelector(`[data-guide-panel="${clamped}"] h3`);
 
-        if (prev instanceof HTMLButtonElement) {
-            prev.disabled = clamped === 0;
-        }
-
-        const next = dialog.querySelector('[data-guide-next]');
-
-        if (next) {
-            next.hidden = clamped === GUIDE_STEPS - 1;
-        }
-
-        const track = dialog.querySelector('[data-guide-track]');
-
-        if (track) {
-            track.hidden = clamped !== GUIDE_STEPS - 1;
-        }
-
-        dialog.dataset.guideStep = String(clamped);
-    };
-
-    setStep(0);
+    if (heading && panelAktif) {
+        heading.textContent = panelAktif.textContent || heading.textContent;
+    }
 
     const prev = dialog.querySelector('[data-guide-prev]');
+
+    if (prev instanceof HTMLButtonElement) {
+        prev.disabled = clamped === 0;
+    }
+
     const next = dialog.querySelector('[data-guide-next]');
 
-    const current = () => Number.parseInt(dialog.dataset.guideStep ?? '0', 10) || 0;
+    if (next instanceof HTMLElement) {
+        next.hidden = clamped === total - 1;
+    }
 
-    prev?.addEventListener('click', () => setStep(current() - 1));
-    next?.addEventListener('click', () => setStep(current() + 1));
+    const track = dialog.querySelector('[data-guide-track]');
+
+    if (track instanceof HTMLElement) {
+        track.hidden = clamped !== total - 1;
+    }
+
+    if (stepChanged) {
+        const body = dialog.querySelector('.guide-dialog__body');
+        if (body instanceof HTMLElement) {
+            body.scrollTop = 0;
+        }
+    }
+
+    if (next instanceof HTMLElement && document.activeElement === next && next.hidden && track instanceof HTMLElement && !track.hidden) {
+        track.focus({ preventScroll: true });
+    } else if (prev instanceof HTMLButtonElement && document.activeElement === prev && prev.disabled && next instanceof HTMLElement && !next.hidden) {
+        next.focus({ preventScroll: true });
+    }
+
+    dialog.dataset.guideStep = String(clamped);
+};
+
+const resetGuideStepper = (dialog) => {
+    // Pasang listener tombol langkah satu kali per elemen dialog agar tidak melompat ganda saat dibuka ulang.
+    if (dialog.dataset.guideBound !== '1') {
+        dialog.dataset.guideBound = '1';
+
+        const prev = dialog.querySelector('[data-guide-prev]');
+        const next = dialog.querySelector('[data-guide-next]');
+        const current = () => Number.parseInt(dialog.dataset.guideStep ?? '0', 10) || 0;
+
+        prev?.addEventListener('click', () => setGuideStep(dialog, current() - 1));
+        next?.addEventListener('click', () => setGuideStep(dialog, current() + 1));
+    }
+
+    setGuideStep(dialog, 0);
 };
 
 document.addEventListener('click', (event) => {
@@ -411,41 +521,98 @@ window.addEventListener('storage', (event) => {
     }
 });
 
-// Easter egg kecil pada avatar pemelihara: animasi pop singkat tanpa menghalangi tautan GitHub.
-document.addEventListener('click', (event) => {
-    const target = event.target;
+// Easter egg halus pada baris kredit pemelihara: sheen pointer mikro, pantulan avatar, dan catatan singkat saat hover diam atau diklik.
+(() => {
+    const creditRow = document.querySelector('[data-credit-easter]');
 
-    if (!(target instanceof Element)) {
+    if (!(creditRow instanceof HTMLElement)) {
         return;
     }
 
-    const link = target.closest('[data-avatar-pop]');
+    const avatar = creditRow.querySelector('.lf-team-row__avatar-img');
+    const meta = creditRow.querySelector('[data-credit-meta]');
+    const defaultMeta = creditRow.dataset.defaultMeta || (meta ? meta.textContent : '');
+    let notes = [];
 
-    if (!(link instanceof HTMLElement)) {
-        return;
+    try {
+        const parsed = JSON.parse(creditRow.dataset.easterNotes || '[]');
+        if (Array.isArray(parsed)) {
+            notes = parsed.filter((item) => typeof item === 'string' && item.trim() !== '');
+        }
+    } catch {
+        notes = [];
     }
 
-    const avatar = link.querySelector('img');
+    let step = 0;
+    let dwellTimer = 0;
+    let resetTimer = 0;
+    let hoverTriggered = false;
 
-    if (!(avatar instanceof HTMLElement)) {
-        return;
-    }
+    const triggerAvatarPop = () => {
+        if (!(avatar instanceof HTMLElement)) {
+            return;
+        }
+        avatar.classList.remove('lf-avatar-pop');
+        void avatar.offsetWidth;
+        avatar.classList.add('lf-avatar-pop');
+    };
 
-    avatar.classList.remove('lf-avatar-pop');
+    const showNextNote = (durationMs = 3200) => {
+        if (!(meta instanceof HTMLElement) || notes.length === 0) {
+            return;
+        }
+        window.clearTimeout(resetTimer);
+        meta.textContent = notes[step % notes.length];
+        step += 1;
+        creditRow.setAttribute('data-easter-active', '1');
+        resetTimer = window.setTimeout(() => {
+            meta.textContent = defaultMeta;
+            creditRow.removeAttribute('data-easter-active');
+        }, durationMs);
+    };
 
-    // Paksa reflow agar animation restart tetap berjalan saat diklik berulang.
-    void avatar.offsetWidth;
+    creditRow.addEventListener('pointermove', (event) => {
+        const rect = creditRow.getBoundingClientRect();
+        creditRow.style.setProperty('--easter-x', `${Math.round(event.clientX - rect.left)}px`);
+        creditRow.style.setProperty('--easter-y', `${Math.round(event.clientY - rect.top)}px`);
+    });
 
-    avatar.classList.add('lf-avatar-pop');
-});
+    creditRow.addEventListener('mouseenter', () => {
+        hoverTriggered = false;
+        window.clearTimeout(dwellTimer);
+        dwellTimer = window.setTimeout(() => {
+            hoverTriggered = true;
+            triggerAvatarPop();
+            showNextNote(2800);
+        }, 1100);
+    });
 
-document.addEventListener('animationend', (event) => {
-    const target = event.target;
+    creditRow.addEventListener('mouseleave', () => {
+        window.clearTimeout(dwellTimer);
+        creditRow.style.removeProperty('--easter-x');
+        creditRow.style.removeProperty('--easter-y');
+        if (hoverTriggered && meta instanceof HTMLElement) {
+            window.clearTimeout(resetTimer);
+            meta.textContent = defaultMeta;
+            creditRow.removeAttribute('data-easter-active');
+            hoverTriggered = false;
+        }
+    });
 
-    if (target instanceof HTMLElement && target.classList.contains('lf-avatar-pop')) {
-        target.classList.remove('lf-avatar-pop');
-    }
-});
+    creditRow.addEventListener('click', () => {
+        window.clearTimeout(dwellTimer);
+        hoverTriggered = false;
+        triggerAvatarPop();
+        showNextNote(3600);
+    });
+
+    creditRow.addEventListener('animationend', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLElement && target.classList.contains('lf-avatar-pop')) {
+            target.classList.remove('lf-avatar-pop');
+        }
+    });
+})();
 
 // Sidebar panel bisa dilipat menjadi rel ikon sempit. Keadaan disimpan per
 // perangkat agar pilihan pengguna bertahan antar halaman, dan gaya awal
@@ -547,7 +714,304 @@ document.addEventListener('click', (event) => {
 
         if (input instanceof HTMLInputElement) {
             input.type = input.type === 'password' ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', input.type === 'text' ? 'true' : 'false');
             input.focus();
         }
     }
 });
+
+// Popup kata sandi impor arsip: deteksi enkripsi dari isi ZIP yang dipilih
+// (entri tunggal arsip.lock) lalu minta kata sandi sebelum form terkirim.
+(() => {
+    const form = document.querySelector('[data-arsip-impor]');
+    const dialog = document.querySelector('[data-arsip-password-dialog]');
+
+    if (!(form instanceof HTMLFormElement) || !(dialog instanceof HTMLDialogElement)) {
+        return;
+    }
+
+    const pemilihBerkas = form.querySelector('input[type="file"][name="arsip"]');
+    const penampungSandi = form.querySelector('#kata_sandi_impor');
+    const statusBerkas = form.querySelector('[data-arsip-file-status]');
+    const formSandi = dialog.querySelector('[data-arsip-password-form]');
+    const inputSandi = dialog.querySelector('#arsip_password_input');
+
+    if (!(pemilihBerkas instanceof HTMLInputElement) || !(penampungSandi instanceof HTMLInputElement)
+        || !(formSandi instanceof HTMLFormElement) || !(inputSandi instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const formatUkuran = (bytes) => {
+        if (bytes >= 1024 * 1024) {
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    };
+
+    let menungguKataSandi = false;
+    let kirimLangsung = false;
+    let statusArsip = 'unknown';
+
+    const bacaPotongan = async (blob) => new Uint8Array(await blob.arrayBuffer());
+
+    // Cukup baca ekor ZIP (maks 65557 byte) dan entri pertama Central Directory agar berkas besar tidak dimuat utuh ke RAM.
+    const adalahArsipTerenkripsi = async (berkas) => {
+        try {
+            if (berkas.size < 22) {
+                return false;
+            }
+
+            const awalEkor = Math.max(0, berkas.size - 65557);
+            const ekor = await bacaPotongan(berkas.slice(awalEkor));
+            const viewEkor = new DataView(ekor.buffer, ekor.byteOffset, ekor.byteLength);
+            let eocd = -1;
+
+            for (let i = ekor.byteLength - 22; i >= 0; i -= 1) {
+                if (viewEkor.getUint32(i, true) === 0x06054b50) {
+                    eocd = i;
+                    break;
+                }
+            }
+
+            if (eocd < 0) {
+                return false;
+            }
+
+            const jumlah = viewEkor.getUint16(eocd + 10, true);
+            const cdOffset = viewEkor.getUint32(eocd + 16, true);
+            const cdSize = viewEkor.getUint32(eocd + 12, true);
+
+            if (jumlah !== 1 || cdSize < 46 || cdOffset + 46 > berkas.size) {
+                return false;
+            }
+
+            const headerBytes = await bacaPotongan(berkas.slice(cdOffset, Math.min(berkas.size, cdOffset + 1024)));
+            const viewCd = new DataView(headerBytes.buffer, headerBytes.byteOffset, headerBytes.byteLength);
+
+            if (headerBytes.byteLength < 46 || viewCd.getUint32(0, true) !== 0x02014b50) {
+                return false;
+            }
+
+            const panjangNama = viewCd.getUint16(28, true);
+
+            if (46 + panjangNama > headerBytes.byteLength) {
+                return false;
+            }
+
+            const nama = new TextDecoder().decode(headerBytes.subarray(46, 46 + panjangNama));
+
+            return nama === 'arsip.lock';
+        } catch {
+            return false;
+        }
+    };
+
+    pemilihBerkas.addEventListener('change', async () => {
+        const berkas = pemilihBerkas.files && pemilihBerkas.files[0];
+        statusArsip = 'unknown';
+        penampungSandi.value = '';
+
+        if (!berkas) {
+            if (statusBerkas instanceof HTMLElement) {
+                statusBerkas.hidden = true;
+                statusBerkas.textContent = '';
+                delete statusBerkas.dataset.state;
+            }
+
+            return;
+        }
+
+        const terenkripsi = await adalahArsipTerenkripsi(berkas);
+
+        if (!pemilihBerkas.files || pemilihBerkas.files[0] !== berkas) {
+            return;
+        }
+
+        statusArsip = terenkripsi ? 'encrypted' : 'plain';
+
+        if (!(statusBerkas instanceof HTMLElement)) {
+            return;
+        }
+
+        const hint = terenkripsi
+            ? statusBerkas.getAttribute('data-encrypted-hint') || ''
+            : statusBerkas.getAttribute('data-plain-hint') || '';
+
+        statusBerkas.dataset.state = terenkripsi ? 'encrypted' : 'ready';
+        statusBerkas.textContent = `${berkas.name} (${formatUkuran(berkas.size)}) · ${hint}`;
+        statusBerkas.hidden = false;
+    });
+
+    form.addEventListener('submit', (event) => {
+        if (kirimLangsung) {
+            kirimLangsung = false;
+            return;
+        }
+
+        const berkas = pemilihBerkas.files && pemilihBerkas.files[0];
+
+        if (!berkas) {
+            return;
+        }
+
+        if (statusArsip === 'plain') {
+            penampungSandi.value = '';
+            return;
+        }
+
+        // Batalkan submit secara sinkron sebelum pemeriksaan async atau dialog sandi.
+        event.preventDefault();
+
+        const bukaDialogSandi = () => {
+            menungguKataSandi = true;
+            inputSandi.value = '';
+            openDialog(dialog, null);
+        };
+
+        if (statusArsip === 'encrypted') {
+            bukaDialogSandi();
+            return;
+        }
+
+        void adalahArsipTerenkripsi(berkas).then((terenkripsi) => {
+            if (!pemilihBerkas.files || pemilihBerkas.files[0] !== berkas) {
+                return;
+            }
+
+            statusArsip = terenkripsi ? 'encrypted' : 'plain';
+
+            if (!terenkripsi) {
+                penampungSandi.value = '';
+                kirimLangsung = true;
+                form.requestSubmit();
+                return;
+            }
+
+            bukaDialogSandi();
+        });
+    });
+
+    formSandi.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const sandi = inputSandi.value.trim();
+
+        if (!sandi) {
+            inputSandi.focus();
+            return;
+        }
+
+        penampungSandi.value = sandi;
+        menungguKataSandi = false;
+        kirimLangsung = true;
+        closeTopLayer(dialog, null);
+        form.requestSubmit();
+    });
+
+    dialog.addEventListener('close', () => {
+        if (menungguKataSandi) {
+            menungguKataSandi = false;
+            penampungSandi.value = '';
+        }
+    });
+})();
+
+// Buka dialog pemberitahuan sesi secara otomatis bila sesi sebelumnya digantikan perangkat lain.
+document.querySelectorAll('dialog[data-auto-open="true"]').forEach((dialog) => {
+    openDialog(dialog, null);
+});
+
+// Pengalih tampilan bantuan akun (daftar akun / lupa kata sandi) pada kartu login.
+(() => {
+    const container = document.querySelector('[data-auth-container]');
+
+    if (!(container instanceof HTMLElement)) {
+        return;
+    }
+
+    const panels = Array.from(container.querySelectorAll('[data-auth-panel]'));
+
+    const switchPanel = (targetName) => {
+        let activePanel = null;
+
+        panels.forEach((panel) => {
+            const match = panel.getAttribute('data-auth-panel') === targetName;
+            panel.hidden = !match;
+
+            if (match) {
+                activePanel = panel;
+            }
+        });
+
+        if (activePanel instanceof HTMLElement) {
+            const targetFocus = activePanel.querySelector('input, [data-auth-focus]');
+
+            if (targetFocus instanceof HTMLElement) {
+                targetFocus.focus({ preventScroll: true });
+            }
+        }
+    };
+
+    container.addEventListener('click', (event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        const trigger = target.closest('[data-auth-switch]');
+
+        if (!(trigger instanceof HTMLElement)) {
+            return;
+        }
+
+        const nextPanel = trigger.getAttribute('data-auth-switch');
+
+        if (!nextPanel) {
+            return;
+        }
+
+        event.preventDefault();
+        switchPanel(nextPanel);
+    });
+})();
+
+// Latar kabur bergerak perlahan khusus halaman Tim Pengembang setelah pengunjung berdiam beberapa saat.
+(() => {
+    const ambience = document.querySelector('[data-team-ambience]');
+
+    if (!(ambience instanceof HTMLElement)) {
+        return;
+    }
+
+    window.setTimeout(() => {
+        ambience.classList.add('is-active');
+    }, 6000);
+})();
+
+// Tampilkan foto avatar saat dimensi nyata > 1px agar fallback inisial tampil bersih tanpa 404 console.
+(() => {
+    const syncAvatar = (img) => {
+        if (!(img instanceof HTMLImageElement)) {
+            return;
+        }
+        const loaded = img.complete && img.naturalWidth > 1 && img.naturalHeight > 1;
+        img.classList.toggle('is-loaded', loaded);
+    };
+
+    document.querySelectorAll('img[data-avatar-img]').forEach(syncAvatar);
+
+    document.addEventListener('load', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLImageElement && target.hasAttribute('data-avatar-img')) {
+            syncAvatar(target);
+        }
+    }, true);
+
+    document.addEventListener('error', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLImageElement && target.hasAttribute('data-avatar-img')) {
+            target.classList.remove('is-loaded');
+        }
+    }, true);
+})();

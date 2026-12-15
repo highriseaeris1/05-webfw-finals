@@ -22,7 +22,7 @@
                     class="lf-chip {{ $rentang === $nilai ? 'active' : '' }}"
                 >
                     {{ $labelRentang }}
-                    <span class="tabular-nums">{{ $jumlahPerRentang[$nilai] }}</span>
+                    <span class="lf-chip__count">{{ $jumlahPerRentang[$nilai] }}</span>
                 </a>
             @endforeach
         </div>
