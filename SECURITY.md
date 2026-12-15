@@ -1,39 +1,28 @@
-# Security Policy
+# Kebijakan Keamanan
 
-## Versi yang didukung
+## Versi yang Didukung
 
-Keamanan kode dipantau pada branch aktif pengembangan (`dev` dan branch
-`devs/*`). Branch `main` baru dianggap rilis setelah maintainer melakukan merge dan
-verifikasi ulang.
+Pembaruan keamanan dipelihara pada branch rilis `main` dan branch integrasi `dev`.
 
-## Melaporkan kerentanan
+## Melaporkan Kerentanan
 
-Jangan membuka issue publik yang memuat data pribadi, kredensial, kode resi, atau
-KTP/selfie. Laporkan secara privat kepada **Hideo Kojima (Repository Maintainer)**
-melalui kanal tim yang disepakati, dengan:
+Jangan membuka issue publik yang memuat data pribadi, kredensial, kode resi, atau salinan berkas KTP/selfie. Laporkan temuan keamanan secara privat kepada pengelola repositori (`highriseaeris1`) melalui kanal komunikasi resmi tim atau Fakultas Ilmu Komputer UNSIKA dengan menyertakan:
 
-- ringkasan dampak;
-- langkah reproduksi;
-- versi/commit;
-- saran mitigasi bila ada.
+- ringkasan dampak dan komponen yang terpengaruh;
+- langkah reproduksi secara singkat;
+- referensi commit atau tag versi;
+- usulan perbaikan bila tersedia.
 
-Tim akan mengonfirmasi laporan, menilai dampak, dan menyiapkan perbaikan sebelum
-memublikasikan detail.
+Laporan akan dikonfirmasi, dievaluasi, dan ditangani sebelum rinciannya dipublikasikan.
 
-## Ruang lingkup
+## Ruang Lingkup Pengamanan
 
-Termasuk: autentikasi/sesi, otorisasi Admin/Pengawas, unggahan dan akses berkas
-identitas, pengajuan publik, cek resi, laporan/ekspor, dan konfigurasi deployment.
+Ruang lingkup pengamanan aplikasi mencakup autentikasi staf, pembatasan satu sesi aktif per pengguna, otorisasi peran Admin/Pengawas, unggahan dan akses berkas identitas privat, alur pengajuan klaim dan cek status publik, ekspor/impor arsip ZIP terenkripsi (`arsip.lock`), ekspor laporan PDF/Excel, serta konfigurasi deployment produksi. Detail teknis kontrol aktif tersedia di [`docs/04-security-and-privacy.md`](docs/04-security-and-privacy.md).
 
-Di luar jaminan saat ini: MFA, enkripsi at-rest KTP, malware scanning, retensi PII
-otomatis, WAF/DDoS, dan pentest pihak ketiga. Lihat
-[docs/06-security-privacy.md](docs/06-security-privacy.md) dan
-[docs/11-known-gaps.md](docs/11-known-gaps.md).
+## Praktik Wajib Konfigurasi Produksi
 
-## Praktik yang wajib
-
-- Jangan commit `.env`, kredensial, KTP/selfie, database lokal, atau backup.
-- Gunakan HTTPS dan cookie `Secure` di produksi.
-- Isi `TRUSTED_PROXIES` dan `TRUSTED_HOSTS` dengan nilai nyata, bukan asal `*`.
-- Jalankan seeder demo hanya di lokal; produksi memakai akun yang dibuat terkontrol.
-- Audit dependency sebelum rilis: `composer audit`, `npm audit`.
+- Simpan `.env`, kunci enkripsi (`APP_KEY`), dan hasil backup terpisah di luar repositori.
+- Terapkan HTTPS dengan `SESSION_ENCRYPT=true` dan `SESSION_SECURE_COOKIE=true`.
+- Tetapkan `TRUSTED_PROXIES` dan `TRUSTED_HOSTS` sesuai topologi jaringan nyata, bukan `*`.
+- Pastikan hak akses direktori `storage/app/private` dibatasi hanya untuk akun proses web server (`chmod 700`).
+- Jalankan `composer audit` dan `npm audit --audit-level=high` sebelum rilis.

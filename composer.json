@@ -46,8 +46,19 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "lint": [
+            "vendor/bin/pint --test"
+        ],
+        "lint:fix": [
+            "vendor/bin/pint"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test"
+        ],
+        "check": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "vendor/bin/pint --test",
             "@php artisan test"
         ],
         "post-autoload-dump": [
