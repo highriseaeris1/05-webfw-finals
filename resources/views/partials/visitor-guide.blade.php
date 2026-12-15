@@ -224,7 +224,17 @@
                         <h4 class="mt-5 text-sm font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.item_section') }}</h4>
                         <ul class="mt-3 grid list-none gap-2 p-0">
                             <li class="lf-list-row lf-list-row--receipt">
-                                <span class="lf-list-title">{{ __('ui.guide.mock_item_name') }}</span>
+                                <span class="flex min-w-0 items-center gap-3">
+                                    <img
+                                        src="{{ asset('images/guide-contoh-buku.jpg') }}"
+                                        alt=""
+                                        width="48"
+                                        height="48"
+                                        class="h-12 w-12 shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] object-cover"
+                                        loading="lazy"
+                                    >
+                                    <span class="lf-list-title truncate">{{ __('ui.guide.mock_item_name') }}</span>
+                                </span>
                                 <span class="lf-list-cat">{{ __('ui.guide.mock_chip_accessories') }}</span>
                             </li>
                         </ul>

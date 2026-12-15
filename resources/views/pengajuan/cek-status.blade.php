@@ -78,10 +78,31 @@
                 <h3 class="mt-5 text-sm font-semibold text-[var(--text-primary)]">{{ __('ui.cek_status.item_section') }}</h3>
                 <ul class="mt-3 grid list-none gap-2 p-0">
                     @forelse ($permintaan->detailPermintaan as $detail)
+                        @php
+                            $barang = $detail->barang;
+                        @endphp
                         <li class="lf-list-row lf-list-row--receipt">
-                            <span class="lf-list-title">{{ $detail->barang?->nama_barang ?? __('ui.cek_status.detail_missing') }}</span>
-                            @if ($detail->barang?->kategori)
-                                <span class="lf-list-cat">{{ $detail->barang->kategori->nama_kategori }}</span>
+                            <span class="flex min-w-0 items-center gap-3">
+                                @if ($barang?->foto)
+                                    <img
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                        class="h-12 w-12 shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] object-cover"
+                                        loading="lazy"
+                                    >
+                                @elseif ($barang)
+                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-muted)]" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                                            <circle cx="8.5" cy="10" r="1.5" />
+                                            <path d="m4 17 5-5 3.5 3 2.5-2 5 4" />
+                                        </svg>
+                                    </span>
+                                @endif
+                                <span class="lf-list-title truncate">{{ $barang?->nama_barang ?? __('ui.cek_status.detail_missing') }}</span>
+                            </span>
+                            @if ($barang?->kategori)
+                                <span class="lf-list-cat">{{ $barang->kategori->nama_kategori }}</span>
                             @endif
                         </li>
                     @empty
