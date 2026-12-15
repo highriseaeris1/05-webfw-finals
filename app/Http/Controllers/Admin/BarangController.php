@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\StoreBarangRequest;
 use App\Http\Requests\Admin\UpdateBarangRequest;
 use App\Models\Barang;
 use App\Models\Kategori;
+use App\Support\SqlLike;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -34,9 +35,9 @@ class BarangController extends Controller
             ->when($search !== '', function ($query) use ($search): void {
                 // Kelompokkan pencarian teks agar tidak mengganggu filter kategori, status, atau lokasi.
                 $query->where(function ($query) use ($search): void {
-                    $query->where('nama_barang', 'like', "%{$search}%")
-                        ->orWhere('nama_penemu', 'like', "%{$search}%")
-                        ->orWhere('deskripsi', 'like', "%{$search}%");
+                    SqlLike::whereContains($query, 'nama_barang', $search);
+                    SqlLike::whereContains($query, 'nama_penemu', $search, 'or');
+                    SqlLike::whereContains($query, 'deskripsi', $search, 'or');
                 });
             })
             ->when($kategoriId !== null, function ($query) use ($kategoriId): void {
@@ -46,7 +47,7 @@ class BarangController extends Controller
                 $query->where('status', $status);
             })
             ->when($lokasi !== '', function ($query) use ($lokasi): void {
-                $query->where('lokasi_penemuan', 'like', "%{$lokasi}%");
+                SqlLike::whereContains($query, 'lokasi_penemuan', $lokasi);
             })
             ->latest('tanggal_ditemukan')
             ->latest('id')
@@ -135,7 +136,7 @@ class BarangController extends Controller
         $data = $request->validated();
         unset($data['foto']);
 
-        $fotoLama = $barang->foto;
+        $fotoLama = null;
         $fotoBaru = null;
 
         try {
@@ -144,7 +145,17 @@ class BarangController extends Controller
                 $data['foto'] = $fotoBaru;
             }
 
-            $barang->update($data);
+            $fotoLama = DB::transaction(function () use ($barang, $data): ?string {
+                $terkunci = Barang::query()
+                    ->whereKey($barang->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $pathLama = $terkunci->foto;
+                $terkunci->update($data);
+
+                return $pathLama;
+            });
         } catch (Throwable $exception) {
             if ($fotoBaru !== null) {
                 Storage::disk('public')->delete($fotoBaru);
@@ -167,7 +178,7 @@ class BarangController extends Controller
      */
     public function destroy(Barang $barang): RedirectResponse
     {
-        $hasil = DB::transaction(function () use ($barang): string {
+        $hasil = DB::transaction(function () use ($barang): array {
             // Kunci baris barang agar tidak bentrok dengan pengajuan klaim yang masuk bersamaan.
             $terkunci = Barang::query()
                 ->whereKey($barang->getKey())
@@ -175,7 +186,7 @@ class BarangController extends Controller
                 ->firstOrFail();
 
             if ($terkunci->status !== StatusBarang::Tersedia) {
-                return 'status-terkunci';
+                return ['status' => 'status-terkunci', 'foto' => null];
             }
 
             // Barang yang pernah masuk transaksi, riwayat, atau usulan pemusnahan tidak boleh dihapus agar arsip tetap utuh.
@@ -184,28 +195,29 @@ class BarangController extends Controller
                 || $terkunci->riwayatPengambilan()->exists()
                 || $terkunci->usulanPemusnahan()->exists()
             ) {
-                return 'punya-riwayat';
+                return ['status' => 'punya-riwayat', 'foto' => null];
             }
 
+            $foto = $terkunci->foto;
             $terkunci->delete();
 
-            return 'berhasil';
+            return ['status' => 'berhasil', 'foto' => $foto];
         });
 
-        if ($hasil === 'status-terkunci') {
+        if ($hasil['status'] === 'status-terkunci') {
             return redirect()
                 ->route('admin.barang.index')
                 ->with('error', __('messages.flash.barang_delete_active_error'));
         }
 
-        if ($hasil === 'punya-riwayat') {
+        if ($hasil['status'] === 'punya-riwayat') {
             return redirect()
                 ->route('admin.barang.index')
                 ->with('error', __('messages.flash.barang_delete_history_error'));
         }
 
-        if ($barang->foto !== null) {
-            Storage::disk('public')->delete($barang->foto);
+        if ($hasil['foto'] !== null) {
+            Storage::disk('public')->delete($hasil['foto']);
         }
 
         return redirect()

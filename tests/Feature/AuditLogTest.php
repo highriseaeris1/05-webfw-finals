@@ -72,4 +72,20 @@ class AuditLogTest extends TestCase
         $this->assertArrayNotHasKey('nama_pemohon', $catatan->metadata ?? []);
         $this->assertArrayNotHasKey('npm_nik', $catatan->metadata ?? []);
     }
+
+    public function test_mulai_reset_sandi_pengguna_dicatat_di_audit_log(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->pengawas()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.reset-password', $target))
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'user.reset_password',
+            'subject_id' => $target->id,
+        ]);
+    }
 }

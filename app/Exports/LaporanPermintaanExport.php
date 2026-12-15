@@ -82,6 +82,7 @@ class LaporanPermintaanExport implements FromCollection, ShouldAutoSize, WithHea
             return __('messages.export.empty_value');
         }
 
-        return preg_match('/^[=+\-@\t\r]/', $teks) === 1 ? "'".$teks : $teks;
+        // Sertakan spasi atau baris baru di awal teks agar Excel tetap menganggapnya teks biasa.
+        return preg_match('/^\s*[=+\-@\t\r\n]/u', $teks) === 1 ? "'".$teks : $teks;
     }
 }

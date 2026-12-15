@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\AuditSensitiveAccess;
 use App\Http\Middleware\ContentSecurityPolicy;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureSingleSession;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SecurityHeaders;
@@ -21,15 +23,22 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'password.changed' => EnsurePasswordChanged::class,
+            'session.single' => EnsureSingleSession::class,
             'active' => EnsureUserIsActive::class,
         ]);
 
-        // Cek password hash sesi agar sesi lain tercabut setelah kata sandi diubah.
+        // Pasang header keamanan dan CSP secara global agar halaman galat 404/fallback ikut terlindungi.
+        $middleware->append([
+            ContentSecurityPolicy::class,
+            SecurityHeaders::class,
+        ]);
+
+        // Cek password hash sesi dan satu sesi aktif per pengguna agar login perangkat lain menggusur sesi lama.
         $middleware->web(append: [
             SetLocale::class,
             AuthenticateSession::class,
-            ContentSecurityPolicy::class,
-            SecurityHeaders::class,
+            EnsureSingleSession::class,
             AuditSensitiveAccess::class,
         ]);
 
@@ -39,11 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trusted proxy dibaca lewat config/trustedproxy.php agar aman setelah config:cache.
 
         // Pengguna yang sudah login dan membuka halaman tamu diarahkan ke dashboard perannya.
-        $middleware->redirectUsersTo(function (Request $request): string {
-            return $request->user()->isAdmin()
-                ? route('admin.dashboard')
-                : route('pengawas.dashboard');
-        });
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->user()->dashboardRoute());
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

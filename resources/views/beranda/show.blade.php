@@ -12,13 +12,22 @@
 
     <div class="lf-detail-layout">
         @if ($barang->foto)
-            <img
-                class="lf-detail-photo"
-                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
-                alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+            <button
+                type="button"
+                class="lf-photo-trigger lf-detail-photo-frame"
+                data-lightbox-src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                data-lightbox-title="{{ $barang->nama_barang }}"
+                data-lightbox-alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
             >
+                <img
+                    class="lf-detail-photo"
+                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                    alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                >
+            </button>
         @else
-            <div class="lf-detail-photo lf-card-photo-empty min-h-64" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
+            <div class="lf-detail-photo lf-card-photo-empty lf-detail-photo--empty" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <circle cx="8.5" cy="10" r="1.5" />

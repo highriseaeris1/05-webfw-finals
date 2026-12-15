@@ -80,6 +80,8 @@ class DashboardSummaryTest extends TestCase
             ->assertSee('lf-panel-header', false)
             ->assertSee('lf-kpi', false)
             ->assertSee('lf-metric-strip', false)
+            ->assertSee('Antrean verifikasi')
+            ->assertSee('Barang tersedia (> 1 tahun)')
             ->assertSee('Kelola permintaan')
             ->assertSee('Lihat riwayat')
             ->assertSee(route('admin.permintaan.index'), false)
@@ -89,6 +91,8 @@ class DashboardSummaryTest extends TestCase
             ->withSession(['locale' => 'en'])
             ->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertSee('Verification queue')
+            ->assertSee('Available items (> 1 year)')
             ->assertSee('Manage requests')
             ->assertSee('View history')
             ->assertDontSee('Kelola permintaan');

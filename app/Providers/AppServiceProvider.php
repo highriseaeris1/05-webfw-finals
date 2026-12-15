@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\TrustedHostPattern;
 use Illuminate\Auth\Events\Failed;
@@ -76,6 +77,18 @@ class AppServiceProvider extends ServiceProvider
             function (Logout $event): void {
                 if ($event->user !== null) {
                     app(AuditLogger::class)->catat('auth.logout', $event->user);
+
+                    // Kosongkan penanda sesi aktif hanya jika sesi yang keluar memang sesi aktif saat ini.
+                    if (request()->hasSession()) {
+                        $sessionToken = (string) request()->session()->get('single_session_token', '');
+
+                        if ($sessionToken !== '') {
+                            User::query()
+                                ->whereKey($event->user->getAuthIdentifier())
+                                ->where('active_session_id', $sessionToken)
+                                ->update(['active_session_id' => null]);
+                        }
+                    }
                 }
             },
         );

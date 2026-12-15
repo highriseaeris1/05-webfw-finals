@@ -44,6 +44,20 @@ class DashboardSummaryService
             'totalPengguna' => User::query()->count(),
             'adminAktif' => User::active()->where('role', UserRole::Admin->value)->count(),
             'pengawasAktif' => User::active()->where('role', UserRole::Pengawas->value)->count(),
+            'permintaanMenungguTerbaru' => Permintaan::query()
+                ->with('detailPermintaan.barang')
+                ->where('status', StatusPermintaan::Diajukan->value)
+                ->orderBy('tanggal_pengajuan')
+                ->orderBy('id')
+                ->limit(5)
+                ->get(),
+            'barangTuaTerbaru' => Barang::query()
+                ->with('kategori')
+                ->tersediaLebihDariTahun(1)
+                ->orderBy('tanggal_ditemukan')
+                ->orderBy('id')
+                ->limit(5)
+                ->get(),
         ];
     }
 

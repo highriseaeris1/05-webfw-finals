@@ -21,6 +21,7 @@ class Permintaan extends Model
         'kode_resi',
         'nama_pemohon',
         'email',
+        'nomor_whatsapp',
         'npm_nik',
         'foto_identitas',
         'foto_selfie',

@@ -44,17 +44,16 @@
             height="32"
             class="lf-sidebar__brand-icon h-8 w-8 rounded-lg object-contain"
         >
-        <div class="lf-sidebar__brand-text min-w-0">
-            <p class="text-sm font-semibold text-[var(--text-primary)]">Lost and Found</p>
-            <p class="text-xs text-[var(--text-muted)]">{{ $isAdmin ? __('ui.nav.admin_panel') : __('ui.nav.supervisor_panel') }}</p>
+        <div class="lf-sidebar__brand-text min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-[var(--text-primary)]">Lost and Found</p>
+            <p class="truncate text-xs text-[var(--text-muted)]">{{ $isAdmin ? __('ui.nav.admin_panel') : __('ui.nav.supervisor_panel') }}</p>
         </div>
+        <button type="button" class="lf-sidebar-toggle" data-sidebar-toggle aria-expanded="true" aria-label="{{ __('ui.nav.toggle_sidebar') }}" title="{{ __('ui.nav.toggle_sidebar') }}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5 5 8l5 4.5" />
+            </svg>
+        </button>
     </div>
-
-    <button type="button" class="lf-sidebar-toggle" data-sidebar-toggle aria-expanded="true" aria-label="{{ __('ui.nav.toggle_sidebar') }}" title="{{ __('ui.nav.toggle_sidebar') }}">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m6 3.5 5 4.5-5 4.5" />
-        </svg>
-    </button>
 
     <nav class="lf-sidebar__nav flex flex-1 flex-col gap-1" aria-label="{{ $isAdmin ? __('ui.nav.admin_menu') : __('ui.nav.supervisor_menu') }}">
         @foreach ($menu as $item)
@@ -94,10 +93,8 @@
 
     <div class="lf-sidebar__footer-extra mt-auto flex flex-col gap-2.5 border-t border-[var(--border-hairline)] pt-4">
         <div class="lf-sidebar__user flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
-            <svg class="h-4 w-4 shrink-0 text-[var(--text-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 0c2.2 0 4 1.1 4 3v1H4v-1c0-1.9 1.8-3 4-3Z" />
-            </svg>
-            <span class="truncate">{{ $user->name }}</span>
+            <x-user-avatar :user="$user" size="sm" />
+            <span class="lf-sidebar__user-name truncate">{{ $user->name }}</span>
         </div>
 
         <div class="lf-sidebar__controls">

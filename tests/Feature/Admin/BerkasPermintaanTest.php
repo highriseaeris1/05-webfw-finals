@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\StatusPermintaan;
+use App\Models\Barang;
+use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,6 +119,34 @@ class BerkasPermintaanTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('admin.permintaan.index'))
             ->assertOk()
-            ->assertSee(route('admin.permintaan.berkas.show', $permintaan), false);
+            ->assertSee(route('admin.permintaan.berkas.show', $permintaan), false)
+            ->assertDontSee(route('admin.permintaan.setujui', $permintaan), false)
+            ->assertDontSee(route('admin.permintaan.tolak', $permintaan), false);
+    }
+
+    public function test_halaman_periksa_menampilkan_data_lengkap_pengaju_dan_aksi_keputusan(): void
+    {
+        Storage::fake('public');
+
+        $fotoBarang = UploadedFile::fake()->image('dompet.png', 400, 400)->store('barang', 'public');
+        $barang = Barang::factory()->create(['foto' => $fotoBarang, 'nama_barang' => 'Dompet Hitam']);
+        $permintaan = Permintaan::factory()->create([
+            'status' => StatusPermintaan::Diajukan->value,
+            'nomor_whatsapp' => '081299998888',
+        ]);
+
+        DetailPermintaan::create([
+            'permintaan_id' => $permintaan->getKey(),
+            'barang_id' => $barang->getKey(),
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.permintaan.berkas.show', $permintaan))
+            ->assertOk()
+            ->assertSee('081299998888')
+            ->assertSee('Dompet Hitam')
+            ->assertSee($fotoBarang)
+            ->assertSee(route('admin.permintaan.setujui', $permintaan), false)
+            ->assertSee(route('admin.permintaan.tolak', $permintaan), false);
     }
 }

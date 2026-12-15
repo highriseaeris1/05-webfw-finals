@@ -146,9 +146,8 @@ class VisitorGuideTest extends TestCase
 
         $this->get(route('beranda'))
             ->assertOk()
-            ->assertSee('lf-hint-inline', false)
-            ->assertSee('incognito')
-            ->assertSee('screenshot')
+            ->assertDontSee('lf-hint-inline', false)
+            ->assertSee('Tanpa akun masuk: riwayat hanya di browser ini.')
             ->assertSee('lf-list-title', false)
             ->assertSee('lf-list-cat', false)
             ->assertSee('lf-list-date', false);
@@ -156,8 +155,22 @@ class VisitorGuideTest extends TestCase
         $this->withSession(['locale' => 'en'])
             ->get(route('beranda'))
             ->assertOk()
-            ->assertSee('lf-hint-inline', false)
-            ->assertSee('outside incognito mode');
+            ->assertSee('No sign-in: history lives only in this browser.');
+    }
+
+    public function test_mockup_panduan_inert_tidak_ada_form(): void
+    {
+        $response = $this->get(route('beranda'));
+
+        $response->assertOk();
+        $konten = (string) $response->getContent();
+        $mulai = strpos($konten, '<dialog id="visitor-guide-dialog"');
+        $selesai = strpos($konten, '</dialog>');
+        $this->assertNotFalse($mulai);
+        $this->assertNotFalse($selesai);
+        $dialog = substr($konten, $mulai, $selesai - $mulai);
+        $this->assertStringNotContainsString('<form', $dialog);
+        $this->assertStringContainsString('inert', $dialog);
     }
 
     public function test_pemicu_header_berbahasa_inggris(): void

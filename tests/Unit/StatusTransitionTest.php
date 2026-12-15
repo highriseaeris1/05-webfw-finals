@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
+use App\Enums\StatusUsulanPemusnahan;
 use Tests\TestCase;
 
 class StatusTransitionTest extends TestCase
@@ -38,6 +39,11 @@ class StatusTransitionTest extends TestCase
 
         $this->assertFalse(StatusBarang::Terambil->bolehBerubahKe(StatusBarang::Tersedia));
         $this->assertFalse(StatusBarang::Dimusnahkan->bolehBerubahKe(StatusBarang::Tersedia));
+
+        $this->assertTrue(StatusUsulanPemusnahan::Diajukan->bolehBerubahKe(StatusUsulanPemusnahan::Disetujui));
+        $this->assertTrue(StatusUsulanPemusnahan::Diajukan->bolehBerubahKe(StatusUsulanPemusnahan::Ditolak));
+        $this->assertFalse(StatusUsulanPemusnahan::Disetujui->bolehBerubahKe(StatusUsulanPemusnahan::Ditolak));
+        $this->assertFalse(StatusUsulanPemusnahan::Ditolak->bolehBerubahKe(StatusUsulanPemusnahan::Disetujui));
     }
 
     public function test_hanya_barang_tersedia_yang_bisa_diklam(): void

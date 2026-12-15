@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Barang;
 use App\Models\Kategori;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BerandaTest extends TestCase
@@ -28,7 +30,7 @@ class BerandaTest extends TestCase
         $response = $this->get(route('beranda'));
 
         $response->assertOk();
-        $response->assertSee('Dashboard pengunjung');
+        $response->assertDontSee('Dashboard pengunjung');
         $response->assertSee('Riwayat Permintaan Anda');
         $response->assertSee('Proyektor Epson');
         $response->assertSee('Sudah terambil');
@@ -97,7 +99,7 @@ class BerandaTest extends TestCase
         $selesai = strpos($html, '</dialog>');
         $konten = ($mulai === false || $selesai === false)
             ? $html
-            : substr($html, 0, $mulai) . substr($html, $selesai + strlen('</dialog>'));
+            : substr($html, 0, $mulai).substr($html, $selesai + strlen('</dialog>'));
         $this->assertStringNotContainsString('Ajukan pengambilan', $konten);
     }
 
@@ -106,5 +108,47 @@ class BerandaTest extends TestCase
         $barang = Barang::factory()->dimusnahkan()->create();
 
         $this->get(route('beranda.show', $barang))->assertNotFound();
+    }
+
+    public function test_judul_beranda_menampilkan_cari_barang_hilang_di_fasilkom_unsika(): void
+    {
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('<title>Cari barang hilang di Fasilkom UNSIKA', false);
+
+        $this->withSession(['locale' => 'en'])
+            ->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('<title>Find lost items at Fasilkom UNSIKA', false);
+    }
+
+    public function test_halaman_404_memakai_header_dan_kartu_seragam_tanpa_subjudul_ganda(): void
+    {
+        $this->get('/halaman-yang-tidak-ada')
+            ->assertNotFound()
+            ->assertSee('lf-header', false)
+            ->assertSee('lf-auth-shell lf-auth-card', false)
+            ->assertDontSee('2026 Fasilkom UNSIKA');
+    }
+
+    public function test_foto_barang_di_beranda_dan_detail_memuat_pemicu_lightbox(): void
+    {
+        Storage::fake('public');
+
+        $foto = UploadedFile::fake()->image('tas.png', 400, 400)->store('barang', 'public');
+        $barang = Barang::factory()->create([
+            'nama_barang' => 'Tas Abu',
+            'foto' => $foto,
+        ]);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('id="lf-image-lightbox"', false)
+            ->assertSee('data-lightbox-src="', false);
+
+        $this->get(route('beranda.show', $barang))
+            ->assertOk()
+            ->assertSee('id="lf-image-lightbox"', false)
+            ->assertSee('data-lightbox-src="', false);
     }
 }

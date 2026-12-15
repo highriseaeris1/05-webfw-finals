@@ -26,6 +26,7 @@ class FaqTest extends TestCase
             ->assertSee('Mengajukan Pengambilan')
             ->assertSee('Status &amp; Kode Resi', false)
             ->assertSee('Pengambilan &amp; Privasi', false)
+            ->assertSee('Apa itu Lost and Found Fasilkom?')
             ->assertSee('Di mana barang temuan disimpan?')
             ->assertSee('Mengapa foto KTP atau KTM dan swafoto diminta?')
             ->assertSee('Pengajuan saya ditolak. Apa penyebabnya dan apa yang bisa dilakukan?')

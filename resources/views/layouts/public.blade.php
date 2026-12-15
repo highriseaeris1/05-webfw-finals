@@ -23,6 +23,8 @@
 
         @include('partials.visitor-guide')
 
+        @include('partials.image-lightbox')
+
         @include('partials.footer')
     </body>
 </html>

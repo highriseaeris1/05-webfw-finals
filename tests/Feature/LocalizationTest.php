@@ -184,7 +184,7 @@ class LocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('Track status')
             ->assertSee('Staff sign in')
-            ->assertSee('Visitor dashboard')
+            ->assertDontSee('Visitor dashboard')
             ->assertDontSee('Dashboard pengunjung')
             ->assertDontSee('Cek status')
             ->assertDontSee('Masuk staf');

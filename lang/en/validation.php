@@ -145,7 +145,8 @@ return [
         'lokasi' => 'found location',
         'nama_pemohon' => 'applicant name',
         'email' => 'email',
-        'npm_nik' => 'Student ID or NIK',
+        'npm_nik' => 'Student ID or NIP',
+        'nomor_whatsapp' => 'WhatsApp number',
         'foto_identitas' => 'ID card photo',
         'foto_selfie' => 'selfie photo',
         'persetujuan' => 'privacy consent',
@@ -179,11 +180,29 @@ return [
         'nama_kategori' => [
             'unique' => 'Category name is already registered.',
         ],
+        'name' => [
+            'max' => 'Full name must not exceed :max characters.',
+        ],
         'email' => [
+            'email' => 'Invalid email format.',
+            'max' => 'Email must not exceed :max characters.',
             'unique' => 'Email is already used by another account.',
         ],
         'username' => [
+            'max' => 'Username must not exceed :max characters.',
             'unique' => 'Username is already used by another account.',
+        ],
+        'password' => [
+            'required' => 'Password is required.',
+            'string' => 'Password is invalid.',
+            'min' => 'Password must be at least :min characters.',
+            'confirmed' => 'Password confirmation does not match.',
+        ],
+        'role' => [
+            'in' => 'The selected role is invalid.',
+        ],
+        'nomor_whatsapp' => [
+            'regex' => 'Invalid WhatsApp number format. Example: 081234567890.',
         ],
         'foto_identitas' => [
             'mimes' => 'ID card photo must be JPG, JPEG, or PNG.',

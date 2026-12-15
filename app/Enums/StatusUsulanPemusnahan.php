@@ -25,4 +25,22 @@ enum StatusUsulanPemusnahan: string
             self::Ditolak => 'danger',
         };
     }
+
+    public function bolehBerubahKe(self $tujuan): bool
+    {
+        return in_array($tujuan, $this->transisiSah(), true);
+    }
+
+    /**
+     * Usulan hanya boleh berpindah sekali dari Diajukan ke Disetujui atau Ditolak.
+     *
+     * @return array<int, self>
+     */
+    public function transisiSah(): array
+    {
+        return match ($this) {
+            self::Diajukan => [self::Disetujui, self::Ditolak],
+            self::Disetujui, self::Ditolak => [],
+        };
+    }
 }

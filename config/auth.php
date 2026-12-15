@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Masa berlaku cookie "Ingat saya" dalam menit (bawaan 7 hari).
+            'remember' => (int) env('AUTH_REMEMBER_LIFETIME', 10080),
         ],
     ],
 

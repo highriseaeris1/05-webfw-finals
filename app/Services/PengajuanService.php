@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
+use App\Enums\StatusUsulanPemusnahan;
 use App\Models\Barang;
 use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
+use App\Models\UsulanPemusnahan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +23,7 @@ class PengajuanService
     ) {}
 
     /**
-     * @param  array{nama_pemohon: string, email: string, npm_nik: string}  $data
+     * @param  array{nama_pemohon: string, email: string, nomor_whatsapp?: ?string, npm_nik: string}  $data
      */
     public function buat(
         Barang $barang,
@@ -59,17 +61,30 @@ class PengajuanService
                     ]);
                 }
 
-                $kodeResi = $this->kodeGenerator->kodeResiBerikutnya();
-                $nomorPermintaan = $this->kodeGenerator->nomorPermintaanBerikutnya();
+                $adaUsulanPemusnahan = UsulanPemusnahan::query()
+                    ->where('barang_id', $barangTerkunci->getKey())
+                    ->where('status', StatusUsulanPemusnahan::Diajukan->value)
+                    ->exists();
 
+                if ($adaUsulanPemusnahan) {
+                    throw ValidationException::withMessages([
+                        'barang' => __('messages.error.barang_has_active_disposal'),
+                    ]);
+                }
+
+                // Tulis berkas ke disk lebih dulu agar lock baris urutan kode resi sesingkat mungkin.
                 $pathIdentitas = $this->berkasService->simpanIdentitas($berkasIdentitas);
                 $pathSelfie = $this->berkasService->simpanSelfie($berkasSelfie);
+
+                $kodeResi = $this->kodeGenerator->kodeResiBerikutnya();
+                $nomorPermintaan = $this->kodeGenerator->nomorPermintaanBerikutnya();
 
                 $permintaan = Permintaan::create([
                     'nomor_permintaan' => $nomorPermintaan,
                     'kode_resi' => $kodeResi,
                     'nama_pemohon' => $data['nama_pemohon'],
                     'email' => $data['email'],
+                    'nomor_whatsapp' => $data['nomor_whatsapp'] ?? null,
                     'npm_nik' => $data['npm_nik'],
                     'foto_identitas' => $pathIdentitas,
                     'foto_selfie' => $pathSelfie,

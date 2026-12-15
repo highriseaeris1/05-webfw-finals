@@ -60,12 +60,11 @@
 
         <div class="grid gap-6 xl:grid-cols-2">
             <section class="lf-card flex h-full flex-col p-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.request_summary_title') }}</h2>
-                        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.request_summary_intro') }}</p>
                     </div>
-                    <span class="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium tabular-nums text-[var(--text-primary)]">
+                    <span class="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-medium tabular-nums text-[var(--text-primary)]">
                         {{ __('ui.common.today') }} {{ $permintaanHariIni }}
                     </span>
                 </div>
@@ -104,9 +103,8 @@
             </section>
 
             <section class="lf-card flex h-full flex-col p-5">
-                <div>
+                <div class="flex min-h-8 items-center">
                     <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.master_title') }}</h2>
-                    <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.master_intro') }}</p>
                 </div>
 
                 <div class="lf-metric-strip mt-4">
@@ -135,6 +133,104 @@
                         {{ __('ui.nav.pengguna') }}
                     </a>
                 </div>
+            </section>
+        </div>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+            <section class="flex min-w-0 flex-col gap-3">
+                <div class="flex min-h-11 items-start justify-between gap-4">
+                    <div class="min-w-0">
+                        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.pending_requests_title') }}</h2>
+                        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.pending_requests_intro') }}</p>
+                    </div>
+                    <a href="{{ route('admin.permintaan.index', ['status' => 'diajukan']) }}" class="lf-link shrink-0 whitespace-nowrap text-xs">
+                        {{ __('ui.dashboard.view_all') }} &rarr;
+                    </a>
+                </div>
+
+                @if ($permintaanMenungguTerbaru->isEmpty())
+                    <div class="lf-empty">
+                        <p class="!text-sm font-medium text-[var(--text-primary)]">{{ __('ui.dashboard.pending_requests_empty_title') }}</p>
+                        <p class="mt-1 text-xs">{{ __('ui.dashboard.pending_requests_empty_body') }}</p>
+                    </div>
+                @else
+                    <div class="lf-table-wrap lf-table-wrap--aligned">
+                        <table class="min-w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ __('ui.table.receipt') }}</th>
+                                    <th scope="col">{{ __('ui.table.applicant') }}</th>
+                                    <th scope="col">{{ __('ui.table.item') }}</th>
+                                    <th scope="col" class="lf-col-actions">{{ __('ui.table.action') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($permintaanMenungguTerbaru as $permintaan)
+                                    <tr>
+                                        <td class="whitespace-nowrap">
+                                            <span class="block font-medium tabular-nums">{{ $permintaan->kode_resi }}</span>
+                                            <span class="block text-xs tabular-nums text-[var(--text-muted)]">{{ $permintaan->tanggal_pengajuan?->translatedFormat('d M Y') ?? '—' }}</span>
+                                        </td>
+                                        <td>{{ $permintaan->nama_pemohon }}</td>
+                                        <td>{{ $permintaan->daftarNamaBarang() }}</td>
+                                        <td class="lf-col-actions whitespace-nowrap">
+                                            <a href="{{ route('admin.permintaan.berkas.show', $permintaan) }}" class="lf-btn lf-btn-secondary lf-btn-sm">
+                                                {{ __('ui.dashboard.pending_requests_inspect') }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
+            <section class="flex min-w-0 flex-col gap-3">
+                <div class="flex min-h-11 items-start justify-between gap-4">
+                    <div class="min-w-0">
+                        <h2 class="text-base font-semibold text-[var(--text-primary)]">{{ __('ui.dashboard.aging_items_title') }}</h2>
+                        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ __('ui.dashboard.aging_items_intro') }}</p>
+                    </div>
+                    <a href="{{ route('admin.umur-barang.index') }}" class="lf-link shrink-0 whitespace-nowrap text-xs">
+                        {{ __('ui.dashboard.view_all') }} &rarr;
+                    </a>
+                </div>
+
+                @if ($barangTuaTerbaru->isEmpty())
+                    <div class="lf-empty">
+                        <p class="!text-sm font-medium text-[var(--text-primary)]">{{ __('ui.dashboard.aging_items_empty_title') }}</p>
+                        <p class="mt-1 text-xs">{{ __('ui.dashboard.aging_items_empty_body') }}</p>
+                    </div>
+                @else
+                    <div class="lf-table-wrap lf-table-wrap--aligned">
+                        <table class="min-w-full text-left">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ __('ui.table.item_name') }}</th>
+                                    <th scope="col">{{ __('ui.table.category') }}</th>
+                                    <th scope="col" class="lf-col-num">{{ __('ui.table.found_date') }}</th>
+                                    <th scope="col" class="lf-col-num">{{ __('ui.table.age') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($barangTuaTerbaru as $barang)
+                                    @php $umurTahun = max(1, (int) $barang->tanggal_ditemukan->diffInYears(now())); @endphp
+                                    <tr>
+                                        <td class="font-medium">{{ $barang->nama_barang }}</td>
+                                        <td>{{ $barang->kategori?->nama_kategori ?? '—' }}</td>
+                                        <td class="lf-col-num whitespace-nowrap">{{ $barang->tanggal_ditemukan->translatedFormat('d M Y') }}</td>
+                                        <td class="lf-col-num whitespace-nowrap">
+                                            <x-badge :variant="$umurTahun >= 3 ? 'danger' : ($umurTahun >= 2 ? 'warning' : 'neutral')">
+                                                <span class="tabular-nums">{{ $umurTahun }}</span> {{ app()->getLocale() === 'en' ? 'years' : 'tahun' }}
+                                            </x-badge>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
             </section>
         </div>
     </div>

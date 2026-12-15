@@ -1,211 +1,125 @@
 # Lost and Found Fasilkom UNSIKA
 
-Sistem informasi barang temuan untuk Tata Usaha Fasilkom UNSIKA. Pengunjung dapat
-mencari barang temuan dan mengajukan pengambilan tanpa akun. Admin mengelola data
-dan memverifikasi identitas pemohon. Pengawas memantau proses, menyetujui pemusnahan,
-dan menyusun laporan.
+Sistem informasi barang hilang dan temuan untuk Fakultas Ilmu Komputer Universitas Singaperbangsa Karawang (Fasilkom UNSIKA). Pengunjung dapat mencari barang temuan, mengajukan klaim tanpa akun, dan memantau status lewat kode resi. Admin Tata Usaha memverifikasi identitas pengaju dan mengelola data master serta arsip ZIP terenkripsi, sedangkan Pengawas memantau proses, menyetujui pemusnahan, dan menyusun laporan.
 
-> Status: **Rilis Final (pembaruan 14 Desember 2026)**. Dokumentasi lengkap tersedia di
-> [`docs/README.md`](docs/README.md) dan ringkasan perubahan di
-> [`docs/12-release-notes.md`](docs/12-release-notes.md).
->
-> **Catatan migrasi repositori:** Repositori ini diinisialisasi ulang pada 5 Desember 2026
-> setelah insiden privasi pada riwayat lama. Detail lengkap ada di
-> [`docs/MIGRATION.md`](docs/MIGRATION.md).
+> Rilis Final Hotfix (14 Desember 2026). Lihat panduan terstruktur di [`docs/README.md`](docs/README.md) dan catatan perubahan di [`CHANGELOG.md`](CHANGELOG.md).
 
-## Fitur
+## Fitur Utama
 
-### Publik (tanpa akun atau login)
+### Pengunjung (Publik)
 
-- Katalog barang berstatus `tersedia` dengan pencarian, filter kategori, dan paginasi.
-- Detail barang dan daftar barang berstatus sudah terambil.
-- Pengajuan pengambilan tanpa akun: isi nama, email, NPM/NIK, unggah foto KTP/KTM dan
-  selfie, lalu centang persetujuan pemrosesan data.
-- Kode resi `LF-YYYYMMDD-NNNN` untuk cek status dengan nama pemohon tersamar.
-- Riwayat resi disimpan hanya di `localStorage` browser (`lf_riwayat`, maksimal 10 kode).
-  Petunjuk tanpa login, anjuran perangkat pribadi non-incognito, dan anjuran screenshot
-  kode resi tampil di beranda, formulir klaim, halaman berhasil, serta dialog Panduan
-  Pengunjung (`#visitor-guide-dialog`, 4 langkah, dipicu dari tombol Panduan/Guide di
-  header).
-- Dukungan dua bahasa: Bahasa Indonesia (default) dan Bahasa Inggris melalui tombol
-  bahasa (`POST /locale`, cookie `lf_locale`), mencakup antarmuka, enum, pesan validasi,
-  ekspor laporan, dan halaman galat.
-- Tema terang **Warm Architectural Paper** dan tema gelap **Deep Warm Charcoal** mengikuti
-  preferensi sistem dengan tombol ikon 34px tanpa bingkai (`sistem -> terang -> gelap`),
-  tombol primer tema gelap seragam charcoal, serta paginasi kustom terlokalisasi
-  (`Menampilkan`/`Showing`) di seluruh halaman daftar.
-- Tipografi **IBM Plex Sans** dan **IBM Plex Mono** di-self-host lewat Vite `@fonts`.
-- Footer di halaman publik dan autentikasi (tidak tampil di panel Admin/Pengawas): memuat
-  kata lambang `UNSIKA` yang mengikuti warna tema aktif bersama teks bertumpuk
-  `Fasilkom` / `Universitas Singaperbangsa Karawang`, empat tautan ikon sosial
-  resmi UNSIKA dan Fasilkom, serta popover `Tim Pengembang` / `Development Team` dengan baris kohort
-  `Angkatan 2024` / `Class of 2024`.
+- Katalog barang berstatus `tersedia` dengan pencarian teks, filter kategori, paginasi, dan arsip 5 barang terbaru yang sudah terambil.
+- Dialog Panduan 4 langkah (`Panduan`), halaman Tanya Jawab (`/faq`), detail barang, serta formulir klaim dengan unggahan KTP/KTM, swafoto, dan nomor WhatsApp aktif opsional.
+- Kode resi `LF-YYYYMMDD-NNNN` dan halaman Cek Status (`/cek-status`) yang menampilkan status terkini beserta nama pemohon tersamar.
+- Riwayat resi disimpan secara lokal hanya pada `localStorage` browser perangkat (`lf_riwayat`, maksimal 10 kode unik).
+- Dua bahasa (Bahasa Indonesia dan Bahasa Inggris) serta tiga pilihan tema (`Sistem`, **Ink Navy** terang, dan **Midnight Ink** gelap).
 
-### Admin / Tata Usaha
+### Admin (Tata Usaha)
 
-- Login email atau username, logout, ubah kata sandi, dan proteksi sesi aktif.
-- Dashboard ringkasan data nyata.
-- CRUD kategori dan barang dengan pencarian, filter kategori/status/lokasi penemuan, serta
-  paginasi. Foto wajib saat tambah barang dan saat edit bila belum ada; nama penemu
-  opsional; lokasi penemuan hanya tampil di panel Admin.
-- Kelola permintaan: pencarian, filter status/tanggal, paginasi, viewer berkas identitas
-  privat, persetujuan/penolakan, dan penandaan sudah diambil.
-- Pemantauan umur barang (>1, >2, >3 tahun), pengajuan pemusnahan, dan riwayat pengambilan.
-- Kelola pengguna dengan proteksi minimal satu Admin aktif.
+- Autentikasi email atau username, satu sesi aktif per pengguna (`EnsureSingleSession`), opsi "Ingat saya" (masa berlaku 7 hari), dan dialog pemberitahuan bila sesi diambil alih perangkat lain.
+- Manajemen akun staf, kontrol aktif/nonaktif dengan proteksi minimal satu Admin aktif, serta reset kata sandi untuk akun lain (masa berlaku sandi sementara 30 menit).
+- Pengelolaan kategori dan barang temuan dengan pencarian, filter kategori/status/lokasi penemuan, serta foto publik.
+- Pemeriksaan data lengkap pengaju (nama, email, nomor WhatsApp, NPM/NIP, foto KTP/KTM privat, swafoto, dan foto barang) sebelum menentukan **Setujui**, **Tolak**, atau **Tandai diambil**.
+- Pemantauan umur simpan barang (>1, >2, >3 tahun) dan pengajuan usulan pemusnahan ke Pengawas.
+- Ekspor dan impor data dalam arsip ZIP dengan deteksi otomatis enkripsi kata sandi (`arsip.lock` berbasis `Argon2id` + `XChaCha20-Poly1305`).
+- Indikator foto profil di sidebar dan daftar pengguna (resolusi otomatis melalui proxy server ke Google lalu Gravatar dengan placeholder inisial).
 
 ### Pengawas
 
-- Dashboard pemantauan dan kandidat pemusnahan.
-- Persetujuan dan penolakan usulan pemusnahan.
-- Riwayat pengambilan barang.
-- Laporan rekap periode dengan ekspor PDF dan Excel (memuat nama barang dan sanitasi formula).
+- Dashboard pemantauan status klaim dan usulan pemusnahan.
+- Persetujuan atau penolakan usulan pemusnahan barang berumur di atas 3 tahun.
+- Riwayat pengambilan barang dan ekspor laporan rekap periode ke PDF dan Excel (dilengkapi sanitasi formula injection).
 
-## Stack
+## Stack Teknologi
 
-- PHP **8.4.1+**, Laravel 13
-- MySQL 8.4 (produksi/Docker) atau SQLite (lokal/pengujian)
-- Blade, Tailwind CSS 4, Vite 8 dengan self-hosted `@fonts` (IBM Plex Sans, IBM Plex Mono)
-- DomPDF dan Maatwebsite Excel
-- PHPUnit 12
-- Docker (PHP 8.4 + Apache) dan MySQL 8.4
-- GitHub Actions dan Dependabot
+- PHP 8.4+ dan Laravel 13
+- MySQL 8.4 (produksi / Docker) dan SQLite (lokal / pengujian)
+- Blade, Tailwind CSS 4, Vite 8, font self-hosted IBM Plex Sans & IBM Plex Mono
+- DomPDF, Maatwebsite Excel, ZipArchive, libsodium (`Argon2id` + `XChaCha20-Poly1305`)
+- PHPUnit 12, Laravel Pint, GitHub Actions CI
 
-## Quick start: SQLite
+## Memulai Secara Lokal
+
+### SQLite
 
 ```bash
 composer install
 cp .env.example .env
 php artisan key:generate
-
-# Linux: helper database
-./scripts/local/sqlite.sh use
-./scripts/local/sqlite.sh seed
-
-# Alternatif manual
-# touch database/database.sqlite
-# php artisan migrate --seed
-
+touch database/database.sqlite
+php artisan migrate --seed
 php artisan storage:link
 npm install
 npm run build
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`.
-
-## Quick start: MySQL
-
-Jalankan `composer install`, `cp .env.example .env`, `php artisan key:generate`,
-`php artisan storage:link`, `npm install`, dan `npm run build` terlebih dahulu, lalu:
+Untuk pengguna Linux, helper otomatis juga tersedia:
 
 ```bash
-./scripts/local/mysql.sh use
+./scripts/local/sqlite.sh use
+./scripts/local/sqlite.sh seed
+php artisan serve
+```
+
+### MySQL (Linux)
+
+```bash
+./scripts/local/mysql.sh use lost_and_found root '' 127.0.0.1 3306
 ./scripts/local/mysql.sh seed
 php artisan serve
 ```
 
-Helper menerima argumen: `mysql.sh use [database] [username] [password] [host] [port]`.
-Salinan `.env` sebelumnya disimpan ke `storage/app/private/env-backups/`.
-
-## Docker
+### Docker Compose
 
 ```bash
 cp .env.docker.example .env.docker
-
-# Buat APP_KEY
 php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
-
-# Wajib isi DB_PASSWORD dan DB_ROOT_PASSWORD di .env.docker
-# Demo lokal: RUN_SEEDER=false; RUN_MIGRATIONS=true
-# Produksi: RUN_SEEDER=false; RUN_MIGRATIONS=false (migrasi dijalankan terpisah)
+# Isi APP_KEY, DB_PASSWORD, dan DB_ROOT_PASSWORD di .env.docker
 docker compose --env-file .env.docker build
 docker compose --env-file .env.docker up -d
 ```
 
-Buka `http://localhost:8000`. Container berjalan sebagai `www-data` pada port internal
-8080. Untuk profil produksi, salin `.env.docker.production.example` menjadi `.env.docker`,
-isi kredensial, pasang reverse proxy TLS, dan biarkan `RUN_SEEDER=false`.
+Untuk lingkungan produksi, gunakan template `.env.docker.production.example` (Docker) atau `.env.production.example` (server VPS), lalu ikuti panduan di [`docs/06-deployment-and-operations.md`](docs/06-deployment-and-operations.md).
 
-Reset total (menghapus volume database dan berkas KTP/selfie):
-`docker compose --env-file .env.docker down -v`.
+## Akun Demo Lokal
 
-## Akun demo
+Seeder mengisi akun demo berikut hanya ketika `APP_ENV=local` (kata sandi bawaan: `password`):
 
-| Email | Username | Peran | Status | Password |
-| :--- | :--- | :--- | :--- | :--- |
-| `admin@contoh.id` | `admin.tu` | Admin | Aktif | `password` |
-| `pengawas@contoh.id` | `pengawas` | Pengawas | Aktif | `password` |
-| `admin2@contoh.id` | `admin2` | Admin | Nonaktif | `password` |
+| Email | Username | Peran | Status |
+| :--- | :--- | :--- | :--- |
+| `admin@contoh.id` | `admin.tu` | Admin | Aktif |
+| `pengawas@contoh.id` | `pengawas` | Pengawas | Aktif |
+| `admin2@contoh.id` | `admin2` | Admin | Nonaktif |
 
-Seeder demo otomatis dilewati saat `APP_ENV=production`. Buat akun Admin produksi melalui
-`php artisan admin:create`.
+Di lingkungan `APP_ENV=production`, buat akun Admin perdana dengan `php artisan admin:create`.
 
-## Helper database Linux
+## Perintah Pengujian dan Kualitas
 
 ```bash
-./scripts/local/sqlite.sh use|seed|clear
-./scripts/local/mysql.sh use|seed|clear
+composer check        # Config clear, Laravel Pint, dan suite tes PHPUnit
+composer lint         # Pemeriksaan format kode PHP
+npm run build         # Build aset frontend Vite produksi
 ```
-
-- `use`: atur `.env`, backup `.env` lama, buat database, jalankan migrasi.
-- `seed`: jalankan migrasi dan isi data demo secara idempotent.
-- `clear`: reset database lokal dan hapus berkas contoh (`contoh-*.jpg`); meminta
-  konfirmasi atau `--force`. Jangan jalankan di produksi.
-
-## Pengujian dan kualitas
-
-```bash
-php artisan test
-vendor/bin/pint --test
-composer audit
-npm audit
-npm run build
-```
-
-Hasil verifikasi terakhir: **276 passed (1527 assertions)**, Laravel Pint bersih,
-`npm run build` sukses, dan `npm audit` 0 vulnerability. Detail ada di
-[`docs/07-testing-qa.md`](docs/07-testing-qa.md).
 
 ## Dokumentasi
 
-- [Indeks dokumentasi](docs/README.md)
-- [Overview](docs/01-overview.md)
-- [Fitur dan pemetaan UC](docs/02-features.md)
-- [Alur bisnis](docs/03-business-flows.md)
-- [Arsitektur](docs/04-architecture.md)
-- [Database](docs/05-database.md)
-- [Keamanan dan privasi](docs/06-security-privacy.md)
-- [Testing dan QA](docs/07-testing-qa.md)
-- [Deployment](docs/08-deployment.md)
-- [Operasional](docs/09-operations.md)
-- [Pemetaan tim](docs/10-team-and-task-mapping.md)
-- [Gap dan residual risk](docs/11-known-gaps.md)
-- [Release notes](docs/12-release-notes.md)
+- [Indeks Dokumentasi](docs/README.md)
+- [01: Gambaran Umum](docs/01-overview.md)
+- [02: Fitur dan Alur Penggunaan](docs/02-features-and-flows.md)
+- [03: Arsitektur dan Database](docs/03-architecture-and-database.md)
+- [04: Keamanan dan Privasi](docs/04-security-and-privacy.md)
+- [05: Pengembangan dan Pengujian](docs/05-development-and-testing.md)
+- [06: Deployment dan Operasional](docs/06-deployment-and-operations.md)
 
-Dokumen historis tersimpan di [`docs/archive/`](docs/archive/README.md).
+## Tim Pengembang dan Pemeliharaan
 
-## Keamanan dan privasi
+Aplikasi ini dirancang dan dibangun oleh mahasiswa Program Studi Informatika Fasilkom UNSIKA Angkatan 2024 bersama pengelola repositori:
 
-- KTP/KTM dan selfie tersimpan di disk privat dan hanya dapat dibuka oleh Admin.
-- Halaman sensitif memakai `Cache-Control: no-store`, `X-Robots-Tag: noindex`, CSP nonce,
-  header keamanan, dan rate limit.
-- Cek resi publik menyamarkan nama pemohon; persetujuan pemrosesan data tersimpan di basis data.
-- Akses berkas privat, ekspor laporan, dan aksi sensitif dicatat ke `audit_logs`.
-- Enkripsi at-rest KTP, retensi otomatis, MFA, captcha, dan pengujian penetrasi independen
-  belum tersedia. Baca [`docs/06-security-privacy.md`](docs/06-security-privacy.md).
+- **Hideo Kojima** (`highriseaeris1`, Repository Maintainer)
+- **Atika** (`2410631170013`)
+- **Ratu** (`2410631170044`)
+- **Ibnu** (`2410631170075`, [Noot002](https://github.com/Noot002))
+- **Deandra** (`2410631170133`, [Redwinter666](https://github.com/Redwinter666))
 
-## Tim pengembang
-
-| Anggota | Identitas | Branch | Peran | Lingkup fitur |
-| :--- | :--- | :--- | :--- | :--- |
-| **Hideo Kojima** | [github.com/highriseaeris1](https://github.com/highriseaeris1) | `devs/hideokojima` | Repository Maintainer | W4, W8, W12, rilis |
-| **Atika Sari Ramadhani** | `2410631170013` | `devs/atika` | Kontributor | W5, W7 |
-| **Ratu Bilqis Febriyani** | `2410631170044` | `devs/ratu` | Kontributor | W1, W2, W3 |
-| **Ibnu Rahman Mulmuflihun** | `2410631170075` | `devs/ibnu` | Kontributor | W9, W10 |
-| **Deandra Putra Yuriansyah** | `2410631170133` | `devs/dean` | Kontributor | W6, W11 |
-
-## Catatan desain peran
-
-Modul W1 sampai W12 telah diimplementasikan. Untuk W2 dan W11, aplikasi menggunakan dua
-peran berakun (Admin dan Pengawas; 3 akun contoh: 2 Admin dan 1 Pengawas), sementara
-Pengunjung berinteraksi tanpa akun atau login sesuai desain akhir proyek.
+Operasional dan kode sumber aplikasi dikelola oleh Fasilkom UNSIKA.

@@ -17,9 +17,13 @@ class StatusPermintaanService
 {
     public function setujui(Permintaan $permintaan, User $admin, ?string $alasan = null): Permintaan
     {
-        return $this->ubah($permintaan, $admin, StatusPermintaan::Disetujui, [
-            'alasan_admin' => $alasan ?? $permintaan->alasan_admin,
-        ]);
+        return $this->ubah(
+            $permintaan,
+            $admin,
+            StatusPermintaan::Disetujui,
+            ['alasan_admin' => $alasan ?? $permintaan->alasan_admin],
+            fn (Permintaan $terkunci): mixed => $this->pastikanBarangDiajukan($terkunci),
+        );
     }
 
     public function tolak(Permintaan $permintaan, User $admin, string $alasan): Permintaan
@@ -82,10 +86,25 @@ class StatusPermintaanService
     /**
      * Kembalikan barang ke status tersedia saat permintaan ditolak.
      */
+    /**
+     * Pastikan barang terkait masih terkunci dalam status Diajukan saat klaim disetujui.
+     */
+    private function pastikanBarangDiajukan(Permintaan $permintaan): void
+    {
+        foreach ($this->kunciBarang($permintaan) as $barang) {
+            if ($barang->status !== StatusBarang::Diajukan) {
+                throw TransisiStatusTidakSahException::untuk($permintaan->kode_resi, $permintaan->status, StatusPermintaan::Disetujui);
+            }
+        }
+    }
+
+    /**
+     * Kembalikan barang ke status tersedia saat permintaan ditolak.
+     */
     private function lepasBarang(Permintaan $permintaan): void
     {
         foreach ($this->kunciBarang($permintaan) as $barang) {
-            if ($barang->status === StatusBarang::Diajukan) {
+            if ($barang->status->bolehBerubahKe(StatusBarang::Tersedia)) {
                 $barang->update(['status' => StatusBarang::Tersedia]);
             }
         }
@@ -99,9 +118,11 @@ class StatusPermintaanService
         $waktu = now();
 
         foreach ($this->kunciBarang($permintaan) as $barang) {
-            if ($barang->status === StatusBarang::Diajukan) {
-                $barang->update(['status' => StatusBarang::Terambil]);
+            if (! $barang->status->bolehBerubahKe(StatusBarang::Terambil)) {
+                throw TransisiStatusTidakSahException::untuk($permintaan->kode_resi, $permintaan->status, StatusPermintaan::Diambil);
             }
+
+            $barang->update(['status' => StatusBarang::Terambil]);
 
             RiwayatPengambilan::create([
                 'permintaan_id' => $permintaan->getKey(),
@@ -121,6 +142,7 @@ class StatusPermintaanService
 
         return Barang::query()
             ->whereIn('id', $barangIds)
+            ->orderBy('id')
             ->lockForUpdate()
             ->get();
     }

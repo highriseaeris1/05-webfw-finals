@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RiwayatPengambilan;
+use App\Support\SqlLike;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,10 +23,10 @@ class RiwayatPengambilanController extends Controller
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->whereHas('permintaan', function (Builder $query) use ($search): void {
-                        $query->where('kode_resi', 'like', "%{$search}%")
-                            ->orWhere('nama_pemohon', 'like', "%{$search}%");
+                        SqlLike::whereContains($query, 'kode_resi', $search);
+                        SqlLike::whereContains($query, 'nama_pemohon', $search, 'or');
                     })->orWhereHas('barang', function (Builder $query) use ($search): void {
-                        $query->where('nama_barang', 'like', "%{$search}%");
+                        SqlLike::whereContains($query, 'nama_barang', $search);
                     });
                 });
             })
