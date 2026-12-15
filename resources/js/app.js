@@ -1015,3 +1015,75 @@ document.querySelectorAll('dialog[data-auto-open="true"]').forEach((dialog) => {
         }
     }, true);
 })();
+
+// Popup pratinjau foto barang global saat pengunjung atau staf mengklik foto barang.
+(() => {
+    const lightbox = document.querySelector('[data-image-lightbox]');
+
+    if (!(lightbox instanceof HTMLDialogElement)) {
+        return;
+    }
+
+    const imgEl = lightbox.querySelector('[data-lightbox-image]');
+    const titleEl = lightbox.querySelector('[data-lightbox-title]');
+
+    if (!(imgEl instanceof HTMLImageElement) || !(titleEl instanceof HTMLElement)) {
+        return;
+    }
+
+    let lastTrigger = null;
+
+    const urlAman = (rawSrc) => {
+        try {
+            const parsed = new URL(rawSrc, window.location.origin);
+
+            return parsed.origin === window.location.origin ? parsed.href : null;
+        } catch {
+            return null;
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        const trigger = target.closest('[data-lightbox-src]');
+
+        if (!(trigger instanceof HTMLElement)) {
+            return;
+        }
+
+        const rawSrc = trigger.getAttribute('data-lightbox-src') || '';
+        const safeSrc = urlAman(rawSrc);
+
+        if (!safeSrc) {
+            return;
+        }
+
+        event.preventDefault();
+        lastTrigger = trigger;
+
+        const title = trigger.getAttribute('data-lightbox-title') || '';
+        const alt = trigger.getAttribute('data-lightbox-alt') || title;
+
+        imgEl.src = safeSrc;
+        imgEl.alt = alt;
+        titleEl.textContent = title;
+        openDialog(lightbox, trigger);
+    });
+
+    lightbox.addEventListener('close', () => {
+        imgEl.removeAttribute('src');
+        imgEl.alt = '';
+        titleEl.textContent = '';
+
+        if (lastTrigger instanceof HTMLElement && lastTrigger.isConnected) {
+            lastTrigger.focus({ preventScroll: true });
+        }
+
+        lastTrigger = null;
+    });
+})();

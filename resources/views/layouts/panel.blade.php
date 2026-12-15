@@ -50,5 +50,7 @@
         </div>
 
         @include('partials.confirm-dialog')
+
+        @include('partials.image-lightbox')
     </body>
 </html>

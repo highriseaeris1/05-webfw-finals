@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Barang;
 use App\Models\Kategori;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BerandaTest extends TestCase
@@ -127,5 +129,26 @@ class BerandaTest extends TestCase
             ->assertSee('lf-header', false)
             ->assertSee('lf-auth-shell lf-auth-card', false)
             ->assertDontSee('2026 Fasilkom UNSIKA');
+    }
+
+    public function test_foto_barang_di_beranda_dan_detail_memuat_pemicu_lightbox(): void
+    {
+        Storage::fake('public');
+
+        $foto = UploadedFile::fake()->image('tas.png', 400, 400)->store('barang', 'public');
+        $barang = Barang::factory()->create([
+            'nama_barang' => 'Tas Abu',
+            'foto' => $foto,
+        ]);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('id="lf-image-lightbox"', false)
+            ->assertSee('data-lightbox-src="', false);
+
+        $this->get(route('beranda.show', $barang))
+            ->assertOk()
+            ->assertSee('id="lf-image-lightbox"', false)
+            ->assertSee('data-lightbox-src="', false);
     }
 }

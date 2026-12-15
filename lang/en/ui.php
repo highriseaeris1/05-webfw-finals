@@ -281,6 +281,7 @@ return [
         'empty_result' => 'No items match your search yet.',
         'photo_alt' => 'Photo of :nama',
         'photo_missing' => 'Photo not available yet',
+        'zoom_photo' => 'Enlarge photo of :nama',
         'no_category' => 'No category',
         'view_detail' => 'View detail',
         'claim' => 'Claim item',

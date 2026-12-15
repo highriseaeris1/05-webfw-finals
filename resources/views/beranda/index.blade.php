@@ -93,12 +93,21 @@
                     <article class="lf-card">
                         <div class="lf-card-photo-wrap">
                             @if ($barang->foto)
-                                <img
-                                    class="lf-card-photo"
-                                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
-                                    alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
-                                    loading="lazy"
+                                <button
+                                    type="button"
+                                    class="lf-photo-trigger block h-full w-full"
+                                    data-lightbox-src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                    data-lightbox-title="{{ $barang->nama_barang }}"
+                                    data-lightbox-alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                    aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
                                 >
+                                    <img
+                                        class="lf-card-photo"
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                        loading="lazy"
+                                    >
+                                </button>
                             @else
                                 <div class="lf-card-photo-empty" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

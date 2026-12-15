@@ -124,12 +124,21 @@
                             <td>
                                 <div class="flex items-center gap-3">
                                     @if ($item->foto !== null && Storage::disk('public')->exists($item->foto))
-                                        <img
-                                            src="{{ Storage::url($item->foto) }}"
-                                            alt="{{ __('ui.table.photo') }} {{ $item->nama_barang }}"
-                                            class="h-11 w-11 shrink-0 rounded-lg border border-[var(--border-hairline)] object-cover"
-                                            loading="lazy"
+                                        <button
+                                            type="button"
+                                            class="lf-photo-trigger shrink-0 overflow-hidden rounded-lg"
+                                            data-lightbox-src="{{ Storage::url($item->foto) }}"
+                                            data-lightbox-title="{{ $item->nama_barang }}"
+                                            data-lightbox-alt="{{ __('ui.table.photo') }} {{ $item->nama_barang }}"
+                                            aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $item->nama_barang]) }}"
                                         >
+                                            <img
+                                                src="{{ Storage::url($item->foto) }}"
+                                                alt="{{ __('ui.table.photo') }} {{ $item->nama_barang }}"
+                                                class="h-11 w-11 rounded-lg border border-[var(--border-hairline)] object-cover"
+                                                loading="lazy"
+                                            >
+                                        </button>
                                     @else
                                         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text-muted)]">
                                             {{ __('ui.table.photo') }}

@@ -84,12 +84,21 @@
                         <li class="lf-list-row lf-list-row--receipt">
                             <span class="flex min-w-0 items-center gap-3">
                                 @if ($barang?->foto)
-                                    <img
-                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
-                                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
-                                        class="h-12 w-12 shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] object-cover"
-                                        loading="lazy"
+                                    <button
+                                        type="button"
+                                        class="lf-photo-trigger shrink-0 overflow-hidden rounded-md"
+                                        data-lightbox-src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                        data-lightbox-title="{{ $barang->nama_barang }}"
+                                        data-lightbox-alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                        aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
                                     >
+                                        <img
+                                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                            alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                            class="h-12 w-12 object-cover bg-[var(--surface-card)]"
+                                            loading="lazy"
+                                        >
+                                    </button>
                                 @elseif ($barang)
                                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-muted)]" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
                                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

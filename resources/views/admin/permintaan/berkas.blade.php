@@ -219,11 +219,20 @@
                             @endphp
                             <li class="flex flex-col gap-2">
                                 @if ($barang?->foto)
-                                    <img
-                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
-                                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
-                                        class="aspect-[4/3] w-full rounded-lg border border-[var(--border-hairline)] object-cover bg-[var(--surface-subtle)]"
+                                    <button
+                                        type="button"
+                                        class="lf-photo-trigger block w-full overflow-hidden rounded-lg"
+                                        data-lightbox-src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                        data-lightbox-title="{{ $barang->nama_barang }}"
+                                        data-lightbox-alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                        aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
                                     >
+                                        <img
+                                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                                            alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                                            class="aspect-[4/3] w-full rounded-lg border border-[var(--border-hairline)] object-cover bg-[var(--surface-subtle)]"
+                                        >
+                                    </button>
                                 @endif
                                 <div>
                                     <p class="font-medium text-[var(--text-primary)]">{{ $barang?->nama_barang ?? '—' }}</p>

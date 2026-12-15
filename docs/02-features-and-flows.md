@@ -6,7 +6,7 @@ Pengunjung tidak perlu membuat akun atau login untuk menggunakan layanan:
 
 1. **Pencarian Katalog (`/`)**: Katalog utama menampilkan barang temuan berstatus `tersedia` dengan pencarian kata kunci, filter kategori, dan paginasi 9 item per halaman. Bagian terpisah menampilkan 5 barang terbaru yang sudah diambil pemiliknya sebagai arsip keterbukaan.
 2. **Panduan Pengunjung dan Tanya Jawab (`/faq`)**: Tombol **Panduan** di header membuka dialog 4 langkah pengajuan beserta contoh tampilan. Halaman `/faq` menyediakan jawaban atas pertanyaan umum mengenai penemuan barang, pengajuan, status, nomor WhatsApp opsional, dan pengambilan.
-3. **Detail Barang (`/barang/{barang}`)**: Menampilkan foto barang, kategori, tanggal ditemukan, dan ciri-ciri barang. Halaman ini mengembalikan 404 untuk barang yang sedang diklaim (`diajukan`) atau sudah dimusnahkan (`dimusnahkan`).
+3. **Detail Barang (`/barang/{barang}`)**: Menampilkan foto barang, kategori, tanggal ditemukan, dan ciri-ciri barang. Halaman ini mengembalikan 404 untuk barang yang sedang diklaim (`diajukan`) atau sudah dimusnahkan (`dimusnahkan`). Setiap foto barang di katalog publik, halaman detail, ringkasan pengajuan, cek status, dan panel Admin dapat diklik untuk membuka pratinjau gambar ukuran penuh (lightbox modal).
 4. **Pengajuan Klaim (`/barang/{barang}/ajukan`)**:
    - Pengunjung mengisi nama lengkap, email, nomor WhatsApp aktif (opsional, untuk keperluan kontak verifikasi oleh Tata Usaha bila diperlukan), serta NPM atau NIP.
    - Pengunjung mengunggah foto KTP/KTM asli dan swafoto memegang KTP/KTM (JPG/JPEG/PNG, maksimal 2 MB, dimensi 300 sampai 4000 px per sisi), lalu mencentang persetujuan pemrosesan data identitas.

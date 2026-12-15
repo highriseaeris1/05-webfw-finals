@@ -126,11 +126,20 @@
 
                         @if ($fotoTersedia)
                             <div class="flex items-center gap-3">
-                                <img
-                                    src="{{ Storage::url($barang->foto) }}"
-                                    alt="{{ __('ui.table.photo') }} {{ $barang->nama_barang }}"
-                                    class="h-20 w-20 rounded-lg border border-[var(--border-hairline)] object-cover"
+                                <button
+                                    type="button"
+                                    class="lf-photo-trigger shrink-0 overflow-hidden rounded-lg"
+                                    data-lightbox-src="{{ Storage::url($barang->foto) }}"
+                                    data-lightbox-title="{{ $barang->nama_barang }}"
+                                    data-lightbox-alt="{{ __('ui.table.photo') }} {{ $barang->nama_barang }}"
+                                    aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
                                 >
+                                    <img
+                                        src="{{ Storage::url($barang->foto) }}"
+                                        alt="{{ __('ui.table.photo') }} {{ $barang->nama_barang }}"
+                                        class="h-20 w-20 rounded-lg border border-[var(--border-hairline)] object-cover"
+                                    >
+                                </button>
                                 <p class="text-xs text-[var(--text-muted)]">{{ __('ui.admin.barang.photo_current') }}</p>
                             </div>
                         @else

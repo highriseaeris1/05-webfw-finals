@@ -281,6 +281,7 @@ return [
         'empty_result' => 'Belum ada barang yang sesuai dengan pencarian.',
         'photo_alt' => 'Foto :nama',
         'photo_missing' => 'Foto belum tersedia',
+        'zoom_photo' => 'Perbesar foto :nama',
         'no_category' => 'Tanpa kategori',
         'view_detail' => 'Lihat detail',
         'claim' => 'Ajukan pengambilan',

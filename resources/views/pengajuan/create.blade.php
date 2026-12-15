@@ -168,11 +168,20 @@
             <h2 class="mb-3 text-[17px] font-semibold text-[var(--text-primary)]">{{ __('ui.pengajuan.summary_title') }}</h2>
 
             @if ($barang->foto)
-                <img
-                    class="lf-detail-photo mb-4"
-                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
-                    alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                <button
+                    type="button"
+                    class="lf-photo-trigger mb-4 block w-full overflow-hidden rounded-xl"
+                    data-lightbox-src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                    data-lightbox-title="{{ $barang->nama_barang }}"
+                    data-lightbox-alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                    aria-label="{{ __('ui.beranda.zoom_photo', ['nama' => $barang->nama_barang]) }}"
                 >
+                    <img
+                        class="lf-detail-photo"
+                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($barang->foto) }}"
+                        alt="{{ __('ui.beranda.photo_alt', ['nama' => $barang->nama_barang]) }}"
+                    >
+                </button>
             @else
                 <div class="lf-detail-photo lf-card-photo-empty mb-4" role="img" aria-label="{{ __('ui.beranda.photo_missing') }}">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
