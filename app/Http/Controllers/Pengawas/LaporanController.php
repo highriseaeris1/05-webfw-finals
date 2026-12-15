@@ -90,6 +90,10 @@ class LaporanController extends Controller
         $awal = $tanggalAwal ? Carbon::parse($tanggalAwal) : Carbon::now()->startOfMonth();
         $akhir = $tanggalAkhir ? Carbon::parse($tanggalAkhir) : Carbon::now();
 
+        if ($akhir->lt($awal)) {
+            $akhir = $awal->copy();
+        }
+
         return [$awal->startOfDay(), $akhir->endOfDay()];
     }
 

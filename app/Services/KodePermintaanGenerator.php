@@ -45,10 +45,12 @@ class KodePermintaanGenerator
                 ->lockForUpdate()
                 ->first();
 
-            // Sinkronkan dengan data lama bila sequence baru dibuat setelah ada permintaan.
+            // Urutkan berdasarkan panjang string dulu baru leksikal agar angka 5+ digit (mis. REQ-10000) mengalahkan REQ-9999.
             $terakhir = Permintaan::query()
                 ->where($kolom, 'like', $prefix.'%')
-                ->max($kolom);
+                ->orderByRaw("LENGTH({$kolom}) DESC")
+                ->orderByDesc($kolom)
+                ->value($kolom);
 
             $urutanTerakhir = $terakhir === null
                 ? 0

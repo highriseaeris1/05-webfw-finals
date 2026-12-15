@@ -20,6 +20,7 @@ use App\Http\Controllers\Pengawas\LaporanController;
 use App\Http\Controllers\Pengawas\PemusnahanController;
 use App\Http\Controllers\RiwayatPengambilanController;
 use App\Http\Controllers\TimPengembangController;
+use App\Http\Controllers\UserAvatarController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/locale', [LocaleController::class, 'update'])
@@ -32,7 +33,7 @@ Route::get('/', [BerandaController::class, 'index'])
 
 /*
 |--------------------------------------------------------------------------
-| Rute Publik: Pengajuan Pengambilan Barang (W5)
+| Rute Publik: Pengajuan Pengambilan Barang
 |--------------------------------------------------------------------------
 | Tanpa middleware auth karena pengunjung tidak memiliki akun. POST dibatasi
 | throttle agar tidak ada pengajuan berulang yang membanjiri server.
@@ -76,17 +77,23 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/panel/users/{user}/avatar', [UserAvatarController::class, 'show'])
+        ->middleware('throttle:120,1,user-avatar')
+        ->name('panel.users.avatar');
     Route::get('/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/kata-sandi', [PasswordController::class, 'update'])
         ->middleware('throttle:6,1,kata-sandi')
         ->name('password.update');
+});
+
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
 
 // Area khusus Admin; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'active', 'role:admin'])
+Route::middleware(['auth', 'active', 'password.changed', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -98,17 +105,18 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+        Route::patch('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
         // Impor dan ekspor arsip data ZIP (khusus Admin).
         Route::get('/arsip', [ArsipDataController::class, 'index'])->name('arsip.index');
-        Route::get('/arsip/ekspor', [ArsipDataController::class, 'ekspor'])
+        Route::post('/arsip/ekspor', [ArsipDataController::class, 'ekspor'])
             ->middleware('throttle:10,1,arsip-ekspor')
             ->name('arsip.ekspor');
         Route::post('/arsip/impor', [ArsipDataController::class, 'impor'])
             ->middleware('throttle:10,1,arsip-impor')
             ->name('arsip.impor');
 
-        // Pengelolaan data master kategori dan barang temuan (W4).
+        // Pengelolaan data master kategori dan barang temuan.
         Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');
         Route::get('/kategori/create', [KategoriController::class, 'create'])->name('kategori.create');
         Route::post('/kategori', [KategoriController::class, 'store'])->name('kategori.store');
@@ -123,7 +131,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::put('/barang/{barang}', [BarangController::class, 'update'])->name('barang.update');
         Route::delete('/barang/{barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
 
-        // Aksi perubahan status permintaan (W6); hanya Admin yang boleh memproses.
+        // Aksi perubahan status permintaan; hanya Admin yang boleh memproses.
         Route::patch('/permintaan/{permintaan}/setujui', [PermintaanStatusController::class, 'setujui'])->name('permintaan.setujui');
         Route::patch('/permintaan/{permintaan}/tolak', [PermintaanStatusController::class, 'tolak'])->name('permintaan.tolak');
         Route::patch('/permintaan/{permintaan}/diambil', [PermintaanStatusController::class, 'tandaiDiambil'])->name('permintaan.diambil');
@@ -148,7 +156,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
     });
 
 // Area khusus Pengawas; peran lain mendapat 403 dan tamu diarahkan ke login.
-Route::middleware(['auth', 'active', 'role:pengawas'])
+Route::middleware(['auth', 'active', 'password.changed', 'role:pengawas'])
     ->prefix('pengawas')
     ->name('pengawas.')
     ->group(function () {

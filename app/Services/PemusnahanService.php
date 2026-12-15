@@ -53,7 +53,7 @@ class PemusnahanService
         return DB::transaction(function () use ($usulan, $pengawas): UsulanPemusnahan {
             $usulanTerkunci = UsulanPemusnahan::query()->lockForUpdate()->findOrFail($usulan->getKey());
 
-            if ($usulanTerkunci->status !== StatusUsulanPemusnahan::Diajukan) {
+            if (! $usulanTerkunci->status->bolehBerubahKe(StatusUsulanPemusnahan::Disetujui)) {
                 throw PemusnahanTidakSahException::usulanSudahDiproses();
             }
 
@@ -82,7 +82,7 @@ class PemusnahanService
         return DB::transaction(function () use ($usulan, $pengawas, $alasan): UsulanPemusnahan {
             $usulanTerkunci = UsulanPemusnahan::query()->lockForUpdate()->findOrFail($usulan->getKey());
 
-            if ($usulanTerkunci->status !== StatusUsulanPemusnahan::Diajukan) {
+            if (! $usulanTerkunci->status->bolehBerubahKe(StatusUsulanPemusnahan::Ditolak)) {
                 throw PemusnahanTidakSahException::usulanSudahDiproses();
             }
 

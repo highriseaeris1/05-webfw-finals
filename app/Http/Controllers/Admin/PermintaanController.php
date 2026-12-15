@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexPermintaanRequest;
 use App\Models\Permintaan;
 use App\Services\DashboardSummaryService;
+use App\Support\SqlLike;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
@@ -21,11 +22,11 @@ class PermintaanController extends Controller
             ->with(['pemroses', 'detailPermintaan.barang'])
             ->when($filters['q'] ?? null, function (Builder $query, string $q): void {
                 $query->where(function (Builder $query) use ($q): void {
-                    $query->where('kode_resi', 'like', "%{$q}%")
-                        ->orWhere('nama_pemohon', 'like', "%{$q}%")
-                        ->orWhereHas('detailPermintaan.barang', function (Builder $query) use ($q): void {
-                            $query->where('nama_barang', 'like', "%{$q}%");
-                        });
+                    SqlLike::whereContains($query, 'kode_resi', $q);
+                    SqlLike::whereContains($query, 'nama_pemohon', $q, 'or');
+                    $query->orWhereHas('detailPermintaan.barang', function (Builder $query) use ($q): void {
+                        SqlLike::whereContains($query, 'nama_barang', $q);
+                    });
                 });
             })
             ->when($filters['status'] ?? null, function (Builder $query, string $status): void {

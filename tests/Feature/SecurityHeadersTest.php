@@ -88,4 +88,13 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_halaman_galat_404_tetap_memakai_header_keamanan_dan_csp(): void
+    {
+        $response = $this->get('/halaman-yang-tidak-pernah-ada')->assertNotFound();
+
+        $response->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Content-Security-Policy');
+    }
 }

@@ -66,18 +66,18 @@ class UpdateUserRequest extends FormRequest
         return [
             'name.required' => __('validation.required', ['attribute' => __('validation.attributes.name')]),
             'name.string' => __('validation.string', ['attribute' => __('validation.attributes.name')]),
-            'name.max' => 'Nama lengkap maksimal :max karakter.',
+            'name.max' => __('validation.custom.name.max', ['max' => 255]),
             'username.required' => __('validation.required', ['attribute' => __('validation.attributes.username')]),
             'username.string' => __('validation.string', ['attribute' => __('validation.attributes.username')]),
-            'username.max' => 'Username maksimal :max karakter.',
+            'username.max' => __('validation.custom.username.max', ['max' => 255]),
             'username.unique' => __('validation.custom.username.unique'),
             'email.required' => __('validation.required', ['attribute' => __('validation.attributes.email')]),
             'email.string' => __('validation.string', ['attribute' => __('validation.attributes.email')]),
-            'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal :max karakter.',
+            'email.email' => __('validation.custom.email.email'),
+            'email.max' => __('validation.custom.email.max', ['max' => 255]),
             'email.unique' => __('validation.custom.email.unique'),
             'role.required' => __('validation.required', ['attribute' => __('validation.attributes.role')]),
-            'role.in' => 'Peran yang dipilih tidak valid.',
+            'role.in' => __('validation.custom.role.in'),
         ];
     }
 }

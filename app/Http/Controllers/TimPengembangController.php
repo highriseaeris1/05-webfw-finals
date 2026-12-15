@@ -14,13 +14,13 @@ class TimPengembangController extends Controller
      * mengganti foto profil; nama tetap seperti yang tercatat di proyek.
      * Hasil di-cache 1 jam agar tidak memukul rate limit API.
      *
-     * @var array<int, array{key: string, nama: string, npm: string, github: string}>
+     * @var array<int, array{key: string, nama: string, npm: string, github: ?string}>
      */
     private array $anggota = [
         ['key' => 'atika', 'nama' => 'Atika', 'npm' => '2410631170013', 'github' => null],
         ['key' => 'ratu', 'nama' => 'Ratu', 'npm' => '2410631170044', 'github' => null],
-        ['key' => 'ibnu', 'nama' => 'Ibnu', 'npm' => '2410631170075', 'github' => 'Noot002', 'avatar' => 'https://avatars.githubusercontent.com/u/186346433?s=96&v=4'],
-        ['key' => 'dean', 'nama' => 'Deandra', 'npm' => '2410631170133', 'github' => 'Redwinter666', 'avatar' => 'https://avatars.githubusercontent.com/u/142370520?s=96&v=4'],
+        ['key' => 'ibnu', 'nama' => 'Ibnu', 'npm' => '2410631170075', 'github' => 'Noot002'],
+        ['key' => 'dean', 'nama' => 'Deandra', 'npm' => '2410631170133', 'github' => 'Redwinter666'],
     ];
 
     /**

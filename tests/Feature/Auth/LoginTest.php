@@ -381,4 +381,138 @@ class LoginTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_login_berhasil_tetap_autentik_saat_membuka_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'stay-admin@contoh.id',
+            'username' => 'stay.admin',
+        ]);
+
+        $this->post('/login', [
+            'identifier' => 'stay.admin',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk();
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNotNull($admin->refresh()->active_session_id);
+    }
+
+    public function test_satu_sesi_aktif_menggusur_sesi_lama_dan_menampilkan_popup(): void
+    {
+        $user = User::factory()->pengawas()->create([
+            'email' => 'tunggal@contoh.id',
+            'username' => 'tunggal',
+        ]);
+
+        // Masuk pada perangkat pertama.
+        $this->post('/login', [
+            'identifier' => 'tunggal',
+            'password' => 'password',
+        ])->assertRedirect(route('pengawas.dashboard'));
+
+        $this->get(route('pengawas.dashboard'))->assertOk();
+
+        // Simulasikan perangkat kedua berhasil login dan menggantikan active_session_id di database.
+        User::query()
+            ->whereKey($user->getKey())
+            ->update(['active_session_id' => 'sesi-perangkat-baru-001']);
+
+        // Kosongkan cache user guard in-memory agar request HTTP baru membaca ulang data user dari database.
+        $this->app['auth']->forgetGuards();
+
+        // Permintaan berikutnya dari perangkat pertama dilempar ke login dengan popup pemberitahuan.
+        $response = $this->get(route('pengawas.dashboard'));
+
+        $response->assertRedirect(route('login'))
+            ->assertSessionHas('session_replaced', __('messages.error.auth_session_replaced'));
+
+        $this->assertGuest();
+
+        $this->followingRedirects()
+            ->from('/pengawas/dashboard')
+            ->get(route('login'))
+            ->assertOk();
+
+        $this->withSession(['session_replaced' => __('messages.error.auth_session_replaced')])
+            ->get(route('login'))
+            ->assertOk()
+            ->assertSee('id="session-replaced-dialog"', false)
+            ->assertSee('data-auto-open="true"', false)
+            ->assertSee(__('messages.error.auth_session_replaced'));
+    }
+
+    public function test_remember_me_mengatur_masa_berlaku_cookie_tujuh_hari_dan_hapus_tanpa_centang(): void
+    {
+        $user = User::factory()->admin()->create([
+            'email' => 'ingat7@contoh.id',
+            'username' => 'ingat7',
+        ]);
+
+        $response = $this->post('/login', [
+            'identifier' => 'ingat7',
+            'password' => 'password',
+            'remember' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+
+        $recallerName = auth()->guard('web')->getRecallerName();
+        $cookie = collect($response->headers->getCookies())
+            ->first(fn ($item) => $item->getName() === $recallerName);
+
+        $this->assertNotNull($cookie);
+        $this->assertGreaterThan(time() + (6 * 86400), $cookie->getExpiresTime());
+        $this->assertLessThanOrEqual(time() + (8 * 86400), $cookie->getExpiresTime());
+
+        $user->refresh();
+        $this->assertNotEmpty($user->remember_token);
+
+        // Logout lalu login tanpa remember harus menghapus remember_token lama di database.
+        $this->post('/logout')->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'identifier' => 'ingat7',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertNull($user->refresh()->remember_token);
+    }
+
+    public function test_halaman_login_menampilkan_info_daftar_akun_dan_lupa_sandi_khusus_admin(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Khusus Admin, Tata Usaha, dan Pengawas Fasilkom UNSIKA.')
+            ->assertSee('Daftar akun')
+            ->assertSee('Lupa kata sandi?')
+            ->assertSee('Mau membuat akun?')
+            ->assertSee('Kembali ke login')
+            ->assertDontSee('Tetap masuk di perangkat ini');
+
+        $this->get('/login?bantuan=daftar')
+            ->assertOk()
+            ->assertSee('Mau membuat akun?')
+            ->assertSee('Pendaftaran akun baru hanya dapat dilakukan oleh Admin.');
+
+        $this->get('/login?bantuan=lupa')
+            ->assertOk()
+            ->assertSee('Hubungi Admin Tata Usaha Fasilkom UNSIKA untuk meminta reset kata sandi.')
+            ->assertSee('kata sandi sementara');
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/login')
+            ->assertOk()
+            ->assertSee('For Fasilkom Admins, Administration Office, and Supervisors only.')
+            ->assertSee('Register account')
+            ->assertSee('Forgot password?')
+            ->assertSee('Want to create an account?')
+            ->assertSee('Follow these steps:')
+            ->assertSee('Back to sign in');
+    }
 }
