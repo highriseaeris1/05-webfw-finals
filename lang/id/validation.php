@@ -145,7 +145,8 @@ return [
         'lokasi' => 'lokasi penemuan',
         'nama_pemohon' => 'nama pemohon',
         'email' => 'email',
-        'npm_nik' => 'NPM atau NIK',
+        'npm_nik' => 'NPM atau NIP',
+        'nomor_whatsapp' => 'nomor WhatsApp',
         'foto_identitas' => 'foto KTP atau KTM',
         'foto_selfie' => 'foto selfie',
         'persetujuan' => 'persetujuan privasi',
@@ -179,11 +180,29 @@ return [
         'nama_kategori' => [
             'unique' => 'Nama kategori sudah terdaftar.',
         ],
+        'name' => [
+            'max' => 'Nama lengkap maksimal :max karakter.',
+        ],
         'email' => [
+            'email' => 'Format email tidak valid.',
+            'max' => 'Email maksimal :max karakter.',
             'unique' => 'Email sudah digunakan akun lain.',
         ],
         'username' => [
+            'max' => 'Username maksimal :max karakter.',
             'unique' => 'Username sudah digunakan akun lain.',
+        ],
+        'password' => [
+            'required' => 'Kata sandi wajib diisi.',
+            'string' => 'Kata sandi tidak valid.',
+            'min' => 'Kata sandi minimal :min karakter.',
+            'confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ],
+        'role' => [
+            'in' => 'Peran yang dipilih tidak valid.',
+        ],
+        'nomor_whatsapp' => [
+            'regex' => 'Format nomor WhatsApp tidak valid. Contoh: 081234567890.',
         ],
         'foto_identitas' => [
             'mimes' => 'Foto KTP atau KTM harus berformat JPG, JPEG, atau PNG.',

@@ -22,8 +22,15 @@ class UpdatePasswordRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Saat reset aktif oleh Admin, pengguna belum tentu tahu kata sandi
+        // lama yang sah (atau justru itulah yang direset); cukup wajibkan
+        // kata sandi baru. Di luar reset, kata sandi lama wajib benar.
+        $currentRules = $this->user()?->passwordResetAktif()
+            ? ['nullable', 'string']
+            : ['required', 'string', 'current_password'];
+
         return [
-            'current_password' => ['required', 'string', 'current_password'],
+            'current_password' => $currentRules,
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
         ];
     }

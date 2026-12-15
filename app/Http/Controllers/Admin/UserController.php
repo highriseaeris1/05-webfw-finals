@@ -7,10 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
+use App\Support\SqlLike;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -24,12 +26,12 @@ class UserController extends Controller
         $search = is_string($searchInput) ? mb_substr(trim($searchInput), 0, 100) : '';
 
         $users = User::query()
-            ->when($search !== '', function ($query) use ($search) {
+            ->when($search !== '', function ($query) use ($search): void {
                 // Kelompokkan kondisi pencarian agar tidak bercampur dengan filter lain.
-                $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search): void {
+                    SqlLike::whereContains($query, 'name', $search);
+                    SqlLike::whereContains($query, 'username', $search, 'or');
+                    SqlLike::whereContains($query, 'email', $search, 'or');
                 });
             })
             ->orderBy('name')
@@ -90,16 +92,122 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $user->update([
-            'name' => $request->validated('name'),
-            'username' => $request->validated('username'),
-            'email' => $request->validated('email'),
-            'role' => $request->validated('role'),
-        ]);
+        $actor = $request->user();
+        $roleBaru = (string) $request->validated('role');
+
+        $hasil = DB::transaction(function () use ($request, $user, $actor, $roleBaru): string {
+            // Kunci semua Admin aktif dengan urutan tetap agar penurunan peran paralel tidak menyisakan nol Admin aktif.
+            $adminAktif = User::query()
+                ->where('role', UserRole::Admin->value)
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            $target = User::query()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($target->is($actor) && $roleBaru !== UserRole::Admin->value) {
+                return 'peran-sendiri';
+            }
+
+            if ($target->role === UserRole::Admin && $target->is_active && $roleBaru !== UserRole::Admin->value && $adminAktif->count() <= 1) {
+                return 'admin-terakhir';
+            }
+
+            $roleBerubah = $target->role->value !== $roleBaru;
+
+            $atribut = [
+                'name' => $request->validated('name'),
+                'username' => $request->validated('username'),
+                'email' => $request->validated('email'),
+                'role' => $roleBaru,
+            ];
+
+            if ($roleBerubah) {
+                // Gunakan forceFill karena remember_token tidak termasuk fillable demi menjaga keamanan mass-assignment.
+                $atribut['active_session_id'] = null;
+                $atribut['remember_token'] = null;
+            }
+
+            $target->forceFill($atribut)->save();
+
+            return 'berhasil';
+        });
+
+        if ($hasil === 'peran-sendiri') {
+            return redirect()
+                ->route('admin.users.index')
+                ->withErrors(['role' => __('messages.error.cannot_change_own_role')]);
+        }
+
+        if ($hasil === 'admin-terakhir') {
+            return redirect()
+                ->route('admin.users.index')
+                ->with('error', __('messages.flash.user_last_admin_error'));
+        }
 
         return redirect()
             ->route('admin.users.index')
             ->with('status', __('messages.flash.user_updated'));
+    }
+
+    /**
+     * Mulai reset kata sandi pengguna lain (Admin saja).
+     * Pengguna target wajib mengganti kata sandi saat login berikutnya
+     * selama 30 menit; lewat itu flag kedaluwarsa sendiri.
+     */
+    public function resetPassword(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+
+        $hasil = DB::transaction(function () use ($actor, $user): array {
+            $target = User::query()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($target->is($actor)) {
+                return ['status' => 'akun-sendiri'];
+            }
+
+            // Buat kata sandi sementara 12 karakter agar pemilik akun yang lupa sandi
+            // tetap bisa login dalam 30 menit dan mencabut sesi/cookie lama sekaligus.
+            $kataSandiSementara = Str::random(12);
+
+            $target->forceFill([
+                'password' => $kataSandiSementara,
+                'password_reset_started_at' => now(),
+                'active_session_id' => null,
+                'remember_token' => null,
+            ])->save();
+
+            $identitas = $target->username
+                ? "{$target->name} (@{$target->username})"
+                : "{$target->name} ({$target->email})";
+
+            return [
+                'status' => 'berhasil',
+                'nama' => $identitas,
+                'password' => $kataSandiSementara,
+            ];
+        });
+
+        if ($hasil['status'] === 'akun-sendiri') {
+            return redirect()
+                ->route('admin.users.index')
+                ->with('error', __('messages.flash.user_cannot_reset_self'));
+        }
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('status', __('messages.flash.user_password_reset_started', ['nama' => $hasil['nama']]))
+            ->with('password_reset_info', [
+                'nama' => $hasil['nama'],
+                'password' => $hasil['password'],
+            ]);
     }
 
     /**
@@ -133,7 +241,16 @@ class UserController extends Controller
                 return 'admin-terakhir';
             }
 
-            $target->update(['is_active' => ! $target->is_active]);
+            $aktifBaru = ! $target->is_active;
+            $atribut = ['is_active' => $aktifBaru];
+
+            if (! $aktifBaru) {
+                // Gunakan forceFill agar remember_token ikut terhapus meski tidak ada di fillable.
+                $atribut['active_session_id'] = null;
+                $atribut['remember_token'] = null;
+            }
+
+            $target->forceFill($atribut)->save();
 
             return 'berhasil';
         });

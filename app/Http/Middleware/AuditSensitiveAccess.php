@@ -28,6 +28,7 @@ class AuditSensitiveAccess
         'admin.users.store' => 'user.create',
         'admin.users.update' => 'user.update',
         'admin.users.toggle-status' => 'user.toggle',
+        'admin.users.reset-password' => 'user.reset_password',
         'password.update' => 'password.update',
         'admin.barang.store' => 'barang.create',
         'admin.barang.update' => 'barang.update',

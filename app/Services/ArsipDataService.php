@@ -11,6 +11,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use SodiumException;
+use Throwable;
+use ValueError;
 use ZipArchive;
 
 /**
@@ -27,16 +30,18 @@ class ArsipDataService
 
     private const DISK_PRIVAT = 'local';
 
-    private const FOLDER_BARANG = 'arsip-barang';
+    private const DISK_PUBLIK = 'public';
+
+    private const FOLDER_BARANG = 'barang';
 
     private const FOLDER_ARSIP = 'arsip-data';
 
-    /** Batas aman: 25 berkas, masing-masing maks 5 MB, total maks 50 MB. */
-    private const MAKS_BERKAS = 25;
+    /** Batas aman: 250 berkas, masing-masing maks 5 MB, total maks 150 MB. */
+    private const MAKS_BERKAS = 250;
 
     private const MAKS_PER_BERKAS = 5120; // KB
 
-    private const MAKS_TOTAL = 51200; // KB
+    private const MAKS_TOTAL = 153600; // KB
 
     private const MIME_GAMBAR = [
         'image/jpeg' => 'jpg',
@@ -46,12 +51,17 @@ class ArsipDataService
 
     private const EKSTENSI_GAMBAR = ['jpg', 'jpeg', 'png', 'webp'];
 
+    /** Nama berkas wadah terenkripsi di dalam ZIP luar. */
+    private const BERKAS_TERENKRIPSI = 'arsip.lock';
+
+    private const ALGORITMA = 'xchacha20-poly1305-arg2id';
+
     /**
      * Bangun arsip ZIP dari data terkini dan kembalikan nama berkas.
      */
-    public function ekspor(bool $sertakanPermintaan, User $pengguna): string
+    public function ekspor(bool $sertakanPermintaan, User $pengguna, ?string $kataSandi = null): string
     {
-        $namaBerkas = 'lostfound-arsip-'.CarbonImmutable::now()->format('Ymd-His').'.zip';
+        $namaBerkas = 'lostfound-arsip-'.CarbonImmutable::now()->format('Ymd-His').'-'.bin2hex(random_bytes(3)).'.zip';
         $pathTujuan = self::FOLDER_ARSIP.'/'.$namaBerkas;
         $pathAbsolut = Storage::disk(self::DISK_PRIVAT)->path($pathTujuan);
 
@@ -105,6 +115,7 @@ class ArsipDataService
                     'kode_resi' => $p->kode_resi,
                     'nama_pemohon' => $p->nama_pemohon,
                     'email' => $p->email,
+                    'nomor_whatsapp' => $p->nomor_whatsapp,
                     'npm_nik' => $p->npm_nik,
                     'foto_identitas' => $p->foto_identitas,
                     'foto_selfie' => $p->foto_selfie,
@@ -145,10 +156,12 @@ class ArsipDataService
             $zip->addFromString('barang.json', (string) $kontenBarang);
 
             foreach ($barang as $item) {
-                if ($item->foto !== null && $item->foto !== '' && Storage::disk(self::DISK_PRIVAT)->exists($item->foto)) {
+                $pathFotoAbsolut = $this->cariPathFotoBarang($item->foto);
+
+                if ($pathFotoAbsolut !== null) {
                     $zip->addFile(
-                        Storage::disk(self::DISK_PRIVAT)->path($item->foto),
-                        'foto/'.basename($item->foto),
+                        $pathFotoAbsolut,
+                        'foto/'.basename((string) $item->foto),
                     );
                 }
             }
@@ -173,6 +186,10 @@ class ArsipDataService
             $zip->close();
         }
 
+        if ($kataSandi !== null && $kataSandi !== '') {
+            $this->enkripsiArsip($pathAbsolut, $kataSandi);
+        }
+
         return $pathTujuan;
     }
 
@@ -183,7 +200,7 @@ class ArsipDataService
      *
      * @return array{kategori: int, barang: int, permintaan: int, berkas: int}
      */
-    public function impor(string $pathArsip, string $mode, bool $sertakanPermintaan): array
+    public function impor(string $pathArsip, string $mode, bool $sertakanPermintaan, ?string $kataSandi = null): array
     {
         $pathAbsolut = Storage::disk(self::DISK_PRIVAT)->path($pathArsip);
 
@@ -197,7 +214,58 @@ class ArsipDataService
             throw new RuntimeException(__('messages.arsip.format_invalid'));
         }
 
+        $pathKerja = $pathAbsolut;
+        $pathSementaraDekripsi = null;
+
         try {
+            // Deteksi otomatis: ZIP luar hanya berisi arsip.lock berarti
+            // isinya terenkripsi dan wajib kata sandi yang benar.
+            $namaDalam = $this->namaDalamArsip($zip);
+
+            if ($namaDalam !== null) {
+                if ($kataSandi === null || $kataSandi === '') {
+                    throw new RuntimeException(__('messages.arsip.password_required'));
+                }
+
+                $infoKunci = $zip->statName($namaDalam);
+
+                if ($infoKunci === false) {
+                    throw new RuntimeException(__('messages.arsip.format_invalid'));
+                }
+
+                $this->validasiEntriZip($infoKunci, self::MAKS_TOTAL + 10240);
+
+                $isiTerenkripsi = $zip->getFromName($namaDalam);
+
+                if ($isiTerenkripsi === false) {
+                    throw new RuntimeException(__('messages.arsip.format_invalid'));
+                }
+
+                $isiZipDalam = $this->dekripsiPayload($isiTerenkripsi, $kataSandi);
+                $pathSementaraDekripsi = Storage::disk(self::DISK_PRIVAT)->path(
+                    self::FOLDER_ARSIP.'/dekripsi-'.bin2hex(random_bytes(8)).'.zip'
+                );
+
+                // Folder arsip-data mungkin belum ada di disk segar.
+                $direktoriDekripsi = dirname($pathSementaraDekripsi);
+
+                if (! is_dir($direktoriDekripsi)) {
+                    mkdir($direktoriDekripsi, 0775, true);
+                }
+
+                file_put_contents($pathSementaraDekripsi, $isiZipDalam);
+                $pathKerja = $pathSementaraDekripsi;
+                $zip->close();
+                $zip = new ZipArchive;
+
+                if ($zip->open($pathKerja) !== true) {
+                    throw new RuntimeException(__('messages.arsip.format_invalid'));
+                }
+            } elseif ($kataSandi !== null && $kataSandi !== '') {
+                // Kata sandi diberikan untuk arsip biasa: abaikan diam-diam
+                // agar alur impor lama tetap berjalan tanpa kejutan.
+            }
+
             $daftar = [];
 
             for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -218,27 +286,193 @@ class ArsipDataService
             $permintaanData = $sertakanPermintaan ? $this->bacaJson($zip, 'permintaan.json') : [];
 
             $this->validasiManifest($manifest);
-            $this->validasiSidikJari($zip, $manifest);
+            $this->validasiSidikJari($zip, $manifest, $sertakanPermintaan);
             $this->validasiKategori($kategoriData);
-            $this->validasiBarang($barangData, $kategoriData);
             $this->validasiPermintaan($permintaanData, $barangData);
+            $this->validasiBarang($barangData, $kategoriData, $sertakanPermintaan, $permintaanData);
             $this->validasiBerkasArsip($daftar, $barangData, $permintaanData);
 
             $hasil = ['kategori' => 0, 'barang' => 0, 'permintaan' => 0, 'berkas' => 0];
+            $berkasBaru = [];
+            $berkasLamaUntukHapus = [];
 
-            DB::transaction(function () use ($zip, $kategoriData, $barangData, $permintaanData, $mode, $sertakanPermintaan, &$hasil): void {
-                $pemetaanKategori = $this->imporKategori($kategoriData, $mode, $hasil);
-                $pemetaanBarang = $this->imporBarang($zip, $barangData, $pemetaanKategori, $mode, $hasil);
+            try {
+                DB::transaction(function () use (
+                    $zip,
+                    $kategoriData,
+                    $barangData,
+                    $permintaanData,
+                    $mode,
+                    $sertakanPermintaan,
+                    &$hasil,
+                    &$berkasBaru,
+                    &$berkasLamaUntukHapus
+                ): void {
+                    $pemetaanKategori = $this->imporKategori($kategoriData, $mode, $hasil);
+                    $pemetaanBarang = $this->imporBarang(
+                        $zip,
+                        $barangData,
+                        $pemetaanKategori,
+                        $mode,
+                        $hasil,
+                        $berkasBaru,
+                        $berkasLamaUntukHapus,
+                    );
 
-                if ($sertakanPermintaan) {
-                    $this->imporPermintaan($zip, $permintaanData, $pemetaanBarang, $mode, $hasil);
+                    if ($sertakanPermintaan) {
+                        $this->imporPermintaan(
+                            $zip,
+                            $permintaanData,
+                            $pemetaanBarang,
+                            $mode,
+                            $hasil,
+                            $berkasBaru,
+                            $berkasLamaUntukHapus,
+                        );
+                    }
+                });
+            } catch (Throwable $exception) {
+                // Bersihkan berkas yang baru disalin apabila transaksi basis data rollback.
+                foreach ($berkasBaru as $berkas) {
+                    Storage::disk($berkas['disk'])->delete($berkas['path']);
                 }
-            });
+
+                throw $exception;
+            }
+
+            foreach ($berkasLamaUntukHapus as $berkas) {
+                Storage::disk($berkas['disk'])->delete($berkas['path']);
+            }
 
             return $hasil;
         } finally {
             $zip->close();
+
+            if ($pathSementaraDekripsi !== null && is_file($pathSementaraDekripsi)) {
+                unlink($pathSementaraDekripsi);
+            }
         }
+    }
+
+    /**
+     * Bungkus ZIP yang baru dibangun ke wadah terenkripsi arsip.lock.
+     * Kunci diturunkan dengan Argon2id (sodium crypto_pwhash) dari kata
+     * sandi + salt acak 16 byte; isi dibaca penuh lalu ditimpa wadah baru
+     * berisi hanya arsip.lock agar tidak ada sisa plaintext.
+     */
+    private function enkripsiArsip(string $pathAbsolut, string $kataSandi): void
+    {
+        $isiZip = file_get_contents($pathAbsolut);
+
+        if ($isiZip === false || $isiZip === '') {
+            throw new RuntimeException(__('messages.error.file_store_failed'));
+        }
+
+        $salt = random_bytes(16);
+        $kunci = sodium_crypto_pwhash(
+            SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+            $kataSandi,
+            $salt,
+            SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+            SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE,
+        );
+
+        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $cipher = sodium_crypto_secretbox($isiZip, $nonce, $kunci);
+        sodium_memzero($kunci);
+
+        $wadah = json_encode([
+            'format' => 'lost-and-found-fasilkom-encrypted',
+            'algoritma' => self::ALGORITMA,
+            'salt' => base64_encode($salt),
+            'nonce' => base64_encode($nonce),
+            'payload' => base64_encode($cipher),
+        ]);
+
+        $pathBaru = $pathAbsolut.'.sementara';
+        $zip = new ZipArchive;
+
+        if ($zip->open($pathBaru, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException(__('messages.error.file_store_failed'));
+        }
+
+        try {
+            $zip->addFromString(self::BERKAS_TERENKRIPSI, (string) $wadah);
+        } finally {
+            $zip->close();
+        }
+
+        if (! @rename($pathBaru, $pathAbsolut)) {
+            if (is_file($pathBaru)) {
+                @unlink($pathBaru);
+            }
+
+            throw new RuntimeException(__('messages.error.file_store_failed'));
+        }
+    }
+
+    /**
+     * Dekripsi wadah arsip.lock menjadi isi ZIP dalam.
+     */
+    private function dekripsiPayload(string $wadahJson, string $kataSandi): string
+    {
+        $data = json_decode($wadahJson, true);
+
+        if (! is_array($data) || ($data['format'] ?? null) !== 'lost-and-found-fasilkom-encrypted' || ($data['algoritma'] ?? null) !== self::ALGORITMA) {
+            throw new RuntimeException(__('messages.arsip.format_invalid'));
+        }
+
+        $salt = base64_decode((string) ($data['salt'] ?? ''), true);
+        $nonce = base64_decode((string) ($data['nonce'] ?? ''), true);
+        $cipher = base64_decode((string) ($data['payload'] ?? ''), true);
+
+        if ($salt === false || strlen($salt) !== 16 || $nonce === false || strlen($nonce) !== SODIUM_CRYPTO_SECRETBOX_NONCEBYTES || $cipher === false || $cipher === '') {
+            throw new RuntimeException(__('messages.arsip.format_invalid'));
+        }
+
+        try {
+            $kunci = sodium_crypto_pwhash(
+                SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+                $kataSandi,
+                $salt,
+                SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+                SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE,
+            );
+
+            $isi = sodium_crypto_secretbox_open($cipher, $nonce, $kunci);
+            sodium_memzero($kunci);
+        } catch (SodiumException|ValueError) {
+            throw new RuntimeException(__('messages.arsip.format_invalid'));
+        }
+
+        if ($isi === false) {
+            throw new RuntimeException(__('messages.arsip.password_invalid'));
+        }
+
+        return $isi;
+    }
+
+    /**
+     * Kembalikan nama wadah bila ZIP luar hanya berisi arsip.lock,
+     * null bila arsip biasa. Deteksi ini yang membuat impor otomatis.
+     */
+    private function namaDalamArsip(ZipArchive $zip): ?string
+    {
+        $daftar = [];
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $info = $zip->statIndex($i);
+
+            if ($info !== false && ! str_ends_with((string) $info['name'], '/')) {
+                $daftar[] = (string) $info['name'];
+            }
+        }
+
+        if (count($daftar) === 1 && $daftar[0] === self::BERKAS_TERENKRIPSI) {
+            return $daftar[0];
+        }
+
+        return null;
     }
 
     /**
@@ -253,30 +487,49 @@ class ArsipDataService
         $totalKb = 0;
 
         foreach ($daftar as $info) {
-            $nama = (string) $info['name'];
-
-            // Tolak jalur absolut, traversal, dan pemisah Windows.
-            if (str_contains($nama, '\\') || str_starts_with($nama, '/') || preg_match('#(^|/)\.\.(/|$)#', $nama) === 1) {
-                throw new RuntimeException(__('messages.arsip.unsafe_path'));
-            }
-
-            $ukuranKb = (int) ceil(((int) $info['size']) / 1024);
+            $ukuranKb = $this->validasiEntriZip($info, self::MAKS_PER_BERKAS);
             $totalKb += $ukuranKb;
-            $ukuranKompresi = max(1, (int) ($info['comp_size'] ?? 1));
-
-            // Tolak zip bomb: berkas gambar tidak pernah mengembang ratusan kali lipat.
-            if (((int) $info['size']) > $ukuranKompresi * 100 && ((int) $info['size']) > 10240) {
-                throw new RuntimeException(__('messages.arsip.unsafe_path'));
-            }
-
-            if ($ukuranKb > self::MAKS_PER_BERKAS) {
-                throw new RuntimeException(__('messages.arsip.file_too_large', ['name' => basename($nama)]));
-            }
         }
 
         if ($totalKb > self::MAKS_TOTAL) {
             throw new RuntimeException(__('messages.arsip.archive_too_large'));
         }
+    }
+
+    /**
+     * Periksa keamanan jalur, symlink POSIX, rasio zip bomb, dan batas ukuran satu entri ZIP.
+     *
+     * @param  array<string, mixed>  $info
+     */
+    private function validasiEntriZip(array $info, int $maksPerBerkasKb): int
+    {
+        $nama = (string) ($info['name'] ?? '');
+
+        if ($nama === '' || str_contains($nama, "\0") || str_contains($nama, '\\') || str_starts_with($nama, '/') || preg_match('#(^|/)\.\.(/|$)#', $nama) === 1) {
+            throw new RuntimeException(__('messages.arsip.unsafe_path'));
+        }
+
+        $modePosix = (((int) ($info['external_attributes'] ?? 0)) >> 16) & 0170000;
+
+        if ($modePosix === 0120000) {
+            throw new RuntimeException(__('messages.arsip.unsafe_path'));
+        }
+
+        $ukuranAsli = (int) ($info['size'] ?? 0);
+        $ukuranKompresi = max(1, (int) ($info['comp_size'] ?? 1));
+
+        // Tolak zip bomb: berkas tidak boleh mengembang ratusan kali lipat secara tidak wajar.
+        if ($ukuranAsli > $ukuranKompresi * 100 && $ukuranAsli > 10240) {
+            throw new RuntimeException(__('messages.arsip.unsafe_path'));
+        }
+
+        $ukuranKb = (int) ceil($ukuranAsli / 1024);
+
+        if ($ukuranKb > $maksPerBerkasKb) {
+            throw new RuntimeException(__('messages.arsip.file_too_large', ['name' => basename($nama)]));
+        }
+
+        return $ukuranKb;
     }
 
     private function bacaJson(ZipArchive $zip, string $nama): mixed
@@ -307,17 +560,28 @@ class ArsipDataService
     }
 
     /**
-     * Periksa sidik jari SHA-256 di manifest melawan isi berkas asli.
-     * Arsip lama tanpa sidik jari tetap diterima hanya bila versi cocok.
+     * Pastikan sidik jari SHA-256 di manifest lengkap dan cocok dengan berkas JSON asli.
      *
      * @param  array<string, mixed>  $manifest
      */
-    private function validasiSidikJari(ZipArchive $zip, array $manifest): void
+    private function validasiSidikJari(ZipArchive $zip, array $manifest, bool $sertakanPermintaan): void
     {
         $sidikJari = $manifest['sha256'] ?? null;
 
         if (! is_array($sidikJari)) {
-            return;
+            throw new RuntimeException(__('messages.arsip.format_invalid'));
+        }
+
+        $wajib = ['kategori.json', 'barang.json'];
+
+        if ($sertakanPermintaan) {
+            $wajib[] = 'permintaan.json';
+        }
+
+        foreach ($wajib as $nama) {
+            if (! isset($sidikJari[$nama]) || ! is_string($sidikJari[$nama])) {
+                throw new RuntimeException(__('messages.arsip.format_invalid'));
+            }
         }
 
         foreach ($sidikJari as $nama => $nilai) {
@@ -348,8 +612,9 @@ class ArsipDataService
     /**
      * @param  array<int, mixed>  $barangData
      * @param  array<int, mixed>  $kategoriData
+     * @param  array<int, mixed>  $permintaanData
      */
-    private function validasiBarang(array $barangData, array $kategoriData): void
+    private function validasiBarang(array $barangData, array $kategoriData, bool $sertakanPermintaan, array $permintaanData): void
     {
         $idKategori = [];
 
@@ -357,6 +622,24 @@ class ArsipDataService
             if (is_array($baris) && isset($baris['id'])) {
                 $idKategori[(int) $baris['id']] = true;
             }
+        }
+
+        $barangPunyaKlaimAktif = [];
+
+        if ($sertakanPermintaan) {
+            foreach ($permintaanData as $baris) {
+                if (is_array($baris) && in_array($baris['status'] ?? null, ['diajukan', 'disetujui'], true)) {
+                    foreach ((array) ($baris['barang_ids'] ?? []) as $idBarangKlaim) {
+                        $barangPunyaKlaimAktif[(int) $idBarangKlaim] = true;
+                    }
+                }
+            }
+        }
+
+        $statusSah = ['tersedia', 'terambil', 'dimusnahkan'];
+
+        if ($sertakanPermintaan) {
+            $statusSah[] = 'diajukan';
         }
 
         foreach ($barangData as $baris) {
@@ -382,7 +665,12 @@ class ArsipDataService
                 throw new RuntimeException(__('messages.arsip.invalid_item'));
             }
 
-            if (! in_array($baris['status'], ['tersedia', 'terambil', 'dimusnahkan'], true)) {
+            if (! in_array($baris['status'], $statusSah, true)) {
+                throw new RuntimeException(__('messages.arsip.invalid_item'));
+            }
+
+            // Barang berstatus diajukan hanya sah jika memang dipasangkan dengan permintaan aktif di arsip.
+            if ($baris['status'] === 'diajukan' && ! isset($barangPunyaKlaimAktif[(int) ($baris['id'] ?? 0)])) {
                 throw new RuntimeException(__('messages.arsip.invalid_item'));
             }
 
@@ -411,10 +699,14 @@ class ArsipDataService
                 throw new RuntimeException(__('messages.arsip.invalid_request'));
             }
 
-            foreach (['nomor_permintaan', 'kode_resi', 'nama_pemohon', 'status'] as $kolom) {
+            foreach (['nomor_permintaan', 'kode_resi', 'nama_pemohon', 'email', 'npm_nik', 'status'] as $kolom) {
                 if (! isset($baris[$kolom]) || ! is_string($baris[$kolom]) || trim($baris[$kolom]) === '') {
                     throw new RuntimeException(__('messages.arsip.invalid_request'));
                 }
+            }
+
+            if (isset($baris['nomor_whatsapp']) && (! is_string($baris['nomor_whatsapp']) || mb_strlen($baris['nomor_whatsapp']) > 20)) {
+                throw new RuntimeException(__('messages.arsip.invalid_request'));
             }
 
             if (! in_array($baris['status'], ['diajukan', 'disetujui', 'diambil', 'ditolak'], true)) {
@@ -548,10 +840,19 @@ class ArsipDataService
      * @param  array<int, mixed>  $barangData
      * @param  array<int, int>  $pemetaanKategori
      * @param  array{kategori: int, barang: int, permintaan: int, berkas: int}  $hasil
+     * @param  array<int, array{disk: string, path: string}>  $berkasBaru
+     * @param  array<int, array{disk: string, path: string}>  $berkasLamaUntukHapus
      * @return array<int, int>
      */
-    private function imporBarang(ZipArchive $zip, array $barangData, array $pemetaanKategori, string $mode, array &$hasil): array
-    {
+    private function imporBarang(
+        ZipArchive $zip,
+        array $barangData,
+        array $pemetaanKategori,
+        string $mode,
+        array &$hasil,
+        array &$berkasBaru,
+        array &$berkasLamaUntukHapus,
+    ): array {
         $pemetaan = [];
 
         foreach ($barangData as $baris) {
@@ -561,8 +862,6 @@ class ArsipDataService
             $barang = $idLama !== null && $mode === 'timpa'
                 ? Barang::query()->find($idLama)
                 : null;
-
-            $barang ??= new Barang;
 
             // Mode abaikan: barang dengan ID lama yang sudah ada dilewati total,
             // tidak ditimpa sebagian dan fotonya tidak disentuh.
@@ -576,11 +875,24 @@ class ArsipDataService
                 }
             }
 
+            $barang ??= new Barang;
+            $fotoSebelumnya = $barang->foto;
             $pathFoto = null;
 
             if (! empty($baris['foto'])) {
-                $pathFoto = $this->salinGambar($zip, 'foto/'.basename((string) $baris['foto']), self::FOLDER_BARANG);
+                // Foto barang disajikan lewat katalog publik sehingga wajib berada di disk publik.
+                $pathFoto = $this->salinGambar(
+                    $zip,
+                    'foto/'.basename((string) $baris['foto']),
+                    self::FOLDER_BARANG,
+                    self::DISK_PUBLIK,
+                );
+                $berkasBaru[] = ['disk' => self::DISK_PUBLIK, 'path' => $pathFoto];
                 $hasil['berkas']++;
+
+                if ($fotoSebelumnya !== null && $fotoSebelumnya !== '') {
+                    $berkasLamaUntukHapus[] = ['disk' => self::DISK_PUBLIK, 'path' => $fotoSebelumnya];
+                }
             }
 
             $barang->fill([
@@ -610,9 +922,20 @@ class ArsipDataService
      * @param  array<int, mixed>  $permintaanData
      * @param  array<int, int>  $pemetaanBarang
      * @param  array{kategori: int, barang: int, permintaan: int, berkas: int}  $hasil
+     * @param  array<int, array{disk: string, path: string}>  $berkasBaru
+     * @param  array<int, array{disk: string, path: string}>  $berkasLamaUntukHapus
      */
-    private function imporPermintaan(ZipArchive $zip, array $permintaanData, array $pemetaanBarang, string $mode, array &$hasil): void
-    {
+    private function imporPermintaan(
+        ZipArchive $zip,
+        array $permintaanData,
+        array $pemetaanBarang,
+        string $mode,
+        array &$hasil,
+        array &$berkasBaru,
+        array &$berkasLamaUntukHapus,
+    ): void {
+        $idUserValid = User::query()->pluck('id')->all();
+
         foreach ($permintaanData as $baris) {
             $idLama = isset($baris['id']) ? (int) $baris['id'] : null;
 
@@ -638,28 +961,57 @@ class ArsipDataService
             $pathSelfie = $permintaan->foto_selfie;
 
             if (! empty($baris['foto_identitas'])) {
-                $pathIdentitas = $this->salinGambar($zip, 'berkas/'.basename((string) $baris['foto_identitas']), 'pengajuan/identitas');
+                $pathBaruIdentitas = $this->salinGambar(
+                    $zip,
+                    'berkas/'.basename((string) $baris['foto_identitas']),
+                    'pengajuan/identitas',
+                    self::DISK_PRIVAT,
+                );
+                $berkasBaru[] = ['disk' => self::DISK_PRIVAT, 'path' => $pathBaruIdentitas];
+
+                if ($pathIdentitas !== null && $pathIdentitas !== '') {
+                    $berkasLamaUntukHapus[] = ['disk' => self::DISK_PRIVAT, 'path' => $pathIdentitas];
+                }
+
+                $pathIdentitas = $pathBaruIdentitas;
                 $hasil['berkas']++;
             }
 
             if (! empty($baris['foto_selfie'])) {
-                $pathSelfie = $this->salinGambar($zip, 'berkas/'.basename((string) $baris['foto_selfie']), 'pengajuan/selfie');
+                $pathBaruSelfie = $this->salinGambar(
+                    $zip,
+                    'berkas/'.basename((string) $baris['foto_selfie']),
+                    'pengajuan/selfie',
+                    self::DISK_PRIVAT,
+                );
+                $berkasBaru[] = ['disk' => self::DISK_PRIVAT, 'path' => $pathBaruSelfie];
+
+                if ($pathSelfie !== null && $pathSelfie !== '') {
+                    $berkasLamaUntukHapus[] = ['disk' => self::DISK_PRIVAT, 'path' => $pathSelfie];
+                }
+
+                $pathSelfie = $pathBaruSelfie;
                 $hasil['berkas']++;
             }
+
+            $diprosesOleh = isset($baris['diproses_oleh']) && in_array((int) $baris['diproses_oleh'], $idUserValid, true)
+                ? (int) $baris['diproses_oleh']
+                : null;
 
             $permintaan->fill([
                 'nomor_permintaan' => $baris['nomor_permintaan'],
                 'kode_resi' => $baris['kode_resi'],
                 'nama_pemohon' => $baris['nama_pemohon'],
-                'email' => $baris['email'] ?? null,
-                'npm_nik' => $baris['npm_nik'] ?? null,
+                'email' => $baris['email'],
+                'nomor_whatsapp' => $baris['nomor_whatsapp'] ?? null,
+                'npm_nik' => $baris['npm_nik'],
                 'foto_identitas' => $pathIdentitas,
                 'foto_selfie' => $pathSelfie,
                 'status' => $baris['status'],
                 'alasan_admin' => $baris['alasan_admin'] ?? null,
                 'tanggal_pengajuan' => $baris['tanggal_pengajuan'] ?? now(),
                 'consent_at' => $baris['consent_at'] ?? null,
-                'diproses_oleh' => $baris['diproses_oleh'] ?? null,
+                'diproses_oleh' => $diprosesOleh,
                 'tanggal_diproses' => $baris['tanggal_diproses'] ?? null,
             ]);
             $permintaan->save();
@@ -685,10 +1037,28 @@ class ArsipDataService
     }
 
     /**
-     * Salin satu berkas gambar dari arsip ke disk dengan nama acak.
+     * Cari berkas foto barang di disk publik lalu jatuhkan ke disk privat untuk data arsip lama.
+     */
+    private function cariPathFotoBarang(?string $path): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        foreach ([self::DISK_PUBLIK, self::DISK_PRIVAT] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return Storage::disk($disk)->path($path);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Salin satu berkas gambar dari arsip ke disk tujuan dengan nama acak.
      * Isi divalidasi dengan magic bytes agar bukan skrip terselubung.
      */
-    private function salinGambar(ZipArchive $zip, string $namaDiArsip, string $folderTujuan): string
+    private function salinGambar(ZipArchive $zip, string $namaDiArsip, string $folderTujuan, string $diskTujuan): string
     {
         $isi = $zip->getFromName($namaDiArsip);
 
@@ -705,7 +1075,7 @@ class ArsipDataService
         $ekstensi = self::MIME_GAMBAR[$mime] ?? 'jpg';
         $namaBaru = $folderTujuan.'/'.bin2hex(random_bytes(16)).'.'.$ekstensi;
 
-        Storage::disk(self::DISK_PRIVAT)->put($namaBaru, $isi);
+        Storage::disk($diskTujuan)->put($namaBaru, $isi);
 
         return $namaBaru;
     }

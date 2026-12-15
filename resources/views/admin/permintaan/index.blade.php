@@ -156,38 +156,28 @@
 
                                 @if ($bisaAksi)
                                     <td class="lf-col-actions">
-                                        <div class="flex-wrap">
-                                            <a class="lf-btn lf-btn-secondary !min-h-8 !px-3 !text-xs" href="{{ route('admin.permintaan.berkas.show', $item) }}">
-                                                {{ __('ui.admin.permintaan.verify_title') }}
-                                            </a>
-
+                                        <div class="flex flex-wrap items-center gap-2">
                                             @if ($item->status === \App\Enums\StatusPermintaan::Diajukan)
-                                                <form method="POST" action="{{ route('admin.permintaan.setujui', $item) }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button class="lf-btn !min-h-8 !px-3 !text-xs" type="submit">{{ __('ui.admin.permintaan.approve') }}</button>
-                                                </form>
+                                                {{-- Setujui atau tolak hanya dilakukan setelah Admin memeriksa data dan berkas pengaju di halaman verifikasi. --}}
+                                                <a class="lf-btn !min-h-8 !px-3 !text-xs" href="{{ route('admin.permintaan.berkas.show', $item) }}">
+                                                    {{ __('ui.admin.permintaan.verify_title') }}
+                                                </a>
+                                            @else
+                                                <a class="lf-btn lf-btn-secondary !min-h-8 !px-3 !text-xs" href="{{ route('admin.permintaan.berkas.show', $item) }}">
+                                                    {{ __('ui.dashboard.pending_requests_inspect') }}
+                                                </a>
 
-                                                <details class="text-left">
-                                                    <summary class="cursor-pointer text-xs font-semibold text-[var(--status-danger-text)]">{{ __('ui.admin.permintaan.reject') }}</summary>
-                                                    <form method="POST" action="{{ route('admin.permintaan.tolak', $item) }}" class="mt-2 flex flex-col gap-2">
+                                                @if ($item->status === \App\Enums\StatusPermintaan::Disetujui)
+                                                    <form method="POST" action="{{ route('admin.permintaan.diambil', $item) }}">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <label class="sr-only" for="alasan-admin-{{ $item->id }}">{{ __('ui.admin.permintaan.reject_reason_label') }}</label>
-                                                        <textarea id="alasan-admin-{{ $item->id }}" name="alasan_admin" rows="2" minlength="5" maxlength="1000" required placeholder="{{ __('ui.admin.permintaan.reject_reason_placeholder') }}" class="lf-textarea !min-h-16 w-56 !text-xs"></textarea>
-                                                        <button class="lf-btn lf-btn-secondary !min-h-8 !px-3 !text-xs" type="submit">{{ __('ui.common.send') }}</button>
+                                                        <button class="lf-btn !min-h-8 !px-3 !text-xs" type="submit">{{ __('ui.admin.permintaan.mark_collected') }}</button>
                                                     </form>
-                                                </details>
-                                            @elseif ($item->status === \App\Enums\StatusPermintaan::Disetujui)
-                                                <form method="POST" action="{{ route('admin.permintaan.diambil', $item) }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button class="lf-btn !min-h-8 !px-3 !text-xs" type="submit">{{ __('ui.admin.permintaan.mark_collected') }}</button>
-                                                </form>
-                                            @elseif ($item->status === \App\Enums\StatusPermintaan::Diambil)
-                                                <span class="text-xs tabular-nums text-[var(--text-muted)]">{{ $item->tanggal_diproses?->translatedFormat('d/m/Y H:i') ?? __('ui.admin.permintaan.mark_collected') }}</span>
-                                            @else
-                                                <span class="text-xs text-[var(--text-muted)]" title="{{ $item->alasan_admin }}">{{ \Illuminate\Support\Str::limit($item->alasan_admin ?? $item->status->label(), 40) }}</span>
+                                                @elseif ($item->status === \App\Enums\StatusPermintaan::Diambil)
+                                                    <span class="text-xs tabular-nums text-[var(--text-muted)]">{{ $item->tanggal_diproses?->translatedFormat('d/m/Y H:i') ?? __('ui.admin.permintaan.mark_collected') }}</span>
+                                                @else
+                                                    <span class="text-xs text-[var(--text-muted)]" title="{{ $item->alasan_admin }}">{{ \Illuminate\Support\Str::limit($item->alasan_admin ?? $item->status->label(), 40) }}</span>
+                                                @endif
                                             @endif
                                         </div>
                                     </td>

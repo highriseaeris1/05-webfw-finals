@@ -18,9 +18,7 @@ class DashboardController extends Controller
      */
     public function index(Request $request): RedirectResponse
     {
-        return redirect()->route(
-            $request->user()->isAdmin() ? 'admin.dashboard' : 'pengawas.dashboard'
-        );
+        return redirect()->to($request->user()->dashboardRoute());
     }
 
     /**

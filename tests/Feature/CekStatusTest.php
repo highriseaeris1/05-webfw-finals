@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Barang;
+use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -93,5 +97,30 @@ class CekStatusTest extends TestCase
         $response->assertSessionHasErrors([
             'kode_resi' => 'Format kode resi tidak valid. Contoh: LF-99991120-001.',
         ]);
+    }
+
+    public function test_cek_status_menampilkan_foto_barang_yang_diajukan(): void
+    {
+        Storage::fake('public');
+
+        $foto = UploadedFile::fake()->image('pensil.jpg', 400, 400)->store('barang', 'public');
+        $barang = Barang::factory()->create([
+            'nama_barang' => 'Pensil Biru',
+            'foto' => $foto,
+        ]);
+        $permintaan = Permintaan::factory()->create([
+            'kode_resi' => 'LF-20261215-0099',
+            'nomor_permintaan' => 'REQ-0099',
+        ]);
+
+        DetailPermintaan::create([
+            'permintaan_id' => $permintaan->getKey(),
+            'barang_id' => $barang->getKey(),
+        ]);
+
+        $this->get(route('pengajuan.cek-status', ['kode_resi' => 'LF-20261215-0099']))
+            ->assertOk()
+            ->assertSee('Pensil Biru')
+            ->assertSee($foto);
     }
 }

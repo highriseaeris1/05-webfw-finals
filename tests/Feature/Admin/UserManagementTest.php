@@ -997,4 +997,50 @@ class UserManagementTest extends TestCase
 
         $this->assertAuthenticatedAs($target->fresh());
     }
+
+    public function test_perubahan_peran_dan_penonaktifan_mencabut_sesi_aktif_serta_pencarian_aman_wildcard(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->pengawas()->create([
+            'name' => 'Akun Uji Sesi',
+            'username' => 'uji.sesi',
+            'email' => 'uji.sesi@contoh.id',
+            'active_session_id' => 'token-sesi-lama',
+            'remember_token' => 'token-remember-lama',
+        ]);
+
+        // Karakter wildcard % tidak boleh memunculkan akun yang tidak memuat karakter literal %.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['q' => '%']))
+            ->assertOk()
+            ->assertDontSee('uji.sesi@contoh.id');
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $target), $this->dataPerubahan([
+                'name' => $target->name,
+                'username' => $target->username,
+                'email' => $target->email,
+                'role' => UserRole::Admin->value,
+            ]))
+            ->assertRedirect(route('admin.users.index'));
+
+        $target->refresh();
+        $this->assertNull($target->active_session_id);
+        $this->assertNull($target->remember_token);
+
+        $target->update([
+            'active_session_id' => 'token-baru',
+            'remember_token' => 'remember-baru',
+            'role' => UserRole::Pengawas->value,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.toggle-status', $target))
+            ->assertRedirect(route('admin.users.index'));
+
+        $target->refresh();
+        $this->assertFalse($target->is_active);
+        $this->assertNull($target->active_session_id);
+        $this->assertNull($target->remember_token);
+    }
 }

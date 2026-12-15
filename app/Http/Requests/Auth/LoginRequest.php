@@ -59,13 +59,22 @@ class LoginRequest extends FormRequest
         return 'login:'.Str::lower((string) $this->input('identifier')).'|'.(string) $this->ip();
     }
 
+    /**
+     * Batas percobaan lintas IP agar satu akun tidak bisa diserang dari banyak IP sekaligus.
+     */
+    public function kunciPercobaanAkun(): string
+    {
+        return 'login-account:'.Str::lower((string) $this->input('identifier'));
+    }
+
     public function authenticate(): void
     {
         $identifier = (string) $this->input('identifier');
         $password = (string) $this->input('password');
         $kunci = $this->kunciPercobaan();
+        $kunciAkun = $this->kunciPercobaanAkun();
 
-        if (RateLimiter::tooManyAttempts($kunci, 5)) {
+        if (RateLimiter::tooManyAttempts($kunci, 5) || RateLimiter::tooManyAttempts($kunciAkun, 15)) {
             throw ValidationException::withMessages([
                 'auth' => __('messages.error.auth_too_many_attempts'),
             ]);
@@ -79,8 +88,10 @@ class LoginRequest extends FormRequest
 
         $berhasil = false;
 
+        $ingatSaya = $this->boolean('remember');
+
         foreach ($fields as $field) {
-            if (Auth::attempt([$field => $identifier, 'password' => $password])) {
+            if (Auth::attempt([$field => $identifier, 'password' => $password], $ingatSaya)) {
                 $berhasil = true;
                 break;
             }
@@ -88,6 +99,7 @@ class LoginRequest extends FormRequest
 
         if (! $berhasil) {
             RateLimiter::hit($kunci, 900);
+            RateLimiter::hit($kunciAkun, 900);
 
             throw ValidationException::withMessages([
                 'auth' => __('messages.error.auth_credentials_invalid'),
@@ -97,6 +109,7 @@ class LoginRequest extends FormRequest
         $user = Auth::user();
 
         RateLimiter::clear($kunci);
+        RateLimiter::clear($kunciAkun);
 
         if (! $user->isActive()) {
             Auth::logout();

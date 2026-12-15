@@ -17,7 +17,7 @@ class BerkasPermintaanController extends Controller
      */
     public function show(Permintaan $permintaan): View
     {
-        $permintaan->load('detailPermintaan.barang');
+        $permintaan->load(['detailPermintaan.barang.kategori', 'pemroses']);
 
         return view('admin.permintaan.berkas', [
             'permintaan' => $permintaan,
@@ -44,7 +44,16 @@ class BerkasPermintaanController extends Controller
 
     private function berkasAda(?string $path): bool
     {
-        return $path !== null && $path !== '' && Storage::disk(self::DISK)->exists($path);
+        if ($path === null || $path === '' || str_contains($path, '..') || str_contains($path, '\\')) {
+            return false;
+        }
+
+        // Pastikan hanya folder berkas pengajuan privat yang boleh diakses controller ini.
+        if (! str_starts_with($path, 'pengajuan/identitas/') && ! str_starts_with($path, 'pengajuan/selfie/')) {
+            return false;
+        }
+
+        return Storage::disk(self::DISK)->exists($path);
     }
 
     private function tampilkanBerkas(?string $path, string $label): StreamedResponse

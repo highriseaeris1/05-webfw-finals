@@ -25,6 +25,7 @@ class ImportArsipRequest extends FormRequest
             'arsip' => ['required', 'file', 'mimes:zip', 'max:25600'],
             'mode' => ['required', 'in:timpa,abaikan'],
             'sertakan_permintaan' => ['sometimes', 'boolean'],
+            'kata_sandi' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -33,8 +34,11 @@ class ImportArsipRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $kataSandi = $this->input('kata_sandi');
+
         $this->merge([
             'sertakan_permintaan' => $this->boolean('sertakan_permintaan'),
+            'kata_sandi' => is_string($kataSandi) && trim($kataSandi) !== '' ? trim($kataSandi) : null,
         ]);
     }
 }

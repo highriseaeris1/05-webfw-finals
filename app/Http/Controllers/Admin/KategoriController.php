@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreKategoriRequest;
 use App\Http\Requests\Admin\UpdateKategoriRequest;
 use App\Models\Kategori;
+use App\Support\SqlLike;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class KategoriController extends Controller
         $kategori = Kategori::query()
             ->withCount('barang')
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where('nama_kategori', 'like', "%{$search}%");
+                SqlLike::whereContains($query, 'nama_kategori', $search);
             })
             ->orderBy('nama_kategori')
             ->paginate(10)

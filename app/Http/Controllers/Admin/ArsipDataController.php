@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\EksporArsipRequest;
 use App\Http\Requests\Admin\ImportArsipRequest;
 use App\Services\ArsipDataService;
 use App\Services\AuditLogger;
@@ -30,17 +31,21 @@ class ArsipDataController extends Controller
     /**
      * Unduh arsip ZIP berisi data master dan foto barang.
      */
-    public function ekspor(): BinaryFileResponse
+    public function ekspor(EksporArsipRequest $request): BinaryFileResponse
     {
-        $sertakanPermintaan = filter_var(request()->query('sertakan_permintaan'), FILTER_VALIDATE_BOOLEAN);
+        $validated = $request->validated();
+        $sertakanPermintaan = (bool) ($validated['sertakan_permintaan'] ?? false);
+        $kataSandi = $validated['kata_sandi'] ?? null;
 
         // Audit dicatat sebelum berkas dikirim agar ekspor sensitif
         // selalu punya jejak meskipun unduhan terputus di tengah jalan.
+        // Kata sandi TIDAK pernah dicatat; hanya status terenkripsi.
         $this->audit->catat('arsip.ekspor', metadata: [
             'sertakan_permintaan' => $sertakanPermintaan,
+            'terenkripsi' => $kataSandi !== null,
         ]);
 
-        $path = $this->arsip->ekspor($sertakanPermintaan, request()->user());
+        $path = $this->arsip->ekspor($sertakanPermintaan, $request->user(), $kataSandi);
 
         return response()->download(
             Storage::disk('local')->path($path),
@@ -64,6 +69,9 @@ class ArsipDataController extends Controller
                 $pathSementara,
                 (string) $validated['mode'],
                 (bool) ($validated['sertakan_permintaan'] ?? false),
+                isset($validated['kata_sandi']) && trim((string) $validated['kata_sandi']) !== ''
+                    ? trim((string) $validated['kata_sandi'])
+                    : null,
             );
 
             $this->audit->catat('arsip.impor', metadata: [

@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Enums\StatusBarang;
 use App\Enums\StatusPermintaan;
+use App\Enums\StatusUsulanPemusnahan;
 use App\Models\Barang;
 use App\Models\DetailPermintaan;
 use App\Models\Permintaan;
+use App\Models\User;
+use App\Models\UsulanPemusnahan;
 use App\Services\PengajuanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -44,6 +47,8 @@ class PengajuanTest extends TestCase
         $response->assertOk();
         $response->assertSee('Proyektor Epson');
         $response->assertSee('Ajukan Pengambilan Barang');
+        $response->assertSee('NPM atau NIP');
+        $response->assertDontSee('NPM atau NIK');
     }
 
     public function test_form_pengajuan_404_untuk_barang_tidak_tersedia(): void
@@ -80,6 +85,7 @@ class PengajuanTest extends TestCase
         $this->get(route('pengajuan.berhasil'))
             ->assertOk()
             ->assertSee($permintaan->kode_resi)
+            ->assertSee('hanya tersimpan di browser perangkat ini')
             ->assertSee('lf_riwayat', false);
     }
 
@@ -202,6 +208,28 @@ class PengajuanTest extends TestCase
         $this->assertDatabaseCount('permintaan', 0);
         $this->assertDatabaseCount('detail_permintaan', 0);
         $this->assertSame(StatusBarang::Tersedia, $barang->refresh()->status);
+        $this->assertSame([], Storage::disk('local')->allFiles('pengajuan'));
+    }
+
+    public function test_pengajuan_ditolak_jika_barang_memiliki_usulan_pemusnahan_aktif(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $barang = Barang::factory()->create([
+            'status' => StatusBarang::Tersedia->value,
+        ]);
+
+        UsulanPemusnahan::create([
+            'barang_id' => $barang->getKey(),
+            'diajukan_oleh' => $admin->getKey(),
+            'status' => StatusUsulanPemusnahan::Diajukan->value,
+            'alasan' => 'Sudah melampaui masa simpan.',
+            'tanggal_pengajuan' => now(),
+        ]);
+
+        $this->post(route('pengajuan.store', $barang), $this->dataPengajuan())
+            ->assertSessionHasErrors('barang');
+
+        $this->assertDatabaseCount('permintaan', 0);
         $this->assertSame([], Storage::disk('local')->allFiles('pengajuan'));
     }
 

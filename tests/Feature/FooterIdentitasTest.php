@@ -74,6 +74,8 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('footer-identitas', false)
             ->assertSee('images/unsika-emblem.png', false)
             ->assertSee('Universitas Singaperbangsa Karawang')
+            ->assertSee('Fakultas Ilmu Komputer, Universitas Singaperbangsa Karawang')
+            ->assertSee('Jl. H.S. Ronggowaluyo, Puseurjaya, Telukjambe Timur, Karawang, Jawa Barat 41363')
             ->assertSee('Tata Usaha Fakultas Ilmu Komputer')
             ->assertSee('Fasilkom UNSIKA')
             ->assertSee('fasilkom@unsika.ac.id')
@@ -111,6 +113,9 @@ class FooterIdentitasTest extends TestCase
         $response->assertOk()
             ->assertSee('https://github.com/highriseaeris1', false)
             ->assertSee('Angkatan 2024')
+            ->assertSee('Prodi Informatika')
+            ->assertSee('Dibuat untuk Fasilkom oleh Fasilkom')
+            ->assertSee('Fasilkom UNSIKA')
             ->assertSee('Atika')
             ->assertSee('2410631170013')
             ->assertSee('Ratu')
@@ -126,11 +131,21 @@ class FooterIdentitasTest extends TestCase
             ->assertDontSee('@highriseaeris1')
             ->assertDontSee('github.com/atikasarii', false)
             ->assertDontSee('github.com/who-ratuu', false)
+            ->assertDontSee('lf-team-steward', false)
+            ->assertDontSee('lf-team-watcher', false)
             ->assertDontSee('Leader')
             ->assertDontSee('Ketua')
             ->assertDontSee('Koordinator');
 
-        $this->assertStringContainsString('lf-team-member__avatar--initials', (string) $response->getContent());
+        $html = (string) $response->getContent();
+        $this->assertStringContainsString('lf-team-member__avatar--initials', $html);
+        $this->assertStringContainsString('lf-team-ambience', $html);
+        $this->assertStringContainsString('data-credit-easter', $html);
+        $this->assertLessThan(
+            strpos($html, 'Atika'),
+            strpos($html, 'https://github.com/highriseaeris1'),
+            'Profil pemelihara harus tampil pada urutan teratas daftar tim.',
+        );
     }
 
     public function test_footer_identitas_berbahasa_inggris_setelah_ganti_locale(): void
@@ -166,6 +181,11 @@ class FooterIdentitasTest extends TestCase
             ->assertSee('https://www.instagram.com/fasilkomunsika/', false)
             ->assertSee('tel:+6287896314494', false)
             ->assertSee('mailto:fasilkom@unsika.ac.id', false)
+            ->assertSee('https://cs.unsika.ac.id', false)
+            ->assertSee('https://unsika.ac.id', false)
+            ->assertSee('cs.unsika.ac.id')
+            ->assertSee('unsika.ac.id')
+            ->assertDontSee('lf-team-ambience', false)
             ->assertDontSee('https://www.instagram.com/official.unsika/', false)
             ->assertDontSee('https://www.youtube.com/@unsikaofficial6229', false);
     }

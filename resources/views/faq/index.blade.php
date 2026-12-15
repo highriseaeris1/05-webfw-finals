@@ -8,6 +8,8 @@
 @include('partials.public-header')
 
 <main class="lf-container lf-faq-page">
+    <a class="lf-link mb-4 inline-block text-[13px]" href="{{ route('beranda') }}">&larr; {{ __('ui.team.back_home') }}</a>
+
     <header class="lf-faq-page__head">
         <h1 class="lf-faq-page__title">{{ __('ui.faq.heading') }}</h1>
         <p class="lf-faq-page__lead">{{ __('ui.faq.intro') }}</p>

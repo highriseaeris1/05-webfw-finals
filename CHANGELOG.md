@@ -1,88 +1,32 @@
 # Changelog
 
-## [Unreleased] — 2026-12-06
+## [1.0.0] - 2026-12-14 (Final Hotfix Release)
 
-### Changed
+### Ditambahkan
+- Dukungan **nomor WhatsApp aktif (opsional)** pada formulir klaim pengajuan (`nomor_whatsapp`), tampilan verifikasi Admin, dan impor/ekspor arsip ZIP.
+- Mekanisme **reset kata sandi oleh Admin** untuk akun lain dengan sandi sementara acak 12 karakter, jendela pembaruan wajib 30 menit, serta panduan khusus pada panel bantuan halaman login.
+- Penegakan **satu sesi aktif per pengguna** (`EnsureSingleSession`) dengan dialog pemberitahuan saat sesi digantikan oleh perangkat lain serta pengaturan batas masa berlaku cookie "Ingat saya" (7 hari).
+- **Ekspor dan impor arsip ZIP terenkripsi opsional** (`arsip.lock`) memakai `Argon2id` + `XChaCha20-Poly1305` dan deteksi arsip terenkripsi otomatis di sisi klien dengan prompt kata sandi.
+- Indikator foto profil staf pada sidebar dan tabel kelola pengguna melalui proxy terautentikasi (`/panel/users/{user}/avatar`) dengan resolusi berurutan Google -> Gravatar -> placeholder inisial.
+- Halaman `/faq` dan `/tim-pengembang` beserta latar ambient statis pada hero beranda dan animasi latar halus pada halaman tim.
+- Dialog "Tentang aplikasi" di sidebar khusus Admin dan penguatan pembatas percobaan login (`throttle` per IP, per IP+akun, dan lintas-IP per akun).
+- Skrip DX Composer (`composer check`, `composer lint`, `composer lint:fix`).
 
-- Footer identitas kelompok didesain ulang (dua kolom + kartu anggota) dan hanya dimuat
-  di halaman publik/auth; panel admin/pengawas tidak lagi menampilkan footer.
+### Diperbaiki dan Ditingkatkan
+- Alur verifikasi klaim: tombol **Setujui** dan **Tolak** dipindahkan ke dalam halaman pemeriksaan berkas pengaju (`admin.permintaan.berkas.show`) lengkap dengan rincian WhatsApp dan foto barang temuan, sehingga Admin meninjau data pemohon terlebih dahulu sebelum mengambil keputusan.
+- Penampilan status permintaan (`Diajukan`, `Disetujui`, `Diambil`, `Ditolak`) di halaman `/cek-status` dan Panduan menjadi lebih jelas dengan kontras tinggi dan jarak tipografi yang bersih.
+- Tata letak tombol lipat sidebar dipindahkan menyatu di header brand, perbaikan skala halaman `/cek-status`, penyesuaian foto barang di sidebar formulir klaim, dan perbaikan margin `.lf-definition-grid`.
+- Sinkronisasi penyimpanan foto barang pada `ArsipDataService` ke disk `public` (`barang/...`), pembersihan otomatis berkas baru jika transaksi impor gagal, validasi POSIX symlink & SIDIK JARI `sha256` wajib pada arsip, serta perbaikan pembacaan Central Directory ZIP berbasis ekor berkas di frontend.
+- Pencabutan `active_session_id` dan `remember_token` memakai `forceFill()` ketika peran berubah, akun dinonaktifkan, kata sandi diganti, atau reset sandi dimulai.
+- Proteksi transaksi dan `lockForUpdate()` pada `UserController::update()`, `BarangController::update()`, konfirmasi ketiadaan usulan pemusnahan aktif saat klaim di `PengajuanService`, pengurutan `LENGTH` pada `KodePermintaanGenerator`, serta sanitasi whitespace awal pada formula Excel dan pencarian wildcard aman melalui `App\Support\SqlLike`.
+- Penerapan global `ContentSecurityPolicy` dan `SecurityHeaders` di `bootstrap/app.php` sehingga halaman galat (seperti 404) tetap menerima header keamanan.
+- Konsolidasi dokumentasi akhir untuk pengguna, operator, dan pengembang (penghapusan `docs/archive/`, `docs/qa/`, dan catatan pengembangan historis).
 
-### Fixed
+## [0.9.0] - 2026-12-05
 
-- Footer identitas kini mengikuti tema terang/gelap. Warna dipindah dari inline style ke
-  `resources/css/app.css` dengan aturan `html.dark .footer-identitas`.
+- Peluncuran fitur inti katalog, pengajuan klaim publik, viewer berkas privat, pemantauan umur barang dan pemusnahan, ekspor PDF/Excel laporan Pengawas, serta tema terang/gelap dan dua bahasa (ID/EN).
+- Penyediaan konfigurasi Docker PHP 8.4 + Apache + MySQL 8.4, skrip helper lokal Linux, skrip backup terenkripsi, halaman galat terpadu, serta pipeline GitHub Actions CI.
 
-## [Final Release] — 2026-12-05
+## [0.8.0] - 2026-11-30
 
-### Added
-
-- Katalog publik, pengajuan pengambilan, cek resi, dark mode otomatis + toggle.
-- Dashboard Admin/Pengawas, laporan PDF/Excel, riwayat, pemusnahan, umur barang.
-- Viewer identitas privat dan upload foto barang.
-- Footer identitas kelompok (`Lost & Found` + 4 anggota/NPM) di semua layout
-  publik/panel/auth, tampil tepat satu kali per halaman.
-- Kolom `barang.lokasi_penemuan` + filter lokasi (datalist) khusus admin.
-- Halaman error 404/419/429/500/503 dengan layout aplikasi.
-- Script backup database + storage (`scripts/backup/backup.sh`), contoh systemd timer,
-  dan CI MySQL 8.4 + smoke test image Docker.
-- `DemoBerkasSeeder` 60 file contoh; data seed deterministik.
-- Audit log akses/aksi sensitif; consent pemrosesan data; nama cek resi disamarkan.
-- CSP nonce, security headers, rate limit, sanitasi formula Excel.
-- Docker PHP 8.4 + Apache + MySQL 8.4, CI GitHub Actions, Dependabot, contoh Nginx TLS.
-- Helper database SQLite/MySQL untuk Linux.
-- Dokumentasi lengkap di `docs/`; dokumentasi lama diarsipkan di `docs/archive/`.
-
-### Changed
-
-- PHP minimum menjadi 8.4.1 (selaras Symfony 8).
-- `barang.nama_penemu` menjadi **opsional** (nullable); foto barang **wajib** saat tambah
-  dan wajib saat edit hanya bila barang belum punya foto.
-- `lokasi_penemuan` wajib saat tambah, opsional saat edit, dan tidak tampil ke pengunjung.
-- `laravel/tinker` pindah ke `require-dev`.
-- Seeder demo dilewati di production pada setiap seeder demo, bukan hanya `DatabaseSeeder`.
-- Docker berjalan sebagai `www-data`, port internal 8080, healthcheck image, cap-drop,
-  log rotation, dan `RUN_MIGRATIONS` terpisah dari start produksi.
-- Template produksi memakai `TRUSTED_PROXIES` default, cookie secure default, dan
-  `LOG_STACK=daily`; `QUEUE_CONNECTION=sync` sampai ada worker.
-- Tema, favicon/icon, dan brand mark diseragamkan.
-- Timezone default `Asia/Jakarta`.
-
-### Fixed
-
-- Race condition kode resi/nomor permintaan.
-- Guard hapus barang atas usulan pemusnahan.
-- Validasi status/umur pengajuan pemusnahan.
-- Format kode resi, cache berkas privat, formula injection Excel.
-- Duplikasi viewer identitas lama dan view default Laravel dihapus.
-- Footer ganda di beranda dihapus dan dikunci `FooterIdentitasTest`.
-- Rollback migration barang aman (backfill NULL → NOT NULL → drop kolom terakhir).
-- Constraint CHECK `barang.status` dipertahankan pada rebuild tabel SQLite.
-- Filter admin yang tidak valid kembali ke daftar bersih dan menampilkan pesan.
-- Foto yang hilang di disk mewajibkan unggah ulang saat edit.
-- Seed Docker tanpa Faker.
-
-### Verification
-
-- 242 test lulus (1173 assertions), Pint 148 file, build, composer/npm audit bersih.
-- CI menjalankan suite SQLite dan MySQL 8.4, plus build image Docker.
-- Docker MySQL: 3 user, 40 barang, 30 permintaan; publik/login HTTP 200.
-- Lihat [docs/12-release-notes.md](docs/12-release-notes.md).
-
-## [Production Deployment] — 2026-11-30
-
-### Added
-
-- Instance produksi live di https://fasilkom-lostfound.my.id: Cloudflare SSL strict,
-  HSTS, Bot Fight Mode, managed WAF, blokir crawler AI, dan backup harian terenkripsi.
-
-### Changed
-
-- PR #22 (`devs/hideokojima → dev`) dan PR #23 (`dev → main`) merged; code freeze.
-- Data demo/uji di instance produksi dibersihkan; akun Admin/Pengawas tetap.
-- Let's Encrypt auto-renew aktif; UFW hanya Cloudflare untuk 80/443.
-
-### Verification
-
-- `php artisan test` 232 passed (1109 assertions), CI hijau, health `/up` 200,
-  login Admin/Pengawas, laporan PDF/Excel, viewer identitas, submit publik, renewal
-  dry-run, dan backup decrypt.
+- Penyebaran instance produksi pertama di `https://fasilkom-lostfound.my.id` dengan reverse proxy TLS, WAF, HSTS, dan jadwal backup harian.
